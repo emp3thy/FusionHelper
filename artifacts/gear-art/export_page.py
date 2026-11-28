@@ -48,19 +48,8 @@ def spur(g, bore):
 
 
 def main(out_path):
-    sun, planet = G.SUN_N, G.PLANET_N
-    speed = {"sun": 1.0, "ring": -sun / G.RING_INT_N}
-    for i in (1, 2, 3):
-        speed["planet_%d" % i] = -sun / planet
-    for nm in G.SATS:
-        speed[nm] = -speed["ring"] * G.RING_EXT_N / D.GEARS[nm]["N"]
-    speed["gear_b2"] = (-speed["gear_b"] * D.GEARS["gear_b"]["N"]
-                        / D.GEARS["gear_b2"]["N"])
-    speed["pinion"] = speed["gear_d"]
-    speed["slow_wheel"] = (-speed["pinion"] * D.GEARS["pinion"]["N"]
-                           / D.GEARS["slow_wheel"]["N"])
-
-    tone = {"sun": "hi", "ring": "steel", "slow_wheel": "hi", "pinion": "hi"}
+    tone = {"sun": "hi", "ring": "steel", "slow_wheel": "hi", "pinion": "hi",
+            "crown": "pale", "pinion3": "pale", "gear_e": "cuhi"}
     gears = []
     for nm, g in D.GEARS.items():
         if nm == "ring":
@@ -71,29 +60,32 @@ def main(out_path):
             poly = G.disc(g["tip"]).difference(
                 G.disc(g["tip_int"])).difference(unary_union(cuts))
         else:
-            poly = spur(g, "key" if nm == "sun" else "round")
-        gears.append(dict(id=nm, layer=g["layer"],
-                          c=[round(v, 3) for v in g["c"]],
-                          speed=round(speed[nm], 6),
-                          tone=tone.get(nm, "brass"), rings=rings(poly)))
+            poly = spur(g, "key" if nm in ("sun", "gear_e") else "round")
+        gears.append(dict(id=nm, layer=g["layer"], train=g["train"],
+                          n=g["N"], c=[round(v, 3) for v in g["c"]],
+                          speed=round(g["speed"], 6),
+                          tone=tone.get(nm, "cu" if g["train"] == "b"
+                                        else "brass"),
+                          rings=rings(poly)))
 
     nt = G.Nautilus(G.NAUT_N, G.NAUT_RATIO)
     c1, c2 = D.NAUT["c1"], D.NAUT["c2"]
     holes = [Point(x, y).buffer(r) for x, y, r in D.NAUT["holes"]]
     n1 = Polygon(D.NAUT1).difference(
-        unary_union(holes + [Point(0, 0).buffer(D.BORE_R)]))
-    n2 = Polygon(D.NAUT2).difference(
         unary_union(holes + [Polygon(D.HEX_HOLE)]))
+    n2 = Polygon(D.NAUT2).difference(
+        unary_union(holes + [Point(0, 0).buffer(D.BORE_R)]))
     layout = dict(
         plateR=D.PLATE_R, rimR=D.RIM_IN_R, capR=D.CAP_R, gears=gears,
         naut=dict(a=round(nt.a, 5), k=round(nt.k, 7), cd=round(nt.cd, 5),
                   lam=round(math.atan2(c2[1] - c1[1], c2[0] - c1[0]), 6),
-                  thPose=math.pi, c1=list(c1), c2=list(c2),
-                  r1=rings(n1), r2=rings(n2)),
+                  thPose=math.pi, speedC=round(D.GEARS["gear_c"]["speed"], 6),
+                  c1=list(c1), c2=list(c2), r1=rings(n1), r2=rings(n2)),
         bridge=rings(Polygon(D.BRIDGE))[0],
-        caps=[list(c) for c in D.CAPS_L1 + D.CAPS_L2],
-        capsHigh=len(D.CAPS_L2),
-        planetPosts=[list(c) for c in D.PLANET_POSTS],
+        strap=rings(Polygon(D.STRAP))[0],
+        caps=[[list(c) for c in spots]
+              for spots in (D.CAPS_L1, D.CAPS_L2, D.CAPS_L3)],
+        screws=[list(c) for c in D.PLANET_POSTS + D.STRAP_POSTS],
     )
     blob = json.dumps(layout, separators=(",", ":"))
     if "</script" in blob:

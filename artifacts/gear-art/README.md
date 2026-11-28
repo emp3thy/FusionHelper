@@ -17,10 +17,22 @@ switch, and no code.
 `preview.gif` shows it turning, with motor B running backwards at 0.6 of
 motor A's speed.
 
-**Status: not printed.** The layout is proven numerically (below) and the
-bundled script passes the offline gate against the real Autodesk stubs
-(0 errors, 0 lint findings). The Fusion run had not reported a verdict
-when this was committed. See "Open risks".
+> **Work in progress: revision 3 layout proposal.** `gen_layout.py`,
+> `gearart_data.py`, the previews and the page generator now describe a
+> revision 3 proposal that is awaiting sign-off: motor A drives 12 gears,
+> motor B drives 9, over three layers (a 92-tooth crown wheel on a third
+> layer, and a seven-gear cluster for motor B). `gearart_part.py`,
+> `gearart_author.py` and the rest of this README still describe
+> revision 2. **Do not run `make.py` or build until the part script is
+> updated to match**; the data and the script disagree.
+
+**Status of revision 2: built in Fusion, not printed.** The bundled
+script passed the offline gate against the real Autodesk stubs (0 errors,
+0 lint findings) and ran green on its first execute
+(`gearart_author.bundled.log`): 34 bodies, constraints, timeline and
+interference all pass, bounding box 250 × 250 × 66 mm. Liveness is `warn`:
+the 240 s budget ran out after 2 of 15 parameters, so 13 are untested.
+The build and verify took 737 s. See "Open risks".
 
 ## Trains
 
