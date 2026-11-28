@@ -26,7 +26,7 @@ def pts(points):
 
 def tag(n, x, y, r=6.5, cls="bk-num"):
     return ('<g class="%s" transform="translate(%.2f %.2f)"><circle r="%s"/>'
-            '<text y="%s">%d</text></g>' % (cls, x, -y, r, r * 0.06, n))
+            '<text y="%s">%s</text></g>' % (cls, x, -y, r, r * 0.06, n))
 
 
 def back_svg(d, s):
@@ -42,11 +42,15 @@ def back_svg(d, s):
                 ' rx="1"/><circle class="bk-shaft" r="1.6"/></g>'
                 % (x, -y, -deg))
 
-    out = ['<svg class="back" viewBox="-134 -134 268 268" role="img" '
+    out = ['<svg class="back" viewBox="-134 -134 268 276" role="img" '
            'aria-label="Rear housing layout, to scale: a round stand-off '
            'behind the centre with the wall keyhole, motor A just below '
            'left of centre, motor B at the bottom, and a control bay across '
-           'the lower part with a knob and a switch each side of motor B.">',
+           'the lower part with a knob and a switch each side of motor B. '
+           'Two candidate USB-C positions are marked: 7a under the bay, with '
+           'its cable dropping straight down, and 7b on the right-hand wall, '
+           'with its cable coming out from behind the rim at the lower right '
+           'and hanging beside the piece.">',
            '<circle class="bk-plate" r="%.1f"/>' % G.PLATE_R,
            '<circle class="bk-hint" r="%.1f"/>' % d.g["b_ring"]["r_out"],
            '<polygon class="bk-house" points="%s"/>'
@@ -66,11 +70,21 @@ def back_svg(d, s):
                    'height="%.1f" rx="1"/>'
                    % (x - hw, -y0 + off, 2 * hw, length))
     c = A.CONTROLS
+    # the two candidate USB-C positions, each with its plug and cable
+    ux, x1 = c["usb_c"][0], A.BAY[2]
+    uy = A.USB_SIDE[0]
+    out += [
+        '<path class="bk-cable" d="M%.1f %.1f V140"/>' % (ux, -y0 + 14),
+        '<rect class="bk-ctl" x="%.1f" y="%.1f" width="%.1f" height="7" '
+        'rx="1"/>' % (x1, -uy - 3.5, A.USB_PLUG_LEN),
+        '<path class="bk-cable" d="M%.1f %.1f q8 0 8 10 V140"/>'
+        % (x1 + A.USB_PLUG_LEN, -uy)]
     out += [tag(1, ax - 17, ay + 12), tag(2, bx, by + 17),
             tag(3, 14, 33), tag(4, 0, -62),
             tag(5, c["knob_a"][0], y0 - 21), tag(5, c["knob_b"][0], y0 - 21),
             tag(6, c["dir_a"][0] - 9, y0 - 6), tag(6, c["dir_b"][0] - 9, y0 - 6),
-            tag(7, c["usb_c"][0] + 14, y0 - 13),
+            tag("7a", ux + 15, y0 - 15),
+            tag("7b", x1 + 13, uy + 12),
             tag(8, s["can_screws"][0][0] + 11, s["can_screws"][0][1] + 4),
             '</svg>']
     return "".join(out)
@@ -153,6 +167,12 @@ def main(out_path):
         raise SystemExit("Astrolabe failed its checks; page not built")
     lay = export_alts.alternative(d)
     lay["caps"] = [[list(c) for c in spots] for spots in s["caps"]]
+    halo = [x for x in lay["gears"] if x["id"] == "b_halo"][0]
+    halo["variants"] = {k: export_alts.E.rings(d.poly(A.halo_variant(d, k)))
+                        for k in A.HALO_OPTIONS}
+    root = d.g["b_halo"]["spec"]["root"]
+    span = {k: 2 * 3.141592653589793 * (root - o["rim"]) / o["spokes"]
+            - o["spoke_w"] for k, o in A.HALO_OPTIONS.items()}
     lay["screws"] = [list(c) for c in s["bar_screws"] + s["pad_screws"]]
     blob = json.dumps(dict(plateR=G.PLATE_R, rimR=G.RIM_IN_R, capR=G.CAP_R,
                            designs=[lay]), separators=(",", ":"))
@@ -165,6 +185,10 @@ def main(out_path):
         "@@N_CAPS@@": str(s["parts"]["caps"]),
         "@@N_HOUSING_SCREWS@@": str(len(s["screws"])),
         "@@DEPTH@@": "%.0f" % s["depth"],
+        "@@HALO4_BAND@@": "%.1f" % A.HALO_OPTIONS["four"]["rim"],
+        "@@HALO6_BAND@@": "%.1f" % A.HALO_OPTIONS["six"]["rim"],
+        "@@HALO4_SPAN@@": "%.0f" % span["four"],
+        "@@HALO6_SPAN@@": "%.0f" % span["six"],
     }
     for mark, text in fills.items():
         if mark not in page:

@@ -69,6 +69,24 @@ CONTROLS = {
     "dir_b": (-31.5, 12.0, 6.5, 6.5, 22.0),
 }
 CONTROL_HOLES = {"knob": 3.7, "dir": 3.2, "usb": (4.8, 1.9)}
+# second candidate place for the USB-C socket: the bay's right-hand wall.
+# y along the wall, z back from the plate, half sizes in y and z, then how
+# far the board reaches into the bay. The housing gets both openings.
+USB_SIDE = (-50.0, 20.0, 3.5, 10.0, 20.0)
+USB_PLUG_LEN = 26.0               # plug body standing out of the socket
+# the halo's two candidate patterns (engine decoration settings)
+HALO_OPTIONS = {
+    "four": dict(spokes=4, spoke_w=4.0, rim=2.6, hub=7.0),
+    "six": dict(spokes=6, spoke_w=3.4, rim=4.0, hub=7.0),
+}
+
+
+def halo_variant(d, key):
+    """A copy of the halo's gear record with one of the two patterns."""
+    x = dict(d.g["b_halo"])
+    x.pop("poly", None)
+    x["deco"] = dict(HALO_OPTIONS[key])
+    return x
 # each retaining bar runs post, motor gear, post. Bar A starts on
 # satellite 5's post; the other ends are standoffs printed on the plate.
 BAR_POSTS = {"a": ("a_s5", G.pol(62.0, 222.0)),
@@ -239,6 +257,19 @@ def build():
                 for o in pillars + list(seats.values()))
     say("control parts clear the screw pillars and motor seats by %.1f mm"
         % tight, tight >= 1.0)
+    uy, uz, uhy, uhz, ureach = USB_SIDE
+    side = box(x1 - HOUSING_WALL - ureach, uy - uhy,
+               x1 - HOUSING_WALL, uy + uhy)
+    tight = min(side.distance(o) for o in
+                pillars + list(seats.values()) + list(bodies.values()))
+    on_wall = (y0 + HOUSING_WALL + 1.0 <= uy - uhy
+               and uy + uhy <= y1 - HOUSING_WALL - 1.0
+               and HOUSING_WALL <= uz - uhz
+               and uz + uhz <= HOUSING_DEPTH - HOUSING_WALL)
+    hidden = G.PLATE_R - G.dist((0, 0), (x1 + USB_PLUG_LEN, uy))
+    say("side-wall USB-C position clears everything in the bay by %.1f mm "
+        "and its plug ends %.1f mm inside the plate edge" % (tight, hidden),
+        on_wall and tight >= 1.5 and hidden >= 2.0)
     free = inner.difference(unary_union(pillars + list(seats.values())))
     # shrink the free floor by 1.5 mm: what is left is where a 3 mm wire
     # lane can run. Its biggest piece must hold the bay and touch both seats.
@@ -250,7 +281,7 @@ def build():
 
     # ---- decoration stays inside its own gear ----------------------------
     bad = []
-    for x in g.values():
+    for x in list(g.values()) + [halo_variant(d, k) for k in HALO_OPTIONS]:
         if x["kind"] == "ring":
             continue
         wins, hls = d.decoration(x)
@@ -367,6 +398,7 @@ def write_data(d, s):
                      bay_screws=BAY_SCREWS, pod_deg=s["pod_deg"],
                      socket_half=SOCKET_HALF, pillar_r=PILLAR_R,
                      controls=CONTROLS, control_holes=CONTROL_HOLES,
+                     usb_side=USB_SIDE,
                      keyhole=(0.0, 24.0, 33.0)),
         GEARS=gears,
     )

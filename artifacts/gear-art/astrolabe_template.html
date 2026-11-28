@@ -103,6 +103,14 @@ td.layer { color: var(--muted); white-space: nowrap; }
 .bk-key { fill: var(--surface); stroke: var(--muted); stroke-width: 0.8; }
 .bk-pil { fill: none; stroke: var(--muted); stroke-width: 0.8; }
 .bk-ctl { fill: var(--accent); }
+.bk-cable { fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-linecap: round; }
+.bk-num text { letter-spacing: -0.03em; }
+.halos { display: grid; gap: 16px 24px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.halos figure { margin: 0; display: grid; gap: 8px; min-width: 0; }
+.halos canvas { width: 100%; max-width: 320px; aspect-ratio: 1; display: block; }
+.halos figcaption { font-size: 14px; max-width: 44ch; }
+.halos figcaption b { font-weight: 600; }
+.pattern { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
 .bk-num circle, .sec-num circle { fill: var(--ink); }
 .bk-num text { fill: var(--bg); font-family: var(--mono); font-size: 8px; font-weight: 500;
                text-anchor: middle; dominant-baseline: central; }
@@ -186,6 +194,13 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
           </div>
         </div>
       </div>
+      <div class="pattern">
+        <div class="seg-label" id="haloLabel">Halo pattern</div>
+        <div class="seg" role="group" aria-labelledby="haloLabel">
+          <button type="button" id="haloFour" data-halo="four" aria-pressed="true">Four spokes</button>
+          <button type="button" id="haloSix" data-halo="six" aria-pressed="false">Six spokes</button>
+        </div>
+      </div>
       <p class="note">These are the four controls the real piece has. It runs here at true speed. Lighter shades are nearer the front, and the lettered dots mark the two motor shafts. The 8 to 25&nbsp;rpm range is what a 6&nbsp;V, 30&nbsp;rpm N20 should give on USB power; it has not been measured.</p>
     </div>
 
@@ -215,7 +230,24 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
       </ol>
       <p class="note">A slice through the rim at one guide pad, to scale. The centre of the piece is to the left, and the rim carries on up out of the picture.</p>
     </div>
-    <p class="full">The ring has no axle. On the wall it settles onto the lower pads and slides round on them. Its teeth are cut thinner than the other gears', so it can drop 0.54&nbsp;mm before any mesh closes up, and the pads catch it after 0.25. That margin is the dimension this design depends on. Print the plate and the ring first, drop the ring in, and spin it by hand. If it turns freely, print the rest. If it binds, only the ring needs reprinting.</p>
+    <p class="full">The ring has no axle. On the wall it settles onto the lower pads and slides round on them. Its teeth are cut thinner than the other gears', so it can drop 0.54&nbsp;mm before any mesh closes up, and the pads catch it after 0.25. That margin is the dimension this design depends on. Agreed: the plate and the ring get printed first. Drop the ring in and spin it by hand. If it turns freely, print the rest. If it binds, only the ring needs reprinting.</p>
+  </section>
+
+  <section class="figure">
+    <h2>The halo: four spokes or six</h2>
+    <div class="halos full">
+      <figure>
+        <canvas id="haloFourView" role="img" aria-label="The halo with four spokes: a thin toothed rim, a small hub and four straight spokes."></canvas>
+        <figcaption><b>Four spokes</b>, as drawn so far. @@HALO4_BAND@@&nbsp;mm of solid rim behind the teeth, and @@HALO4_SPAN@@&nbsp;mm of rim between one spoke and the next.</figcaption>
+      </figure>
+      <figure>
+        <canvas id="haloSixView" role="img" aria-label="The halo with six spokes and a slightly thicker rim."></canvas>
+        <figcaption><b>Six spokes</b>, with a thicker rim. @@HALO6_BAND@@&nbsp;mm of solid rim behind the teeth, and @@HALO6_SPAN@@&nbsp;mm between spokes.</figcaption>
+      </figure>
+    </div>
+    <p class="full">The halo is the big open wheel at the front, the palest copper one on the dial. Motor B turns it through a tall pinion on idler 5, against the ring and at half the ring's speed. It is 147&nbsp;mm across and 4&nbsp;mm thick, and nearly all of it is air: a toothed rim, a small hub, and the spokes that join them.</p>
+    <p class="full">The worry is the rim. Between one spoke and the next, nothing holds it. A long thin arc tends to lift off the bed at its ends while it prints. Afterwards it can bow in or out, so the teeth run tight against the tall pinion in one place and slack in another. Four spokes leave arcs half as long again as six do, on a rim two thirds as thick.</p>
+    <p class="full">I would take six. You lose a little of the view through the wheel and gain one that is more likely to come off the bed flat and stay round. Both drawings are to scale, and the switch under the dial shows each one turning in place.</p>
   </section>
 
   <section class="figure">
@@ -229,11 +261,11 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
         <li><b>Control bay</b>, 160&nbsp;mm wide. It holds two small speed-control boards, the wiring and the power socket.</li>
         <li><b>Speed knobs</b>, one per motor, on the bay's underside. Motor A's is on the right, motor B's on the left.</li>
         <li><b>Direction switches</b>, one per motor: forward, off, reverse.</li>
-        <li><b>USB-C socket</b>. One cable powers both motors; the charger stays at the wall socket.</li>
+        <li><b>USB-C socket</b>, two candidate positions. One cable powers both motors; the charger stays at the wall socket. <b>7a</b> is under the bay beside motor B: the cable drops straight down, 33&nbsp;mm right of centre. <b>7b</b> is on the bay's right-hand wall: the plug stays hidden, but the cable comes out from behind the rim at about four o'clock and hangs beside the piece.</li>
         <li><b>Screw pillars</b>, seven. The housing screws on from the front, with the heads sunk flush into the plate.</li>
       </ol>
       @@BAY_SVG@@
-      <p class="note">Above: the back, drawn to scale, seen from the front as if the plate were glass, so left and right match the dial. The dashed circle is the ring. Below it: the underside of the bay, looking up. Motor B takes the middle, so the USB-C socket sits behind direction switch A, 18&nbsp;mm further back.</p>
+      <p class="note">Above: the back, drawn to scale, seen from the front as if the plate were glass, so left and right match the dial. The dashed circle is the ring, and the two lines running off the bottom are the cable for each socket position. Below it: the underside of the bay, looking up, with the socket at 7a. Motor B takes the middle, so that socket sits behind direction switch A, 18&nbsp;mm further back.</p>
     </div>
     <p class="full">The housing is one printed part, 40&nbsp;mm deep, hidden behind the plate. Its flat back rests against the wall. The controls point down from an edge 33&nbsp;mm above the bottom of the plate: out of sight, reached from underneath.</p>
   </section>
@@ -273,9 +305,8 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
     <section>
       <h2>Things to decide before I build it</h2>
       <ul>
-        <li>The ring test. Are you happy to print the plate and ring first and check the fit before I spend Fusion time on the rest? I would.</li>
-        <li>The halo is 147&nbsp;mm across, 4&nbsp;mm thick, with four spokes 4&nbsp;mm wide. It will look delicate and may not print flat. Six spokes would be sturdier and hide slightly more.</li>
-        <li>The USB-C socket sits behind a direction switch because motor B takes the middle of the bay. The alternative is the side wall of the bay, with the cable leaving sideways behind the plate.</li>
+        <li>The halo: four spokes or six. Both are drawn above. I would take six.</li>
+        <li>The USB-C socket: 7a or 7b on the drawing of the back. I think 7a looks better, because a cable hanging from the bottom reads as part of the piece and one hanging beside it does not. The housing will have both openings, so you can also decide with it on the wall and fit the socket in whichever you prefer.</li>
         <li>Controls are hidden under the bottom edge, found by feel. Putting them on the front rim would make them easier to use, at the cost of the clean face.</li>
       </ul>
     </section>
@@ -353,6 +384,11 @@ function start(DATA) {
     return p;
   }
   L.gears.forEach(function (g) { g.path = path(g.rings); });
+  // the halo comes in two patterns; the dial shows whichever is chosen
+  var halo = L.gears.filter(function (g) { return g.id === 'b_halo'; })[0];
+  var haloPaths = {};
+  Object.keys(halo.variants).forEach(function (k) { haloPaths[k] = path(halo.variants[k]); });
+  halo.path = haloPaths.four;
   var fixed = L.fixed.map(function (f) { return path([f]); });
 
   var M = { a: { rpm: 15, dir: 1, t: 0 }, b: { rpm: 12, dir: -1, t: 0 } };
@@ -500,9 +536,31 @@ function start(DATA) {
     btns.forEach(function (b) { b.addEventListener('click', function () { setDir(+b.dataset.dir); }); });
     setDir(M[key].dir);
   });
+  var haloBtns = [document.getElementById('haloFour'), document.getElementById('haloSix')];
+  haloBtns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      halo.path = haloPaths[b.dataset.halo];
+      haloBtns.forEach(function (o) { o.setAttribute('aria-pressed', String(o === b)); });
+      draw();
+    });
+  });
+  // the two halo patterns on their own, to scale with each other
+  function haloView(id, key) {
+    var c = document.getElementById(id), x = c.getContext('2d');
+    var px = Math.max(120, Math.round(c.clientWidth * Math.min(window.devicePixelRatio || 1, 2.5)));
+    if (c.width !== px) { c.width = px; c.height = px; }
+    var k = px / 160;
+    x.setTransform(1, 0, 0, 1, 0, 0);
+    x.clearRect(0, 0, px, px);
+    x.setTransform(k, 0, 0, -k, px / 2, px / 2);
+    x.beginPath(); x.arc(0, 0, 79, 0, TAU); x.fillStyle = C.dial; x.fill();
+    x.fillStyle = TONE.cupale; x.fill(haloPaths[key], 'evenodd');
+    x.strokeStyle = C.edge; x.lineWidth = 0.3; x.stroke(haloPaths[key]);
+  }
+  function refit() { fit(); haloView('haloFourView', 'four'); haloView('haloSixView', 'six'); }
   document.addEventListener('visibilitychange', kick);
-  if (window.ResizeObserver) new ResizeObserver(fit).observe(cv); else window.addEventListener('resize', fit);
+  if (window.ResizeObserver) new ResizeObserver(refit).observe(cv); else window.addEventListener('resize', refit);
   readouts();
-  fit();
+  refit();
 }
 </script>
