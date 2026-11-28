@@ -18,12 +18,17 @@ import gen_layout as G  # noqa: E402
 from alt_engine import Design  # noqa: E402
 
 
+RING_BACKLASH = 0.35     # the outer ring's teeth are thinned this much
+CENTRE_BORE_R = 5.2      # centre wheel runs on the post's 10 mm shoulder
+
+
 def astrolabe():
     """Concentric: motor B turns a great outer ring, motor A the centre."""
     d = Design("astrolabe", "Astrolabe")
     # train B: a pinion inside the 144-tooth outer ring, low on the plate
     d.motor("b_drive", 16, G.pol(96.0, 270.0), "b", "Drive pinion, on motor B")
-    d.annulus("b_ring", 144, 116.0, (0.0, 0.0), "b_drive", "Outer ring")
+    d.annulus("b_ring", 144, 116.0, (0.0, 0.0), "b_drive", "Outer ring",
+              backlash=RING_BACKLASH)
     for nm, n, ang, lab in (("b_i1", 24, 210.0, "Idler 1"),
                             ("b_i2", 18, 150.0, "Idler 2"),
                             ("b_i3", 30, 90.0, "Idler 3"),
@@ -32,8 +37,10 @@ def astrolabe():
         d.inner(nm, n, "b_ring", ang, lab)
     d.ext("b_j", 14, "b_i4", ang=225.0, label="Follower on idler 4")
     # train A: a pinion beside the 40-tooth centre wheel, and its satellites
-    d.motor("a_drive", 12, G.pol(39.0, 240.0), "a", "Drive pinion, on motor A")
-    d.ext("a_centre", 40, "a_drive", ang=60.0, label="Centre wheel")
+    d.motor("a_drive", 14, G.pol(G.rp(14) + G.rp(40), 240.0), "a",
+            "Drive pinion, on motor A")
+    d.ext("a_centre", 40, "a_drive", ang=60.0, label="Centre wheel",
+          bore=CENTRE_BORE_R, hub=G.COLLAR_R + 1.0)
     for nm, n, ang, lab in (("a_s1", 32, 180.0, "Satellite 1, with pinion"),
                             ("a_s2", 24, 120.0, "Satellite 2"),
                             ("a_s3", 28, 60.0, "Satellite 3"),
@@ -44,13 +51,13 @@ def astrolabe():
     # layer 2: motor A's slow wheel, coaxial with the centre wheel
     d.rigid("a_p2", 12, "a_s1", (2,), "pinion")
     d.ext("a_slow", 60, "a_p2", at="a_centre", label="Slow wheel",
-          spokes=6, spoke_w=3.4)
+          spokes=6, spoke_w=3.4, hub=G.COLLAR_R + 1.0)
     # layer 3: motor B's halo, coaxial again, through a tall pinion
     d.rigid("b_p3", 12, "b_i5", (2, 3), "tall pinion")
     d.ext("b_halo", 96, "b_p3", layer=3, at="a_centre", label="Halo",
           spokes=4, spoke_w=4.0, rim=2.6, hub=7.0)
     d.bar(("a_s5", "a_drive", G.pol(62.0, 222.0)))
-    d.bar(("b_i1", "b_drive", G.pol(98.0, 286.0)))
+    d.bar((G.pol(98.0, 254.0), "b_drive", G.pol(98.0, 286.0)))
     d.motors = {"a": d.g["a_drive"]["c"], "b": d.g["b_drive"]["c"]}
     return d
 

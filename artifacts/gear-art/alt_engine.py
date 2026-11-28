@@ -150,9 +150,11 @@ class Design:
                           .simplify(0.05))
         return ring
 
-    def annulus(self, name, int_n, r_out, c, parent, label=None):
+    def annulus(self, name, int_n, r_out, c, parent, label=None,
+                backlash=None):
         """A ring with internal teeth only, driven by the external gear
-        `parent` that sits inside it."""
+        `parent` that sits inside it. `backlash` thins the ring's teeth
+        by more than the usual amount, to give the ring radial freedom."""
         p = self.g[parent]
         cd = G.rp(int_n) - p["spec"]["rp"]
         if abs(G.dist(c, p["c"]) - cd) > 1e-6:
@@ -160,6 +162,8 @@ class Design:
                              % (name, parent))
         th = math.atan2(p["c"][1] - c[1], p["c"][0] - c[0])
         si = G.gspec(int_n, internal=True)
+        if backlash is not None:
+            si["backlash"] = backlash
         ring = self._add(name, int_n, c, (1,), p["train"], 0.0,
                          p["speed"] * p["N"] / float(int_n), "float", label)
         ring.update(kind="ring", spec=None, spec_int=si, N_int=int_n,
@@ -266,7 +270,7 @@ class Design:
         if g["axis"] == "motor":
             cuts.append(Polygon(G.hexagon(G.KEY_AF + 2 * G.KEY_GAP)))
         else:
-            cuts.append(Point(0, 0).buffer(G.BORE_R))
+            cuts.append(Point(0, 0).buffer(g["deco"].get("bore", G.BORE_R)))
         g["poly"] = p.difference(unary_union(cuts))
         return g["poly"]
 
@@ -451,7 +455,7 @@ class Design:
         return out
 
     # ---- preview for the designer --------------------------------------
-    def preview(self, path):
+    def preview(self, path, labels=True):
         import matplotlib
         matplotlib.use("Agg")
         import matplotlib.pyplot as plt
@@ -495,7 +499,7 @@ class Design:
                         ax.add_patch(patch(p, lw=0.3, ec="#12100e",
                                            fc=tone[(nz["train"], layer)],
                                            alpha=0.93))
-        for x in self.g.values():
+        for x in self.g.values() if labels else ():
             ax.text(x["c"][0], x["c"][1], "%s\n%d" % (x["name"], x["N"]),
                     fontsize=4.5, ha="center", va="center", color="#00e0ff")
         ax.set_xlim(-128, 128)

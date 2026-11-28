@@ -1,44 +1,49 @@
-# Gear art, 250 mm (rev 2, two motors)
+# Gear art, 250 mm (rev 4 proposal: Astrolabe)
 
 Kinetic wall piece: gears turning for their own sake. Two N20 gearmotors
 each drive their own train, each with its own speed knob and reversing
 switch, and no code.
 
-- **Motor A**, behind the centre, turns a sun gear; three planets on fixed
-  posts carry the motion to a ring gear, and the ring's outer teeth drive
-  seven gears around it. One of those carries a pinion that turns a
-  48-tooth slow wheel on a second layer in front.
-- **Motor B**, behind the left-hand nautilus, turns it directly. Its
-  partner speeds up and slows down every turn. The pair sits on the front
-  layer and shares no mesh with motor A's train.
+- **Motor B**, at the bottom, turns a 16-tooth pinion inside a 144-tooth
+  ring that runs round the whole rim. The ring spins five idlers inside
+  it, and a tall pinion on the largest idler turns the halo, a 96-tooth
+  open wheel on the front layer.
+- **Motor A**, just below left of centre, turns a 40-tooth centre wheel
+  with five satellites round it, and a 60-tooth slow wheel on the middle
+  layer.
+- The centre wheel, slow wheel and halo share one post at the centre.
 
-![front view](preview.png)
+![front view](astrolabe.png)
 
-`preview.gif` shows it turning, with motor B running backwards at 0.6 of
-motor A's speed.
+**Status of revision 4: layout checked, awaiting sign-off. Not built in
+Fusion, not printed.** `gen_astrolabe.py` holds the detailed layout: the
+stack heights, posts and caps, the two retaining bars, the ring's rail,
+six guide pads and keepers, and the rear housing with its control bay.
+It exits non-zero unless every check passes and writes
+`astrolabe_data.py` (constants for the Fusion part script, which is not
+written yet) and `astrolabe.png`. 44 printed parts, 29 M3 screws.
 
-> **Work in progress: revision 3 layout proposal.** `gen_layout.py`,
-> `gearart_data.py`, the previews and the page generator now describe a
-> revision 3 proposal that is awaiting sign-off: motor A drives 12 gears,
-> motor B drives 9, over three layers (a 92-tooth crown wheel on a third
-> layer, and a seven-gear cluster for motor B), with one rear housing
-> that holds both motors, a control bay (a PWM speed board and a DPDT
-> direction switch per motor) and a USB-C power inlet. `gearart_part.py`,
-> `gearart_author.py` and the rest of this README still describe
-> revision 2. **Do not run `make.py` or build until the part script is
-> updated to match**; the data and the script disagree.
+```
+python artifacts/gear-art/gen_astrolabe.py                 # needs shapely, matplotlib
+python artifacts/gear-art/export_astrolabe.py <out.html>   # the design page
+```
 
-> **Three alternative layouts are also on the table.** `alt_layouts.py`
-> defines Astrolabe (motor B turns a 144-tooth ring round the rim, motor
-> A the centre), Twin Orbits (two planetary sets and a shared centre
-> post) and Yin and Yang (two three-speed heads with tails), built with
-> the small layout engine in `alt_engine.py`. They are concept level:
-> meshes, same-layer clearances, post columns, reach and motor positions
-> are checked, but posts, caps, bars and the housing are not designed.
-> `python artifacts/gear-art/alt_layouts.py [preview_dir]` runs the
-> checks; `python artifacts/gear-art/export_alts.py <out.html>` builds
-> the comparison page (from `alts_template.html`) and
-> `gear-layouts.json` beside it. No layout has been chosen yet.
+The ring has no axle. It slides on a rail inside six pads on the rim with
+0.25 mm radial clearance, and its teeth are thinned by 0.35 mm so the
+meshes allow 0.54 mm before closing up. That fit is the main risk: print
+the plate and the ring first and check the ring turns freely.
+
+Files from earlier revisions are still here and are superseded:
+`gen_layout.py` / `gearart_data.py` / `page_template.html` /
+`export_page.py` / `preview.png` / `preview.gif` (revision 3, planetary
+centre and nautilus pair; its tooth geometry functions are still used), `gearart_part.py` /
+`gearart_author.py` / `make.py` (the revision 2 Fusion script, which no
+longer matches any current data: **do not run `make.py` or build**), and
+`alt_layouts.py` / `alt_engine.py` / `export_alts.py` /
+`alts_template.html` (the three-way comparison that Astrolabe was chosen
+from; `alt_layouts.astrolabe()` is still the source of the gear layout).
+
+# Revision 2 (superseded)
 
 **Status of revision 2: built in Fusion, not printed.** The bundled
 script passed the offline gate against the real Autodesk stubs (0 errors,
@@ -162,3 +167,7 @@ knobs and switches, a desk foot.
 - **Rev 2**: two motors. The fixed post under `nautilus_2` became a
   bushing tube with motor B's shaft in it; `gear_c` keeps only a spacer
   collar; `motor_pod`, `pod_cradle` and `drive_shaft_b` added.
+- **Rev 3** (proposal only): 12 + 9 gears over three layers, a crown
+  wheel, motor B's own seven-gear cluster, one rear housing.
+- **Rev 4** (proposal): the Astrolabe layout, chosen from three
+  alternatives. Outer ring, shared centre post, new rear housing.

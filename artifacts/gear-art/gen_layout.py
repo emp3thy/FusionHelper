@@ -101,7 +101,7 @@ def psi(g, r):
     rb = g["rp"] * math.cos(PANG)
     ap = math.acos(min(1.0, rb / g["rp"]))
     ar = math.acos(min(1.0, rb / max(r, rb)))
-    p = math.pi / (2 * g["N"]) - BACKLASH / (2 * g["rp"])
+    p = math.pi / (2 * g["N"]) - g.get("backlash", BACKLASH) / (2 * g["rp"])
     if g["internal"]:
         return p - inv(ap) + inv(ar)
     return p + inv(ap) - inv(ar)
