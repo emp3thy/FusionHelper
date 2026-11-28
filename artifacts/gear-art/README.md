@@ -28,6 +28,18 @@ motor A's speed.
 > revision 2. **Do not run `make.py` or build until the part script is
 > updated to match**; the data and the script disagree.
 
+> **Three alternative layouts are also on the table.** `alt_layouts.py`
+> defines Astrolabe (motor B turns a 144-tooth ring round the rim, motor
+> A the centre), Twin Orbits (two planetary sets and a shared centre
+> post) and Yin and Yang (two three-speed heads with tails), built with
+> the small layout engine in `alt_engine.py`. They are concept level:
+> meshes, same-layer clearances, post columns, reach and motor positions
+> are checked, but posts, caps, bars and the housing are not designed.
+> `python artifacts/gear-art/alt_layouts.py [preview_dir]` runs the
+> checks; `python artifacts/gear-art/export_alts.py <out.html>` builds
+> the comparison page (from `alts_template.html`) and
+> `gear-layouts.json` beside it. No layout has been chosen yet.
+
 **Status of revision 2: built in Fusion, not printed.** The bundled
 script passed the offline gate against the real Autodesk stubs (0 errors,
 0 lint findings) and ran green on its first execute
