@@ -15,18 +15,34 @@ switch, and no code.
 
 ![front view](astrolabe.png)
 
-**Status of revision 4: layout checked, awaiting sign-off. Not built in
-Fusion, not printed.** `gen_astrolabe.py` holds the detailed layout: the
-stack heights, posts and caps, the two retaining bars, the ring's rail,
-six guide pads and keepers, and the rear housing with its control bay.
-It exits non-zero unless every check passes and writes
-`astrolabe_data.py` (constants for the Fusion part script, which is not
-written yet) and `astrolabe.png`. 44 printed parts, 29 M3 screws.
+**Status of revision 4: layout checked; the ring test parts are built
+in Fusion; nothing printed.** `gen_astrolabe.py` holds the detailed
+layout: the stack heights, posts and caps, the two retaining bars, the
+ring's rail, six guide pads and keepers, and the rear housing with its
+control bay. It exits non-zero unless every check passes and writes
+`astrolabe_data.py` and `astrolabe.png`. The whole piece is 44 printed
+parts and 29 M3 screws.
+
+`astrolabe_part.py` is the Fusion script. So far it builds the ring test
+only: `face_plate` (complete, with every post, pad and screw hole),
+`outer_ring` and `keeper_1..6`. It passed the offline gate (0 errors, 0
+lint findings) and ran green on its first execute
+(`astrolabe_author.bundled.log`): 8 bodies, constraints, timeline,
+interference and liveness (all 11 parameters) pass, bounding box
+250 x 250 x 35 mm, 188 s. The gears, caps, bars, drive keys and rear
+housing are not in the script yet; they wait on the ring test.
 
 ```
 python artifacts/gear-art/gen_astrolabe.py                 # needs shapely, matplotlib
 python artifacts/gear-art/export_astrolabe.py <out.html>   # the design page
+python artifacts/gear-art/make_astrolabe.py                # -> astrolabe_author.py
+python -m fusionhelper.bundle artifacts/gear-art/astrolabe_author.py
+python -m fusionhelper.preflight artifacts/gear-art/astrolabe_author.bundled.py
 ```
+
+Then execute the bundled file in an EMPTY Fusion document.
+`python artifacts/gear-art/fusion_export.py <out_dir>` exports every
+body of the active design as STL and prints each file's size.
 
 The ring has no axle. It slides on a rail inside six pads on the rim with
 0.25 mm radial clearance, and its teeth are thinned by 0.35 mm so the
@@ -38,7 +54,7 @@ Files from earlier revisions are still here and are superseded:
 `export_page.py` / `preview.png` / `preview.gif` (revision 3, planetary
 centre and nautilus pair; its tooth geometry functions are still used), `gearart_part.py` /
 `gearart_author.py` / `make.py` (the revision 2 Fusion script, which no
-longer matches any current data: **do not run `make.py` or build**), and
+longer matches any current data: **do not run `make.py`**), and
 `alt_layouts.py` / `alt_engine.py` / `export_alts.py` /
 `alts_template.html` (the three-way comparison that Astrolabe was chosen
 from; `alt_layouts.astrolabe()` is still the source of the gear layout).

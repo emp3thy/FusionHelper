@@ -1,0 +1,16 @@
+SUCCESS=True
+--- message ---
+FH plate 232.48 cm3, 16 posts, 6 pads
+FH ring 32.54 cm3, 144 teeth, band 6.12 mm
+FH BUILD OK: 8 bodies; pad to ring 0.25 mm
+FH_CHECK1 {"c":"constraints","s":"pass"}
+FH_CHECK1 {"c":"timeline","s":"pass"}
+FH_CHECK1 {"c":"interference","s":"pass"}
+FH_CHECK1 {"c":"clearance","s":"skip","why":"none_declared"}
+FH_GUARD1 {"restore":{"plate_t":"3 mm","rail_h":"1 mm","gear_t":"6 mm","layer_gap":"6 mm","gear2_t":"5 mm","layer2_gap":"5 mm","gear3_t":"4 mm","float_g":"0.4 mm","rim_h":"32 mm","cap_t":"2 mm","cbore_d":"1.7 mm"}}
+FH_GUARD1 {"restore":"released"}
+FH_CHECK1 {"c":"liveness","s":"pass"}
+FH_VERDICT1 {"v":1,"status":"pass_partial","attempt":1,"units":"mm","checks":{"constraints":"pass","timeline":"pass","interference":"pass","clearance":"skip","liveness":"pass"},"model":{"bodies":8,"volume_mm3":266075,"bbox_mm":[250,250,35],"origin_mm":[-125,-125,0]},"stats":{"timeline":42,"params":11,"sec":187.9},"skipped":{"clearance":"none_declared"}}
+
+--- error ---
+
