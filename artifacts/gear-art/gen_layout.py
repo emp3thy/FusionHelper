@@ -43,6 +43,13 @@ KEY_AF = 7.8                 # motor drive key (hex with a D bore)
 KEY_GAP = 0.2
 GAP_MIN = 1.2                # min clearance between non-meshing rotors
 N_PLANETS = 3
+# second drive: motor B sits behind nautilus 2 and turns it directly
+DRIVE_SHAFT_R = 5.0          # printed drive shaft journal
+DRIVE_BORE_R = 5.2           # bushing tube bore
+DRIVE_TUBE_R = 7.0           # bushing tube outside
+CAN_R, POD_R = 45.0, 21.0    # rear motor can (A) and motor pod (B)
+POD_SCREW_OFF = 15.0         # pod screws either side of the shaft
+CBORE_R = 3.1
 
 SUN_N, PLANET_N, RING_INT_N, RING_EXT_N = 18, 21, 60, 72
 # satellites on the ring's outer teeth: name -> (teeth, angle deg)
@@ -459,7 +466,9 @@ def main():
     speed["slow_wheel"] = -speed["pinion"] * PINION_N / float(SLOW_N)
     ok &= mesh_report("pinion-slow", gp, gs, cd)
 
-    # ---- nautilus pair on layer 2 (gear C drives the first) -----------
+    # ---- nautilus pair on layer 2: its own train, on motor B ----------
+    # nautilus 2 is the driver (on motor B's shaft); nautilus 1 idles on
+    # gear C's post, above gear C, and shares nothing with train A.
     nt = Nautilus(NAUT_N, NAUT_RATIO)
     print("nautilus: %dT, r %.2f..%.2f mm, centre distance %.2f mm"
           % (NAUT_N, nt.a, nt.big, nt.cd))
@@ -535,16 +544,18 @@ def main():
     print("  outermost rotor reach %.2f mm (limit %.1f)" % (far, FIELD_R))
     ok &= far <= FIELD_R
 
-    # tall idler posts (slow wheel, nautilus 2) pass between layer-1 gears
-    tall = {"slow_wheel": gears["slow_wheel"]["c"], "nautilus_2": c2}
-    for nm, c in tall.items():
+    # the slow wheel's tall post and motor B's bushing tube both pass
+    # between the layer-1 gears
+    tall = {"slow_wheel": (gears["slow_wheel"]["c"], SHOULDER_R),
+            "drive tube B": (c2, DRIVE_TUBE_R)}
+    for nm, (c, r_col) in tall.items():
         tight = 1e9
         for b in layer1:
             cb, rb_ = sweep(b)
-            tight = min(tight, dist(c, cb) - rb_ - SHOULDER_R)
+            tight = min(tight, dist(c, cb) - rb_ - r_col)
         good = tight >= GAP_MIN
         ok &= good
-        print("  tall post %-11s clears layer 1 by %.2f mm  %s"
+        print("  %-12s column clears layer 1 by %.2f mm  %s"
               % (nm, tight, "ok" if good else "FAIL"))
     lands = [(n, tip_land(g["spec"])) for n, g in gears.items()]
     nm, land = min(lands, key=lambda t: t[1])
@@ -640,6 +651,30 @@ def main():
     posts_l1 = [nm for nm in gears if gears[nm]["layer"] == 1
                 and "planet" not in nm
                 and nm not in ("sun", "ring", "gear_c", "gear_d")]
+
+    # ---- motor B pod on the back, behind nautilus 2 --------------------
+    pod_ang = math.atan2(c2[1], c2[0]) + math.pi / 2    # screws tangential
+    pod_screws = [(c2[0] + s * POD_SCREW_OFF * math.cos(pod_ang),
+                   c2[1] + s * POD_SCREW_OFF * math.sin(pod_ang))
+                  for s in (1, -1)]
+    pod_gap = math.hypot(*c2) - POD_R - CAN_R
+    pod_edge = RIM_IN_R - math.hypot(*c2) - POD_R
+    good = pod_gap >= 3.0 and pod_edge >= 3.0
+    ok &= good
+    print("  motor pod B: %.1f mm from the centre can, %.1f mm inside the "
+          "rim  %s" % (pod_gap, pod_edge, "ok" if good else "FAIL"))
+    bosses = [gears[nm]["c"] for nm in gears if nm not in ("sun", "ring")]
+    tight = 1e9
+    for p in pod_screws:
+        tight = min(tight, dist(p, c2) - CBORE_R - DRIVE_TUBE_R)
+        for c in bosses:
+            tight = min(tight, dist(p, c) - CBORE_R - BOSS_R)
+        for rr in (47.6, 50.6):
+            tight = min(tight, abs(math.hypot(*p) - rr) - CBORE_R)
+    good = tight >= 1.0
+    ok &= good
+    print("  pod screws clear every boss, the tube and the rail by %.1f mm"
+          "  %s" % (tight, "ok" if good else "FAIL"))
     data = dict(
         MOD=MOD, PANG_DEG=math.degrees(PANG), BACKLASH=BACKLASH,
         PLATE_R=PLATE_R, RIM_IN_R=RIM_IN_R, POST_R=POST_R, BORE_R=BORE_R,
@@ -655,7 +690,12 @@ def main():
         NAUT=dict(c1=c1, c2=c2, rot1=rot1, rot2=rot2, holes=naut["holes"]),
         POSTS_L1=[gears[nm]["c"] for nm in posts_l1],
         POSTS_L2=[gears["gear_c"]["c"], gears["gear_d"]["c"]],
-        POSTS_TALL=[gears["slow_wheel"]["c"], c2],
+        POSTS_TALL=[gears["slow_wheel"]["c"]],
+        DRIVE_B=dict(c=c2, shaft_r=DRIVE_SHAFT_R, bore_r=DRIVE_BORE_R,
+                     tube_r=DRIVE_TUBE_R, pod_r=POD_R,
+                     pod_deg=math.degrees(pod_ang),
+                     screw_off=POD_SCREW_OFF, screws=pod_screws),
+        CBORE_R=CBORE_R,
         PLANET_POSTS=planet_cs,
         CAPS_L1=[gears[nm]["c"] for nm in posts_l1],
         CAPS_L2=[gears["gear_c"]["c"], gears["gear_d"]["c"],
@@ -694,12 +734,14 @@ def main():
     (HERE / "gearart_data.py").write_text("\n".join(lines) + "\n",
                                           encoding="utf-8", newline="\n")
 
-    print("speeds (turns per sun turn; with the motor at 25 rpm):")
-    for nm in ("sun", "planet_1", "ring", "gear_a", "gear_h", "gear_b", "gear_b2",
-               "gear_c", "gear_d", "gear_f", "gear_g", "slow_wheel"):
+    print("train A speeds (turns per sun turn; with motor A at 25 rpm):")
+    for nm in ("sun", "planet_1", "ring", "gear_a", "gear_h", "gear_b",
+               "gear_b2", "gear_c", "gear_d", "gear_f", "gear_g",
+               "slow_wheel"):
         print("  %-11s %+.3f   %5.1f rpm" % (nm, speed[nm],
                                              abs(speed[nm]) * 25))
-    print("  nautilus_2  %.2f..%.2f of gear_c, averaging the same"
+    print("train B: nautilus_2 turns with motor B; nautilus_1 runs at "
+          "%.2f..%.2f of it, averaging the same"
           % (1 / NAUT_RATIO, NAUT_RATIO))
 
     render(gears, polys, speed, nt, shape1, shape2, naut, bridge,
@@ -732,7 +774,7 @@ def render(gears, polys, speed, nt, shape1, shape2, naut, bridge, data,
         if nm == "sun":
             cuts.append(Polygon(data["KEY_HOLE"]))
         elif nm.startswith("nautilus"):
-            cuts.append(Polygon(data["HEX_HOLE"]) if nm.endswith("1")
+            cuts.append(Polygon(data["HEX_HOLE"]) if nm.endswith("2")
                         else Point(0, 0).buffer(BORE_R))
             cuts += [Point(x, y).buffer(r) for x, y, r in naut["holes"]]
         elif nm != "ring":
@@ -760,8 +802,10 @@ def render(gears, polys, speed, nt, shape1, shape2, naut, bridge, data,
     order = [n for n in gears if gears[n]["layer"] == 1] \
         + ["pinion", "slow_wheel", "nautilus_1", "nautilus_2"]
 
-    def frame(ax, t):
-        """t = sun turns."""
+    th2_pose = nt.mate_theta(naut["th_pose"])
+
+    def frame(ax, t, t_b=0.0):
+        """t = sun (motor A) turns; t_b = motor B turns."""
         ax.clear()
         ax.set_xlim(-130, 130)
         ax.set_ylim(-130, 130)
@@ -769,15 +813,18 @@ def render(gears, polys, speed, nt, shape1, shape2, naut, bridge, data,
         ax.axis("off")
         ax.add_patch(Circle((0, 0), PLATE_R, fc=dark, ec="none"))
         ax.add_patch(Circle((0, 0), RIM_IN_R, fc="#221f1c", ec="none"))
-        th1 = (naut["th_pose"] - 2 * math.pi * speed["gear_c"] * t) \
-            % (2 * math.pi)
+        # nautilus 2 is the driver: its body angle on the line of centres
+        # falls linearly with motor B; nautilus 1 follows through the mesh
+        th2 = (th2_pose - 2 * math.pi * t_b) % (2 * math.pi)
+        if th2 < 1e-9:
+            th2 = 2 * math.pi
         for nm in order:
             if nm == "nautilus_1":
                 p = affinity.translate(affinity.rotate(
-                    base[nm], naut["lam"] - th1, origin=(0, 0),
-                    use_radians=True), *naut["c1"])
+                    base[nm], naut["lam"] - nt.mate_theta(th2),
+                    origin=(0, 0), use_radians=True), *naut["c1"])
             elif nm == "nautilus_2":
-                rot = naut["lam"] + math.pi - nt.mate_theta(th1)
+                rot = naut["lam"] + math.pi - th2
                 p = affinity.translate(affinity.rotate(
                     base[nm], rot, origin=(0, 0), use_radians=True),
                     *naut["c2"])
@@ -808,9 +855,9 @@ def render(gears, polys, speed, nt, shape1, shape2, naut, bridge, data,
     fig2.subplots_adjust(0, 0, 1, 1)
     fig2.patch.set_facecolor("#efece6")
     n = 72
-    turns = 2.0 / abs(speed["gear_c"])     # two nautilus cycles
+    turns = 2.0                # motor A; motor B runs backwards at 0.6x
     for i in range(n):
-        frame(ax2, turns * i / n)
+        frame(ax2, turns * i / n, -0.6 * turns * i / n)
         fig2.canvas.draw()
         buf = fig2.canvas.buffer_rgba()
         frames.append(Image.frombuffer(

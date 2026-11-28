@@ -40,7 +40,10 @@ PARAMS = (
     ("can_floor_t", "2 mm", "motor can floor"),
     ("cradle_seat", "22.5 mm", "cradle base below the plate back"),
     ("cradle_len", "20 mm", "motor cradle length"),
+    ("shaft_grip", "7 mm", "D-bore depth in motor B's drive shaft"),
 )
+H_TUBE = "rail_h + gear_t + layer_gap - float_g"   # motor B bushing tube
+H_GEAR_C = "gear_t + layer_gap - float_g"          # gear C with its spacer
 
 
 # ---- Fusion helpers (fixed-art pattern from artifacts/biscuits) --------
@@ -317,6 +320,56 @@ def run(_context: str):
     move_xy([can, cradle], (0.0, 0.0), "motor_can", z_expr="0 mm - can_d")
     print("FH can %.2f cm3, cradle %.2f cm3" % (can.volume, cradle.volume))
 
+    # ---- motor B pod + cradle: the same motor seat, behind nautilus 2 ---
+    # Drawn turned by pod_deg so its two screws sit tangentially and its
+    # cable notch faces the rim, away from the centre can.
+    pa = DRIVE_B["pod_deg"]
+    pr = DRIVE_B["pod_r"]
+    pod_pil = rot_pts([(DRIVE_B["screw_off"], 0.0),
+                       (-DRIVE_B["screw_off"], 0.0)], math.radians(pa))
+    sk = fixed_sketch(ctx, xy, "pod_floor", 0, circles=[(0, 0, pr)])
+    pod = new_bodies(ctx, ctx.all_profiles(sk), "can_floor_t",
+                     "motor_pod")[0]
+    sk = fixed_sketch(ctx, xy, "pod_wall", 0,
+                      circles=[(0, 0, pr - 2.0), (0, 0, pr)], want=2)
+    join_up(ctx, ring_profile(sk), "can_d", pod, "pod_wall")
+    sk = fixed_sketch(ctx, xy, "pod_pillars", 0,
+                      circles=[(x, y, 4.5) for x, y in pod_pil])
+    join_up(ctx, ctx.all_profiles(sk), "can_d", pod, "pod_pillars")
+    sk = fixed_sketch(ctx, xy, "pod_socket", 0,
+                      polys=[rect(-12.5, -12.5, 12.5, 12.5, pa)])
+    join_up(ctx, ctx.all_profiles(sk), "can_d - 1 mm", pod, "pod_socket")
+    sk = fixed_sketch(ctx, pl_cf, "pod_motor_well", zc("can_floor_t"),
+                      polys=[rect(-7.0, -7.0, 7.0, 7.0, pa)])
+    cut_up(ctx, ctx.all_profiles(sk), "can_d", [pod], "pod_motor_well")
+    sk = fixed_sketch(ctx, pl_seat, "pod_cradle_pocket", z_seat,
+                      polys=[rect(-10.2, -10.2, 10.2, 10.2, pa)])
+    cut_up(ctx, ctx.all_profiles(sk), "cradle_seat", [pod],
+           "pod_cradle_pocket", min_frac=0.3)
+    sk = fixed_sketch(ctx, pl_cf, "pod_wire_slot", zc("can_floor_t"),
+                      polys=[rect(-3.0, -14.0, 3.0, -6.0, pa)])
+    cut_up(ctx, ctx.all_profiles(sk), "10 mm", [pod], "pod_wire_slot")
+    sk = fixed_sketch(ctx, pl_cp, "pod_pilots", zc("can_d - 10 mm"),
+                      circles=[(x, y, PILOT_R) for x, y in pod_pil])
+    cut_up(ctx, ctx.all_profiles(sk), "10 mm", [pod], "pod_pilots")
+    sk = fixed_sketch(ctx, pl_cn, "pod_cable_notch", zc("can_d - 7 mm"),
+                      polys=[rect(pr - 3.0, -4.0, pr + 1.0, 4.0,
+                                  ang_deg=pa - 90.0)])
+    cut_up(ctx, ctx.all_profiles(sk), "7 mm", [pod], "pod_cable_notch",
+           min_frac=0.3)
+    sk = fixed_sketch(ctx, pl_seat, "pod_cradle_block", z_seat,
+                      polys=[rect(-9.8, -9.8, 9.8, 9.8, pa)])
+    pod_cradle = new_bodies(ctx, ctx.all_profiles(sk), "cradle_len",
+                            "pod_cradle")[0]
+    sk = fixed_sketch(ctx, pl_seat, "pod_cradle_slot", z_seat,
+                      polys=[rect(-6.1, -5.1, 6.1, 5.1, pa)])
+    cut_up(ctx, ctx.all_profiles(sk), "cradle_len", [pod_cradle],
+           "pod_cradle_slot")
+    move_xy([pod, pod_cradle], DRIVE_B["c"], "motor_pod",
+            z_expr="0 mm - can_d")
+    print("FH pod %.2f cm3, cradle %.2f cm3" % (pod.volume,
+                                                pod_cradle.volume))
+
     # ---- face plate: disc, rim, bosses, posts, rail ---------------------
     sk = fixed_sketch(ctx, xy, "plate_disc", 0, circles=[(0, 0, PLATE_R)])
     plate = new_bodies(ctx, ctx.all_profiles(sk), "plate_t",
@@ -347,20 +400,28 @@ def run(_context: str):
                       circles=[(x, y, POST_R) for x, y in POSTS_TALL])
     join_up(ctx, ctx.all_profiles(sk), "gear2_t + float_g", plate,
             "plate_journals")
+    # motor B's shaft runs in a bushing tube that stands between the
+    # layer-1 gears, where the second nautilus post used to be
+    bx, by = DRIVE_B["c"]
+    sk = fixed_sketch(ctx, pl_plate, "plate_drive_tube", z_plate,
+                      circles=[(bx, by, DRIVE_B["bore_r"]),
+                               (bx, by, DRIVE_B["tube_r"])], want=2)
+    join_up(ctx, ring_profile(sk), H_TUBE, plate, "plate_drive_tube")
     every_post = posts1 + POSTS_L2 + POSTS_TALL
     sk = fixed_sketch(ctx, xy, "plate_pilots", 0,
                       circles=[(x, y, PILOT_R) for x, y in every_post])
     cut_up(ctx, ctx.all_profiles(sk), "plate_t + " + H_POST2 + " + 1 mm",
            [plate], "plate_pilots", min_frac=0.3)
-    sk = fixed_sketch(ctx, xy, "plate_shaft_hole", 0,
-                      circles=[(0, 0, 2.5)])
-    cut_up(ctx, ctx.all_profiles(sk), Z_L1, [plate], "plate_shaft_hole")
+    sk = fixed_sketch(ctx, xy, "plate_shaft_holes", 0,
+                      circles=[(0, 0, 2.5), (bx, by, 2.5)])
+    cut_up(ctx, ctx.all_profiles(sk), Z_L1, [plate], "plate_shaft_holes")
+    back_screws = CAN_SCREWS + DRIVE_B["screws"]
     sk = fixed_sketch(ctx, xy, "plate_can_holes", 0,
-                      circles=[(x, y, SCREW_R) for x, y in CAN_SCREWS])
+                      circles=[(x, y, SCREW_R) for x, y in back_screws])
     cut_up(ctx, ctx.all_profiles(sk), "plate_t", [plate], "plate_can_holes")
     pl_cb = ctx.plane_at_z("plate_t - cbore_d", "cbore_plane")
     sk = fixed_sketch(ctx, pl_cb, "plate_cbores", zc("plate_t - cbore_d"),
-                      circles=[(x, y, 3.1) for x, y in CAN_SCREWS])
+                      circles=[(x, y, CBORE_R) for x, y in back_screws])
     cut_up(ctx, ctx.all_profiles(sk), "cbore_d", [plate], "plate_cbores",
            min_frac=0.4)
     print("FH plate %.2f cm3, %d posts" % (plate.volume, len(every_post)))
@@ -397,14 +458,14 @@ def run(_context: str):
         move_xy([b], GEARS[nm]["c"], nm)
         print("FH %s %.2f cm3" % (nm, b.volume))
 
-    # gear C carries a round collar and a hex that drives nautilus 1
+    # gear C carries a round spacer collar. Nautilus 1 idles on the same
+    # post above it, float_g clear, and belongs to motor B's train.
     gc = spur("gear_c", pl_l1, z_l1, "gear_t", bore=False)
     sk = fixed_sketch(ctx, pl_l1_top, "gear_c_collar", z_l1_top,
                       circles=[(0, 0, COLLAR_R)])
-    join_up(ctx, ctx.all_profiles(sk), "layer_gap", gc, "gear_c_collar")
-    sk = fixed_sketch(ctx, pl_l2, "gear_c_hex", z_l2, polys=[HEX_HUB])
-    join_up(ctx, ctx.all_profiles(sk), "gear2_t", gc, "gear_c_hex")
-    pierce(gc, "gear_c_bore", pl_l1, z_l1, H_COMPOUND,
+    join_up(ctx, ctx.all_profiles(sk), "layer_gap - float_g", gc,
+            "gear_c_collar")
+    pierce(gc, "gear_c_bore", pl_l1, z_l1, H_GEAR_C,
            circles=[(0, 0, BORE_R)])
     move_xy([gc], GEARS["gear_c"]["c"], "gear_c")
 
@@ -425,8 +486,8 @@ def run(_context: str):
     sw = spur("slow_wheel", pl_l2, z_l2, "gear2_t")
     move_xy([sw], GEARS["slow_wheel"]["c"], "slow_wheel")
     for nm, outline, rot, c, hub in (
-            ("nautilus_1", NAUT1, NAUT["rot1"], NAUT["c1"], "hex"),
-            ("nautilus_2", NAUT2, NAUT["rot2"], NAUT["c2"], "bore")):
+            ("nautilus_1", NAUT1, NAUT["rot1"], NAUT["c1"], "bore"),
+            ("nautilus_2", NAUT2, NAUT["rot2"], NAUT["c2"], "hex")):
         adsk.doEvents()
         sk = fixed_sketch(ctx, pl_l2, nm + "_outline", z_l2,
                           polys=[rot_pts(outline, rot)])
@@ -435,7 +496,7 @@ def run(_context: str):
                x * math.sin(rot) + y * math.cos(rot), r)
               for x, y, r in NAUT["holes"]]
         if hub == "hex":
-            # world-aligned, to drop onto gear C's hub as modelled
+            # world-aligned, to drop onto the drive shaft's hex as modelled
             pierce(nb, nm, pl_l2, z_l2, "gear2_t", polys=[HEX_HOLE],
                    circles=hl)
         else:
@@ -443,6 +504,25 @@ def run(_context: str):
                    circles=hl + [(0, 0, BORE_R)])
         move_xy([nb], c, nm)
         print("FH %s %.2f cm3" % (nm, nb.volume))
+
+    # ---- motor B drive shaft: journal in the tube, hex for nautilus 2 ----
+    # Prints hex-down. D-bore at the motor end, screw pilot at the hex end;
+    # like the drive key it is the part meant to strip in a jam.
+    sk = fixed_sketch(ctx, pl_l1, "shaft_b_journal", z_l1,
+                      circles=[(0, 0, DRIVE_B["shaft_r"])])
+    shaft = new_bodies(ctx, ctx.all_profiles(sk), "gear_t + layer_gap",
+                       "drive_shaft_b")[0]
+    sk = fixed_sketch(ctx, pl_l2, "shaft_b_hex", z_l2, polys=[HEX_HUB])
+    join_up(ctx, ctx.all_profiles(sk), "gear2_t + float_g", shaft,
+            "shaft_b_hex")
+    pierce(shaft, "shaft_b_grip", pl_l1, z_l1, "shaft_grip",
+           polys=[KEY_BORE])
+    pl_sp = ctx.plane_at_z(Z_P2 + " - 9 mm", "shaft_pilot_plane")
+    sk = fixed_sketch(ctx, pl_sp, "shaft_b_pilot", zc(Z_P2 + " - 9 mm"),
+                      circles=[(0, 0, PILOT_R)])
+    cut_up(ctx, ctx.all_profiles(sk), "9 mm", [shaft], "shaft_b_pilot")
+    move_xy([shaft], DRIVE_B["c"], "drive_shaft_b")
+    print("FH drive shaft B %.2f cm3" % shaft.volume)
 
     # ---- retention: planet bridge and hub caps --------------------------
     sk = fixed_sketch(ctx, pl_p1, "bridge_outline", z_p1, polys=[BRIDGE])
@@ -463,9 +543,9 @@ def run(_context: str):
             raise RuntimeError("%s: %d caps for %d posts"
                                % (nm, len(caps), len(spots)))
 
-    # can, cradle, plate, key, bridge + every gear (the pinion is part
-    # of gear D) + the nautilus pair + caps
-    want_bodies = 5 + (len(GEARS) - 1) + 2 + len(CAPS_L1) + len(CAPS_L2)
+    # can, cradle, pod, pod cradle, plate, key, drive shaft, bridge +
+    # every gear (the pinion is part of gear D) + the nautilus pair + caps
+    want_bodies = 8 + (len(GEARS) - 1) + 2 + len(CAPS_L1) + len(CAPS_L2)
     if root.bRepBodies.count != want_bodies:
         raise RuntimeError("expected %d bodies, found %d"
                            % (want_bodies, root.bRepBodies.count))
