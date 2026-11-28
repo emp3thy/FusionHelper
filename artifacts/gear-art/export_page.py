@@ -47,6 +47,53 @@ def spur(g, bore):
     return G.disc(g["tip"]).difference(unary_union(cuts))
 
 
+def back_svg():
+    """Rear housing drawn to scale, seen from the front through the plate
+    (same way round as the dial), with numbered callouts for the legend."""
+    h = D.HOUSING
+    ex, ey = D.DRIVE_B["c"]
+    y0 = h["bay"][1]
+
+    def pts(points):
+        return " ".join("%.1f,%.1f" % (x, -y) for x, y in points)
+
+    def motor(x, y, deg):
+        return ('<g transform="translate(%.1f %.1f) rotate(%.1f)">'
+                '<rect class="bk-motor" x="-6" y="-5" width="12" height="10"'
+                ' rx="1"/><circle class="bk-shaft" r="1.6"/></g>'
+                % (x, -y, -deg))
+
+    def tag(n, x, y):
+        return ('<g class="bk-num" transform="translate(%.1f %.1f)">'
+                '<circle r="6.5"/><text y="0.4">%d</text></g>' % (x, -y, n))
+
+    out = ['<svg class="back" viewBox="-134 -134 268 268" role="img" '
+           'aria-label="Rear housing layout, to scale: motor A at the '
+           'centre, motor B at the left, a wire channel between them, and '
+           'a control bay along the bottom with two knobs, two switches '
+           'and a USB-C socket on its underside.">',
+           '<circle class="bk-plate" r="%.1f"/>' % D.PLATE_R,
+           '<circle class="bk-hint" r="%.1f"/>' % D.GEARS["ring"]["tip"],
+           '<polygon class="bk-house" points="%s"/>' % pts(h["outline"]),
+           motor(0, 0, 0), motor(ex, ey, D.DRIVE_B["pod_deg"]),
+           '<circle class="bk-key" cx="0" cy="-24" r="4.5"/>',
+           '<rect class="bk-key" x="-2.3" y="-33" width="4.6" height="9"/>']
+    # parts hang from the bay's underside, so they show below its edge
+    drop = {"knob": (8.0, 12.0), "dir": (2.0, 9.0), "usb": (5.0, 3.0)}
+    for nm, (x, _z, _hx, _hz) in h["controls"].items():
+        hw, length = drop[nm.split("_")[0]]
+        out.append('<rect class="bk-ctl" x="%.1f" y="%.1f" width="%.1f" '
+                   'height="%.1f" rx="1"/>' % (x - hw, -y0, 2 * hw, length))
+    cx = h["controls"]
+    out += [tag(1, 15, 13), tag(2, ex, ey + 15),
+            tag(3, ex / 2.0, ey / 2.0 + 12), tag(4, 0, -72),
+            tag(5, cx["knob_a"][0], y0 - 21), tag(5, cx["knob_b"][0], y0 - 21),
+            tag(6, cx["dir_a"][0] + 5, y0 - 18),
+            tag(6, cx["dir_b"][0] - 5, y0 - 18),
+            tag(7, 0, y0 - 12), tag(8, 14, 33), '</svg>']
+    return "".join(out)
+
+
 def main(out_path):
     tone = {"sun": "hi", "ring": "steel", "slow_wheel": "hi", "pinion": "hi",
             "crown": "pale", "pinion3": "pale", "gear_e": "cuhi"}
@@ -91,8 +138,10 @@ def main(out_path):
     if "</script" in blob:
         raise SystemExit("layout JSON would break out of its script tag")
     page = (HERE / "page_template.html").read_text(encoding="utf-8")
-    if page.count("@@LAYOUT@@") != 1:
-        raise SystemExit("page_template.html must hold the layout marker once")
+    for mark in ("@@LAYOUT@@", "@@BACK_SVG@@"):
+        if page.count(mark) != 1:
+            raise SystemExit("page_template.html must hold %s once" % mark)
+    page = page.replace("@@BACK_SVG@@", back_svg())
     Path(out_path).write_text(page.replace("@@LAYOUT@@", blob),
                               encoding="utf-8", newline="\n")
     print("wrote %s (%d bytes)" % (out_path, len(page) + len(blob)))

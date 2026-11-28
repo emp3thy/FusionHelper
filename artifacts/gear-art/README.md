@@ -21,7 +21,9 @@ motor A's speed.
 > `gearart_data.py`, the previews and the page generator now describe a
 > revision 3 proposal that is awaiting sign-off: motor A drives 12 gears,
 > motor B drives 9, over three layers (a 92-tooth crown wheel on a third
-> layer, and a seven-gear cluster for motor B). `gearart_part.py`,
+> layer, and a seven-gear cluster for motor B), with one rear housing
+> that holds both motors, a control bay (a PWM speed board and a DPDT
+> direction switch per motor) and a USB-C power inlet. `gearart_part.py`,
 > `gearart_author.py` and the rest of this README still describe
 > revision 2. **Do not run `make.py` or build until the part script is
 > updated to match**; the data and the script disagree.

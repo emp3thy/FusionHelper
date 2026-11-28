@@ -17,7 +17,7 @@ import sys
 from pathlib import Path
 
 from shapely import affinity
-from shapely.geometry import Point, Polygon
+from shapely.geometry import Point, Polygon, box
 from shapely.ops import unary_union
 
 HERE = Path(__file__).parent
@@ -47,6 +47,17 @@ N_PLANETS = 3
 DRIVE_BOSS_R = 8.0           # plate boss under each motor-driven gear
 CAN_R, POD_R = 45.0, 21.0    # rear motor can (A) and motor pod (B)
 POD_SCREW_OFF = 15.0         # pod screws either side of the shaft
+# rear housing: can + pod + wire channel + control bay, one printed part
+HOUSING_DEPTH, HOUSING_WALL, HOUSING_CHANNEL_W = 40.0, 2.0, 16.0
+HOUSING_BAY = (-68.0, -100.0, 68.0, -40.0)        # x0, y0, x1, y1
+HOUSING_BAY_SCREWS = [(60.0, -92.0), (-60.0, -92.0)]
+# parts on the bay's underside: x across, z back from the plate, half
+# sizes. Footprints are from memory of typical parts: a 32 mm square PWM
+# board hung from its pot, a 13 mm mini toggle, a 20 x 13 USB-C breakout.
+HOUSING_CONTROLS = {
+    "knob_a": (44.0, 20.0, 16.0, 16.0), "dir_a": (15.0, 12.0, 6.5, 6.5),
+    "knob_b": (-44.0, 20.0, 16.0, 16.0), "dir_b": (-15.0, 12.0, 6.5, 6.5),
+    "usb_c": (0.0, 30.0, 10.0, 6.5)}
 CBORE_R = 3.1
 
 SUN_N, PLANET_N, RING_INT_N, RING_EXT_N = 18, 21, 60, 72
@@ -801,6 +812,44 @@ def main():
     ok &= good
     print("  pod screws clear every boss and the rail by %.1f mm"
           "  %s" % (tight, "ok" if good else "FAIL"))
+
+    # ---- rear housing: both motors, the controls and power, one part ---
+    # Hidden behind the plate. The can (motor A) and pod (motor B) merge
+    # with a wire channel and a control bay whose flat underside carries
+    # a speed knob and a direction switch per motor plus the USB-C inlet.
+    hous = unary_union([Point(0, 0).buffer(CAN_R), Point(ce).buffer(POD_R),
+                        capsule((0.0, 0.0), ce, HOUSING_CHANNEL_W),
+                        box(*HOUSING_BAY)])
+    hous = hous.buffer(6.0).buffer(-6.0)
+    if hous.geom_type != "Polygon":
+        raise RuntimeError("rear housing is not one piece")
+    # any pocket the pieces enclose becomes part of the inside
+    hous = Polygon(hous.exterior).simplify(0.05)
+    good = Point(0, 0).buffer(PLATE_R - 2.0, quad_segs=64).contains(hous)
+    ok &= good
+    print("  rear housing stays 2 mm inside the plate edge: %s"
+          % ("ok" if good else "FAIL"))
+    x0, _y0, x1, _y1 = HOUSING_BAY
+    inside = box(x0 + HOUSING_WALL, HOUSING_WALL, x1 - HOUSING_WALL,
+                 HOUSING_DEPTH - HOUSING_WALL)
+    parts = {nm: box(x - hx, z - hz, x + hx, z + hz)
+             for nm, (x, z, hx, hz) in HOUSING_CONTROLS.items()}
+    tight = min(a.distance(b) for i, a in enumerate(parts.values())
+                for b in list(parts.values())[i + 1:])
+    good = all(inside.contains(p) for p in parts.values()) and tight >= 2.0
+    ok &= good
+    print("  control bay: 5 parts fit, closest pair %.1f mm apart  %s"
+          % (tight, "ok" if good else "FAIL"))
+    tight = 1e9
+    for p in HOUSING_BAY_SCREWS:
+        for c in bosses:
+            tight = min(tight, dist(p, c) - CBORE_R - BOSS_R)
+        if not hous.buffer(-4.5).contains(Point(p)):
+            tight = -1.0
+    good = tight >= 1.0
+    ok &= good
+    print("  bay screws clear every boss by %.1f mm  %s"
+          % (tight, "ok" if good else "FAIL"))
     data = dict(
         MOD=MOD, PANG_DEG=math.degrees(PANG), BACKLASH=BACKLASH,
         PLATE_R=PLATE_R, RIM_IN_R=RIM_IN_R, POST_R=POST_R, BORE_R=BORE_R,
@@ -823,6 +872,10 @@ def main():
                      screw_off=POD_SCREW_OFF, screws=pod_screws),
         STRAP=[tuple(p) for p in list(strap.exterior.coords)[:-1]],
         STRAP_POSTS=strap_posts,
+        HOUSING=dict(
+            outline=[tuple(p) for p in list(hous.exterior.coords)[:-1]],
+            bay=HOUSING_BAY, depth=HOUSING_DEPTH, wall=HOUSING_WALL,
+            controls=HOUSING_CONTROLS, bay_screws=HOUSING_BAY_SCREWS),
         CROWN_STUB_R=CROWN_STUB_R,
         CBORE_R=CBORE_R,
         PLANET_POSTS=planet_cs,
