@@ -43,8 +43,13 @@ Z_L3 = Z_L2 + GEAR2_T + GAP2
 Z_P3 = Z_L3 + GEAR3_T + FLOAT_G
 
 # ---- outer ring: rail under it, pads round it, keepers over it -----------
-RING_RAIL = (111.5, 113.5)       # raised track the ring slides on
-PAD_GAP = 0.25                   # radial clearance, pad to ring
+# The ring touches the plate only on narrow ridges: one circular ridge
+# under it, chamfered to a thin crest, and one upright rib on each of the
+# six guide blocks at the rim.
+RING_RAIL = (111.9, 113.3)       # the ridge under the ring, at its base
+RAIL_CHAMFER = 0.4               # each side: leaves a 0.6 mm crest
+PAD_GAP = 0.25                   # radial clearance, rib to ring
+RIB_PROUD, RIB_W = 0.35, 1.2     # rib stands this far out of its block
 PAD_N, PAD_A0, PAD_HALF_DEG = 6, 30.0, 2.6
 PAD_SCREW_R = 119.2
 KEEPER_IN_R = 112.5              # keepers overlap the ring down to here
@@ -174,8 +179,27 @@ def build():
     say("ring can drop %.2f mm onto its pads; the meshes allow %.2f mm"
         % (PAD_GAP, play), play - PAD_GAP >= 0.2)
     pad_in = r_out + PAD_GAP
-    pads = [sector(pad_in, G.RIM_IN_R + 0.5, PAD_A0 + 360.0 * k / PAD_N,
-                   PAD_HALF_DEG) for k in range(PAD_N)]
+    block_in = pad_in + RIB_PROUD
+    pads, ribs = [], []
+    for k in range(PAD_N):
+        deg = PAD_A0 + 360.0 * k / PAD_N
+        a = math.radians(deg)
+        ux, uy, tx, ty = math.cos(a), math.sin(a), -math.sin(a), math.cos(a)
+        rib = Polygon([(r * ux + w * tx, r * uy + w * ty)
+                       for r, w in ((pad_in, -RIB_W / 2), (pad_in, RIB_W / 2),
+                                    (block_in + 0.3, RIB_W / 2),
+                                    (block_in + 0.3, -RIB_W / 2))])
+        pad = unary_union([sector(block_in, G.RIM_IN_R + 0.5, deg,
+                                  PAD_HALF_DEG), rib])
+        if pad.geom_type != "Polygon":
+            raise RuntimeError("guide block and rib did not join")
+        pads.append(Polygon(pad.exterior))
+        ribs.append(rib)
+    crest = RING_RAIL[1] - RING_RAIL[0] - 2 * RAIL_CHAMFER
+    say("ridge under the ring: %.1f mm wide at its base, %.1f mm crest; "
+        "each rib %.1f mm wide, %.2f mm proud of its block"
+        % (RING_RAIL[1] - RING_RAIL[0], crest, RIB_W, RIB_PROUD),
+        0.4 <= crest <= 0.8)
     keepers = [sector(KEEPER_IN_R, G.RIM_IN_R - 0.4,
                       PAD_A0 + 360.0 * k / PAD_N, PAD_HALF_DEG)
                for k in range(PAD_N)]
@@ -184,7 +208,7 @@ def build():
     say("keepers overlap the ring by %.1f mm and stop %.2f mm short of its "
         "teeth" % (r_out - KEEPER_IN_R, KEEPER_IN_R - root),
         r_out - KEEPER_IN_R >= 2.5 and KEEPER_IN_R - root >= 1.0)
-    wall_in = PAD_SCREW_R - G.PILOT_R - pad_in
+    wall_in = PAD_SCREW_R - G.PILOT_R - block_in
     wall_out = G.PLATE_R - PAD_SCREW_R - G.PILOT_R
     say("pad screw has %.2f mm of plastic inside it and %.2f outside"
         % (wall_in, wall_out), wall_in >= 1.2 and wall_out >= 1.2)
@@ -374,7 +398,7 @@ def build():
                CAP_T=CAP_T, BAR_T=BAR_T, RIM_H=RIM_H),
         plain=plain, tall2=tall2, tall3=tall3, caps=caps, anchors=anchors,
         motor=motor, centre=centre, bars=bar_polys, bar_screws=bar_screws,
-        pads=pads, keepers=keepers, pad_screws=pad_screws,
+        pads=pads, ribs=ribs, keepers=keepers, pad_screws=pad_screws,
         supports=supports,
         housing=hous, housing_inner=inner, can_screws=can_screws,
         pod_screws=pod_screws, pod_deg=math.degrees(pod_ang),
@@ -437,7 +461,7 @@ def write_data(d, s):
         MOTORS=s["motor"],
         BARS={t: ring_pts(p) for t, p in s["bars"].items()},
         BAR_SCREWS=s["bar_screws"],
-        RING_RAIL=RING_RAIL, PAD_GAP=PAD_GAP,
+        RING_RAIL=RING_RAIL, RAIL_CHAMFER=RAIL_CHAMFER, PAD_GAP=PAD_GAP,
         PADS=[ring_pts(p) for p in s["pads"]],
         KEEPERS=[ring_pts(p) for p in s["keepers"]],
         PAD_SCREWS=s["pad_screws"],

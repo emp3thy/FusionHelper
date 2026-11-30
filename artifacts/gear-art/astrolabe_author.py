@@ -9,7 +9,7 @@ import adsk.fusion
 from fusionhelper.buildkit import BuildCtx
 
 FH_ATTEMPT = 1
-FH_OPTS = {"liveness_budget_s": 300, "max_bodies": 80}
+FH_OPTS = {"liveness_budget_s": 600, "max_bodies": 80}
 INTERFERENCE_ALLOWED = []
 
 MM = 0.1  # layout constants are written in mm; the API is cm
@@ -115,37 +115,43 @@ BARS = {'a': [(-41.4369, -45.2925), (-42.2686, -46.1242), (-43.2466, -46.7776),
        (24.7164, -99.7469), (24.1841, -99.4952), (23.3608, -98.9564)]}
 BAR_SCREWS = [(22.5, -38.9711), (-46.075, -41.4861), (-27.0125, -94.2036),
  (27.0125, -94.2036)]
-RING_RAIL = (111.5, 113.5)
+RING_RAIL = (111.9, 113.3)
+RAIL_CHAMFER = 0.4
 PAD_GAP = 0.25
-PADS = [[(108.7574, 56.3745), (107.8922, 58.013), (107.0024, 59.6383),
-  (106.0881, 61.25), (105.1495, 62.8476), (104.1869, 64.4309),
-  (103.2004, 65.9994), (97.9351, 62.6321), (98.8712, 61.1436),
-  (99.7848, 59.6411), (100.6755, 58.125), (101.5431, 56.5956),
-  (102.3875, 55.0532), (103.2085, 53.4982)],
- [(5.557, 122.3739), (3.7054, 122.4439), (1.8529, 122.486), (0.0, 122.5),
-  (-1.8529, 122.486), (-3.7054, 122.4439), (-5.557, 122.3739),
-  (-5.2734, 116.1303), (-3.5163, 116.1968), (-1.7584, 116.2367),
-  (0.0, 116.25), (1.7584, 116.2367), (3.5163, 116.1968), (5.2734, 116.1303)],
- [(-103.2004, 65.9994), (-104.1869, 64.4309), (-105.1495, 62.8476),
-  (-106.0881, 61.25), (-107.0024, 59.6383), (-107.8922, 58.013),
-  (-108.7574, 56.3745), (-103.2085, 53.4982), (-102.3875, 55.0532),
-  (-101.5431, 56.5956), (-100.6755, 58.125), (-99.7848, 59.6411),
-  (-98.8712, 61.1436), (-97.9351, 62.6321)],
- [(-108.7574, -56.3745), (-107.8922, -58.013), (-107.0024, -59.6383),
-  (-106.0881, -61.25), (-105.1495, -62.8476), (-104.1869, -64.4309),
-  (-103.2004, -65.9994), (-97.9351, -62.6321), (-98.8712, -61.1436),
-  (-99.7848, -59.6411), (-100.6755, -58.125), (-101.5431, -56.5956),
-  (-102.3875, -55.0532), (-103.2085, -53.4982)],
- [(-5.557, -122.3739), (-3.7054, -122.4439), (-1.8529, -122.486),
-  (-0.0, -122.5), (1.8529, -122.486), (3.7054, -122.4439), (5.557, -122.3739),
-  (5.2734, -116.1303), (3.5163, -116.1968), (1.7584, -116.2367),
-  (-0.0, -116.25), (-1.7584, -116.2367), (-3.5163, -116.1968),
-  (-5.2734, -116.1303)],
- [(103.2004, -65.9994), (104.1869, -64.4309), (105.1495, -62.8476),
-  (106.0881, -61.25), (107.0024, -59.6383), (107.8922, -58.013),
-  (108.7574, -56.3745), (103.2085, -53.4982), (102.3875, -55.0532),
-  (101.5431, -56.5956), (100.6755, -58.125), (99.7848, -59.6411),
-  (98.8712, -61.1436), (97.9351, -62.6321)]]
+PADS = [[(100.3755, 58.6446), (100.6746, 58.8173), (100.0852, 59.8207),
+  (99.1689, 61.3277), (98.2299, 62.8207), (103.2004, 65.9994),
+  (104.1869, 64.4309), (105.1495, 62.8476), (106.0881, 61.25),
+  (107.0024, 59.6383), (107.8922, 58.013), (108.7574, 56.3745),
+  (103.5193, 53.6593), (102.6958, 55.2189), (101.8488, 56.766),
+  (101.2746, 57.7781), (100.9755, 57.6054)],
+ [(-0.6, 116.25), (-0.6, 116.5955), (-1.7636, 116.5867), (-3.5269, 116.5466),
+  (-5.2893, 116.48), (-5.557, 122.3739), (-3.7054, 122.4439),
+  (-1.8529, 122.486), (0.0, 122.5), (1.8529, 122.486), (3.7054, 122.4439),
+  (5.557, 122.3739), (5.2893, 116.48), (3.5269, 116.5466), (1.7636, 116.5867),
+  (0.6, 116.5955), (0.6, 116.25)],
+ [(-100.9755, 57.6054), (-101.2746, 57.7781), (-101.8488, 56.766),
+  (-102.6958, 55.2189), (-103.5193, 53.6593), (-108.7574, 56.3745),
+  (-107.8922, 58.013), (-107.0024, 59.6383), (-106.0881, 61.25),
+  (-105.1495, 62.8476), (-104.1869, 64.4309), (-103.2004, 65.9994),
+  (-98.2299, 62.8207), (-99.1689, 61.3277), (-100.0852, 59.8207),
+  (-100.6746, 58.8173), (-100.3755, 58.6446)],
+ [(-100.0852, -59.8207), (-99.1689, -61.3277), (-98.2299, -62.8207),
+  (-103.2004, -65.9994), (-104.1869, -64.4309), (-105.1495, -62.8476),
+  (-106.0881, -61.25), (-107.0024, -59.6383), (-107.8922, -58.013),
+  (-108.7574, -56.3745), (-103.5193, -53.6593), (-102.6958, -55.2189),
+  (-101.8488, -56.766), (-101.2746, -57.7781), (-100.9755, -57.6054),
+  (-100.3755, -58.6446), (-100.6746, -58.8173)],
+ [(1.7636, -116.5867), (3.5269, -116.5466), (5.2893, -116.48),
+  (5.557, -122.3739), (3.7054, -122.4439), (1.8529, -122.486), (-0.0, -122.5),
+  (-1.8529, -122.486), (-3.7054, -122.4439), (-5.557, -122.3739),
+  (-5.2893, -116.48), (-3.5269, -116.5466), (-1.7636, -116.5867),
+  (-0.6, -116.5955), (-0.6, -116.25), (0.6, -116.25), (0.6, -116.5955)],
+ [(101.8488, -56.766), (102.6958, -55.2189), (103.5193, -53.6593),
+  (108.7574, -56.3745), (107.8922, -58.013), (107.0024, -59.6383),
+  (106.0881, -61.25), (105.1495, -62.8476), (104.1869, -64.4309),
+  (103.2004, -65.9994), (98.2299, -62.8207), (99.1689, -61.3277),
+  (100.0852, -59.8207), (100.6746, -58.8173), (100.3755, -58.6446),
+  (100.9755, -57.6054), (101.2746, -57.7781)]]
 KEEPERS = [[(107.9584, 55.9603), (107.0996, 57.5868), (106.2163, 59.2002),
   (105.3087, 60.8), (104.377, 62.3859), (103.4214, 63.9575),
   (102.4422, 65.5145), (94.7759, 60.6117), (95.6818, 59.1712),
@@ -820,6 +826,8 @@ PARAMS = (
     ("cbore_d", "1.7 mm", "counterbore for the housing screws", None),
     ("ring_chamfer", "0.5 mm", "chamfer on the ring's two outer edges",
      None),
+    ("rail_chamfer", "0.4 mm", "chamfer each side of the ridge under the ring",
+     "RAIL_CHAMFER_MM"),
 )
 STANDOFF_R = 4.5         # bar standoffs: plain columns, no gear on them
 
@@ -961,10 +969,12 @@ def run(_context: str):
         adsk.doEvents()
         ctx.up.add(nm, cbs(val), "mm", note)
         # the layout was checked with these heights; refuse to drift
-        if key is not None and abs(ctx.val(nm) - STACK[key] * MM) > 1e-9:
+        if key is None:
+            continue
+        want = RAIL_CHAMFER if key == "RAIL_CHAMFER_MM" else STACK[key]
+        if abs(ctx.val(nm) - want * MM) > 1e-9:
             raise RuntimeError("parameter %s = %s disagrees with the "
-                               "layout's %s = %s mm"
-                               % (nm, val, key, STACK[key]))
+                               "layout's %s = %s mm" % (nm, val, key, want))
 
     def zc(expr):
         return depth_cm(ctx, expr)
@@ -1018,7 +1028,30 @@ def run(_context: str):
                       circles=[(0, 0, RING_RAIL[0]), (0, 0, RING_RAIL[1])],
                       want=2)
     join_up(ctx, ring_profile(sk), "rail_h", plate, "plate_ring_rail")
-    # guide pads: the ring slides inside them; a keeper screws onto each
+    # The ring's back rests on this ridge and nowhere else. Chamfer both
+    # top edges so only a thin crest touches.
+    crest_edges = adsk.core.ObjectCollection.create()
+    for e in plate.edges:  # fusionhelper: allow R11 — collection add, not a document mutation
+        geo = e.geometry
+        if geo.curveType != adsk.core.Curve3DTypes.Circle3DCurveType:
+            continue
+        if abs(geo.center.z - z_l1) < 1e-5 and (
+                abs(geo.radius - RING_RAIL[0] * MM) < 1e-5
+                or abs(geo.radius - RING_RAIL[1] * MM) < 1e-5):
+            crest_edges.add(e)
+    if crest_edges.count != 2:
+        raise RuntimeError("ridge has %d top edges, expected 2"
+                           % crest_edges.count)
+    v0 = plate.volume
+    cin = root.features.chamferFeatures.createInput2()
+    cin.chamferEdgeSets.addEqualDistanceChamferEdgeSet(
+        crest_edges, cbs("rail_chamfer"), False)
+    cf = root.features.chamferFeatures.add(cin)
+    cf.name = "ridge_crest_chamfer"
+    if cf.healthState not in healthy or plate.volume >= v0:
+        raise RuntimeError("ridge chamfer removed nothing")
+    # guide blocks: the ring's edge runs against one upright rib on each;
+    # a keeper screws onto each block
     sk = fixed_sketch(ctx, pl_plate, "plate_pads", z_plate, polys=PADS)
     join_up(ctx, ctx.all_profiles(sk), H_POST1, plate, "plate_pads")
     sk = fixed_sketch(ctx, pl_plate, "plate_posts1", z_plate,
@@ -1112,7 +1145,7 @@ def run(_context: str):
     if root.bRepBodies.count != want_bodies:
         raise RuntimeError("expected %d bodies, found %d"
                            % (want_bodies, root.bRepBodies.count))
-    # the fit this test exists to prove, as drawn in the pad sketch
-    clear = math.hypot(*PADS[0][-1]) - g["r_out"]
+    # the fit this test exists to prove, as drawn in the rib sketch
+    clear = min(math.hypot(x, y) for x, y in PADS[0]) - g["r_out"]
     print("FH BUILD OK: %d bodies; pad to ring %.2f mm"
           % (root.bRepBodies.count, clear))

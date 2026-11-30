@@ -12,7 +12,7 @@
   --tag-a: #7d5a12; --tag-b: #a04a1c;
   /* the dial is the object itself, so it keeps one look in both themes */
   --dial: #1e1b18; --dial-rim: #39332d; --brass: #b08d57; --brass-hi: #dcb96f;
-  --steel: #8b9096; --steel-hi: #cfd4d8; --bolt: #4f86b8; --copper: #b46a3c; --copper-hi: #e09558; --pale: #ead8a8;
+  --steel: #8b9096; --steel-hi: #cfd4d8; --bolt: #4f86b8; --touch: #e5483a; --copper: #b46a3c; --copper-hi: #e09558; --pale: #ead8a8;
   --copper-pale: #f1c7a4; --copper-dk: #8d5b3d;
   --bridge: #6c665e; --cap: #2a2622; --edge: #12100e; --glow: #a6e6ff;
   --display: "Saira Condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
@@ -128,7 +128,12 @@ td.layer { color: var(--muted); white-space: nowrap; }
 .sec-keep { fill: var(--accent); }
 .sec-screw { fill: var(--bolt); }
 .sec-lead { stroke: var(--ink); stroke-width: 0.25; }
-.sec-brg { fill: var(--steel-hi); stroke: var(--edge); stroke-width: 0.25; }
+.sec-touch, .tc-rib { fill: var(--touch); }
+.touch { width: 100%; max-width: 100%; height: auto; display: block; }
+.bk-rim { fill: var(--line); }
+.tc-base { fill: none; stroke: var(--muted); }
+.tc-touch { fill: none; stroke: var(--touch); }
+.tc-block { fill: var(--muted); }
 .ways { display: grid; gap: 16px 24px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .ways figure { margin: 0; display: grid; gap: 8px; min-width: 0; align-content: start; }
 .ways figcaption { font-size: 14px; }
@@ -201,14 +206,6 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
         </div>
       </div>
       <div class="pattern">
-        <div class="seg-label" id="ringLabel">Ring carried on</div>
-        <div class="seg" role="group" aria-labelledby="ringLabel">
-          <button type="button" id="ringPads" data-ring="pads" aria-pressed="true">Pads</button>
-          <button type="button" id="ringMr63" data-ring="mr63" aria-pressed="false">MR63 rollers</button>
-          <button type="button" id="ringB608" data-ring="b608" aria-pressed="false">608 rollers</button>
-        </div>
-      </div>
-      <div class="pattern">
         <div class="seg-label" id="haloLabel">Halo pattern</div>
         <div class="seg" role="group" aria-labelledby="haloLabel">
           <button type="button" id="haloFour" data-halo="four" aria-pressed="true">Four spokes</button>
@@ -231,24 +228,24 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
   </div>
 
   <section class="figure">
-    <h2>Carrying the ring: three ways</h2>
+    <h2>What the ring rests on: narrow ridges</h2>
     <div class="ways full">
       <figure>
-        @@SECTION_PADS@@
-        <figcaption><b>Sliding on pads</b>, as built in Fusion now. The ring's edge slides on six pads printed on the rim, 0.25&nbsp;mm clear. Nothing to buy. Plastic rubs on plastic whenever it turns.</figcaption>
+        @@TOUCH_SVG@@
+        <figcaption><b>The plate with the ring lifted off.</b> The red circle is a ridge that runs all the way round under the ring. The six red dots mark the guide blocks on the rim. The dashed lines show where the ring sits.</figcaption>
       </figure>
       <figure>
-        @@SECTION_MR63@@
-        <figcaption><b>MR63 rollers in the rim gap.</b> Six bearings 6&nbsp;mm across, each on an M3 screw under its keeper, roll on the ring's outer edge. The ring loses 1&nbsp;mm of radius to make room. From the front it looks the same as the pads, because the keepers hide the bearings.</figcaption>
+        @@TOUCH_ZOOM_SVG@@
+        <figcaption><b>One guide block, close up.</b> The ring's back rests on the red crest of the ridge. Its edge runs against the small red rib on the block, not against the block's whole face.</figcaption>
       </figure>
       <figure>
-        @@SECTION_608@@
-        <figcaption><b>608 rollers inside the ring.</b> Four skate bearings 22&nbsp;mm across on posts inside the ring. They roll on a smooth collar added in front of the teeth, so the ring grows from 6&nbsp;mm tall to @@COLLAR_H@@. The bearings are in full view.</figcaption>
+        @@SECTION_SVG@@
+        <figcaption><b>The same place, sliced through.</b> Red is what the ring touches: the crest under it and the rib beside it. Copper is the ring, gold the keeper, blue its screw.</figcaption>
       </figure>
     </div>
-    <p class="note full">Three slices through the rim, drawn to the same scale. The centre of the piece is to the left and the rim carries on up out of the picture. Grey is the plate, rim and posts. Copper is the ring, darker where its teeth are. Gold is a keeper or cap, silver is a bearing and blue is a screw.</p>
-    <p class="full">The ring has no axle, so something at its edge has to carry it. On a wall its weight is about 40&nbsp;g, pulling down onto whatever is underneath. With pads that means sliding contact. The motor has force to spare for it, but sliding plastic can squeak, move in small jerks at 2.8&nbsp;rpm and wear into dust over time. Bearings turn that into rolling.</p>
-    <p class="full">I would take the MR63 rollers. They fix the rubbing, change almost nothing else and stay out of sight. The 608s do the same job, but they need a ring twice as tall and they put four steel discs in front of the gears, which is a different look. Switch between all three under the dial. Whichever you pick, the plate and ring still get printed and tested before anything else.</p>
+    <p class="full">The ring never lies flat on the plate. Its back rests on a single ridge, 1&nbsp;mm high, that narrows to a crest @@CREST@@&nbsp;mm wide. The ridge runs the full circle, so the ring is held level all the way round and cannot rock, but the strip of plastic that touches is about as thin as a printer can lay down.</p>
+    <p class="full">Its edge is guided the same way. Each of the six blocks on the rim carries one upright rib 1.2&nbsp;mm wide, a quarter of a millimetre clear of the ring. On a wall the ring's 40&nbsp;g hangs on the lowest one or two ribs. A keeper screwed onto each block overlaps the ring's edge with 0.4&nbsp;mm of air under it, so the ring cannot lift off.</p>
+    <p class="full">Narrow ridges do not make the drag vanish, because rubbing force depends on the load and the plastic more than on the area that touches. What they do is keep the contact small, clean and predictable, and the ring still runs true if either part prints slightly out of flat. The motor has force to spare for it. If the test print still squeaks or drags, the fallback is small bearings in the gap at the rim. That would mean a new plate, which is why the plate and ring get printed and tested before anything else.</p>
   </section>
 
   <section class="figure">
@@ -323,7 +320,6 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
     <section>
       <h2>Things to decide before I build it</h2>
       <ul>
-        <li>How the ring is carried: pads, MR63 rollers or 608 rollers. All three are drawn above. I would take the MR63 rollers. This one has to be settled before the plate is printed, because it changes the plate.</li>
         <li>The halo: four spokes or six. Both are drawn above. I would take six.</li>
         <li>The USB-C socket: 7a or 7b on the drawing of the back. I think 7a looks better, because a cable hanging from the bottom reads as part of the piece and one hanging beside it does not. The housing will have both openings, so you can also decide with it on the wall and fit the socket in whichever you prefer.</li>
         <li>Controls are hidden under the bottom edge, found by feel. Putting them on the front rim would make them easier to use, at the cost of the clean face.</li>
@@ -408,12 +404,6 @@ function start(DATA) {
   var haloPaths = {};
   Object.keys(halo.variants).forEach(function (k) { haloPaths[k] = path(halo.variants[k]); });
   halo.path = haloPaths.four;
-  // the ring can be carried three ways; the dial shows the chosen one
-  var support = 'pads';
-  var STEEL = { hi: tok('--steel-hi'), lo: tok('--steel') };
-  var ringGear = L.gears.filter(function (g) { return g.id === 'b_ring'; })[0];
-  var ringPaths = {};
-  Object.keys(ringGear.variants).forEach(function (k) { ringPaths[k] = path(ringGear.variants[k]); });
   var fixed = L.fixed.map(function (f) { return path([f]); });
 
   var M = { a: { rpm: 15, dir: 1, t: 0 }, b: { rpm: 12, dir: -1, t: 0 } };
@@ -497,14 +487,6 @@ function start(DATA) {
     ctx.shadowColor = 'transparent';
     L.caps[k - 1].forEach(function (c) { disc(c[0], c[1], DATA.capR, C.cap); });
   }
-  // a ball bearing seen end on: outer race, shield, inner race, bore
-  function bearing(c, b, capR) {
-    disc(c[0], c[1], b.r, STEEL.hi);
-    ctx.shadowColor = 'transparent';
-    disc(c[0], c[1], b.r * 0.82, STEEL.lo);
-    disc(c[0], c[1], b.bore * 1.45, STEEL.hi);
-    disc(c[0], c[1], capR || b.bore, C.cap);
-  }
   function draw() {
     if (!size) return;
     var s = size / 256;
@@ -516,19 +498,10 @@ function start(DATA) {
     disc(0, 0, DATA.rimR, C.dial);
     shadow(3, 1.5);
     layer(1);
-    if (support === 'mr63') {
-      ctx.shadowColor = 'transparent';
-      L.supports.mr63.centres.forEach(function (c) { bearing(c, L.supports.mr63, 0); });
-    }
     shadow(3, 1.5);
     fixed.forEach(function (p) { fillAt(p, 0, 0, 0, C.bridge, false); });
     ctx.shadowColor = 'transparent';
     L.screws.forEach(function (c) { disc(c[0], c[1], 2.8, C.cap); });
-    if (support === 'b608') {
-      // skate bearings stand in front of the back layer, in full view
-      shadow(5, 2.5);
-      L.supports.b608.centres.forEach(function (c) { bearing(c, L.supports.b608, 6.5); });
-    }
     shadow(8, 4);
     layer(2);
     shadow(12, 7);
@@ -577,15 +550,6 @@ function start(DATA) {
     }
     btns.forEach(function (b) { b.addEventListener('click', function () { setDir(+b.dataset.dir); }); });
     setDir(M[key].dir);
-  });
-  var ringBtns = ['ringPads', 'ringMr63', 'ringB608'].map(function (id) { return document.getElementById(id); });
-  ringBtns.forEach(function (b) {
-    b.addEventListener('click', function () {
-      support = b.dataset.ring;
-      ringGear.path = ringPaths[support];
-      ringBtns.forEach(function (o) { o.setAttribute('aria-pressed', String(o === b)); });
-      draw();
-    });
   });
   var haloBtns = [document.getElementById('haloFour'), document.getElementById('haloSix')];
   haloBtns.forEach(function (b) {

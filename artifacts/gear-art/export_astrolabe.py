@@ -117,71 +117,93 @@ def bay_svg(s):
     return "".join(out)
 
 
-def section_svg(d, s, kind):
-    """Radial cross-section through one ring support, to scale. Radius
-    runs left to right, height up from the back of the plate. All three
-    kinds share one frame so they compare directly."""
+def section_svg(d):
+    """Radial cross-section through one guide block, to scale. Radius runs
+    left to right, height up from the back of the plate. The two places
+    the ring touches are drawn in the highlight colour."""
     ring = d.g["b_ring"]
-    root, tip = ring["spec_int"]["root"], ring["spec_int"]["tip"]
-    r_out = ring["r_out"]
-    z1, zp, x0 = A.Z_L1, A.Z_P1, 84.0
-    out = []
+    root, tip, r_out = ring["spec_int"]["root"], ring["spec_int"]["tip"], \
+        ring["r_out"]
+    z1, zp, x0, ch = A.Z_L1, A.Z_P1, 104.0, A.RAIL_CHAMFER
+    r0, r1 = A.RING_RAIL
+    block_in = r_out + A.PAD_GAP + A.RIB_PROUD
+    out = ['<svg class="section" viewBox="%.0f -16 24 17.5" role="img" '
+           'aria-label="Cross-section at a guide block: the ring rests on '
+           'the thin crest of a ridge on the plate, and its edge faces a '
+           'narrow rib on the block at the rim. A keeper screwed to the '
+           'block overlaps the ring from above.">' % x0]
 
-    def rect(cls, r0, r1, za, zb):
+    def rect(cls, ra, rb, za, zb):
         out.append('<rect class="%s" x="%.2f" y="%.2f" width="%.2f" '
-                   'height="%.2f"/>' % (cls, r0, -zb, r1 - r0, zb - za))
+                   'height="%.2f"/>' % (cls, ra, -zb, rb - ra, zb - za))
 
-    def screw(r, top, length):
-        rect("sec-screw", r - 1.5, r + 1.5, top - length, top)
-        rect("sec-screw", r - 2.85, r + 2.85, top, top + A.HEAD_H)
+    def poly(cls, points):
+        out.append('<polygon class="%s" points="%s"/>' % (
+            cls, " ".join("%.2f,%.2f" % (r, -z) for r, z in points)))
 
-    label = {
-        "pads": "Cross-section at a guide pad: the ring's edge sits a "
-                "quarter of a millimetre from a pad printed on the rim, "
-                "under a screwed-on keeper.",
-        "mr63": "Cross-section at an MR63 roller: a 6 mm bearing on a "
-                "screw fills the gap between the ring's edge and the rim, "
-                "under the keeper.",
-        "b608": "Cross-section at a 608 roller: a 22 mm bearing on a post "
-                "inside the ring rolls on a tall smooth collar above the "
-                "ring's teeth.",
-    }[kind]
-    out.append('<svg class="section" viewBox="%.0f -23 44 26.5" role="img" '
-               'aria-label="%s">' % (x0, label))
     rect("sec-plate", x0, G.PLATE_R, 0, A.PLATE_T)
-    rect("sec-plate", G.RIM_IN_R, G.PLATE_R, A.PLATE_T, 23.0)
-    rect("sec-plate", A.RING_RAIL[0], A.RING_RAIL[1], A.PLATE_T, z1)
-    edge = s["supports"]["mr63"]["ring_out"] if kind == "mr63" else r_out
+    rect("sec-plate", G.RIM_IN_R, G.PLATE_R, A.PLATE_T, 16.0)
+    poly("sec-touch", [(r0, A.PLATE_T), (r1, A.PLATE_T), (r1, z1 - ch),
+                       (r1 - ch, z1), (r0 + ch, z1), (r0, z1 - ch)])
+    rect("sec-plate", block_in, G.RIM_IN_R, A.PLATE_T, zp)
+    rect("sec-touch", r_out + A.PAD_GAP, block_in, A.PLATE_T, zp)
     rect("sec-teeth", tip, root, z1, z1 + A.GEAR_T)
-    rect("sec-ring", root, edge, z1, z1 + A.GEAR_T)
-    if kind == "pads":
-        rect("sec-plate", r_out + A.PAD_GAP, G.RIM_IN_R, A.PLATE_T, zp)
-        rect("sec-keep", A.KEEPER_IN_R, G.RIM_IN_R - 0.4, zp, zp + A.CAP_T)
-        screw(A.PAD_SCREW_R, zp + A.CAP_T, 8.0)
-    elif kind == "mr63":
-        m = s["supports"]["mr63"]
-        rc, half = m["r"], m["od"] / 2.0
-        zb = z1 + (A.GEAR_T - m["width"]) / 2.0
-        rect("sec-plate", rc - 2.0, rc + 2.0, A.PLATE_T, zb)
-        rect("sec-brg", rc - half, rc + half, zb, zb + m["width"])
-        rect("sec-keep", rc - 2.0, rc + 2.0, zb + m["width"], zp)
-        rect("sec-keep", A.KEEPER_IN_R, G.RIM_IN_R - 0.4, zp, zp + A.CAP_T)
-        screw(rc, zp + A.CAP_T, 11.6)
+    c = 0.5
+    poly("sec-ring", [(root, z1), (r_out - c, z1), (r_out, z1 + c),
+                      (r_out, z1 + A.GEAR_T - c), (r_out - c, z1 + A.GEAR_T),
+                      (root, z1 + A.GEAR_T)])
+    rect("sec-keep", A.KEEPER_IN_R, G.RIM_IN_R - 0.4, zp, zp + A.CAP_T)
+    rect("sec-screw", A.PAD_SCREW_R - 1.5, A.PAD_SCREW_R + 1.5,
+         zp + A.CAP_T - 8.0, zp + A.CAP_T)
+    rect("sec-screw", A.PAD_SCREW_R - 2.85, A.PAD_SCREW_R + 2.85,
+         zp + A.CAP_T, zp + A.CAP_T + A.HEAD_H)
+    out.append('</svg>')
+    return "".join(out)
+
+
+def touch_svg(d, s, zoom):
+    """The plate seen from the front with the ring lifted off: what the
+    ring touches. zoom=False draws the whole plate, zoom=True one guide
+    block (the one at the top), both to scale."""
+    ring = d.g["b_ring"]
+    r_out, tip = ring["r_out"], ring["spec_int"]["tip"]
+    r0, r1 = A.RING_RAIL
+    mid, ch = (r0 + r1) / 2.0, A.RAIL_CHAMFER
+    if zoom:
+        box = "-13 -127 26 23"
+        label = ("Close-up of the guide block at the top of the plate, from "
+                 "the front, with the ring lifted off: the ridge the ring "
+                 "rests on, and the narrow rib its edge runs against.")
     else:
-        b = s["supports"]["b608"]
-        rc, half = b["r"], b["od"] / 2.0
-        top = zp + b["width"]
-        rect("sec-ring", b["track_r"], r_out, z1 + A.GEAR_T, top)
-        rect("sec-plate", r_out + 0.6, G.RIM_IN_R, A.PLATE_T, top + 0.4)
-        rect("sec-keep", A.KEEPER_IN_R, G.RIM_IN_R - 0.4, top + 0.4,
-             top + 0.4 + A.CAP_T)
-        screw(A.PAD_SCREW_R, top + 0.4 + A.CAP_T, 8.0)
-        rect("sec-plate", rc - b["post_r"], rc + b["post_r"], A.PLATE_T, zp)
-        rect("sec-plate", rc - b["bore"] / 2.0, rc + b["bore"] / 2.0, zp, top)
-        rect("sec-brg", rc - half, rc - b["bore"] / 2.0, zp, top)
-        rect("sec-brg", rc + b["bore"] / 2.0, rc + half, zp, top)
-        rect("sec-keep", rc - 6.5, rc + 6.5, top, top + A.CAP_T)
-        screw(rc, top + A.CAP_T, 8.0)
+        box = "-134 -134 268 268"
+        label = ("The plate from the front with the ring lifted off: one "
+                 "ridge runs the full circle under where the ring sits, and "
+                 "there are six guide blocks round the rim.")
+    k = 1.0 if zoom else 3.0          # thin features drawn bolder when small
+    out = ['<svg class="%s" viewBox="%s" role="img" aria-label="%s">'
+           % ("touch zoom" if zoom else "touch", box, label),
+           '<circle class="bk-rim" r="%.1f"/>' % G.PLATE_R,
+           '<circle class="bk-plate" r="%.1f"/>' % G.RIM_IN_R,
+           '<circle class="tc-base" r="%.2f" stroke-width="%.2f"/>'
+           % (mid, r1 - r0),
+           '<circle class="tc-touch" r="%.2f" stroke-width="%.2f"/>'
+           % (mid, (r1 - r0 - 2 * ch) * k),
+           '<circle class="bk-hint" r="%.1f"/>' % r_out,
+           '<circle class="bk-hint" r="%.1f"/>' % tip]
+    for pad, rib in zip(s["pads"], s["ribs"]):
+        out.append('<polygon class="tc-block" points="%s"/>'
+                   % pts(list(pad.exterior.coords)[:-1]))
+        if zoom:
+            out.append('<polygon class="tc-rib" points="%s"/>'
+                       % pts(list(rib.exterior.coords)[:-1]))
+    if zoom:
+        x, y = s["pad_screws"][1]
+        out.append('<circle class="bk-key" cx="%.2f" cy="%.2f" r="%.2f"/>'
+                   % (x, -y, G.PILOT_R))
+    else:
+        for x, y in s["pad_screws"]:
+            out.append('<circle class="tc-rib" cx="%.2f" cy="%.2f" r="3.2"/>'
+                       % (x * 0.975, -y * 0.975))
     out.append('</svg>')
     return "".join(out)
 
@@ -195,16 +217,6 @@ def main(out_path):
     halo = [x for x in lay["gears"] if x["id"] == "b_halo"][0]
     halo["variants"] = {k: export_alts.E.rings(d.poly(A.halo_variant(d, k)))
                         for k in A.HALO_OPTIONS}
-    # the ring as each support option needs it, and where the bearings go
-    ringrec = [x for x in lay["gears"] if x["id"] == "b_ring"][0]
-    small = dict(d.g["b_ring"], r_out=s["supports"]["mr63"]["ring_out"])
-    small.pop("poly", None)
-    ringrec["variants"] = {"pads": ringrec["rings"], "b608": ringrec["rings"],
-                           "mr63": export_alts.E.rings(d.poly(small))}
-    lay["supports"] = {
-        k: dict(r=v["od"] / 2.0, bore=v["bore"] / 2.0,
-                centres=[[round(a, 2) for a in c] for c in v["centres"]])
-        for k, v in s["supports"].items()}
     root = d.g["b_halo"]["spec"]["root"]
     span = {k: 2 * 3.141592653589793 * (root - o["rim"]) / o["spokes"]
             - o["spoke_w"] for k, o in A.HALO_OPTIONS.items()}
@@ -214,10 +226,11 @@ def main(out_path):
     page = (HERE / "astrolabe_template.html").read_text(encoding="utf-8")
     fills = {
         "@@BACK_SVG@@": back_svg(d, s), "@@BAY_SVG@@": bay_svg(s),
-        "@@SECTION_PADS@@": section_svg(d, s, "pads"),
-        "@@SECTION_MR63@@": section_svg(d, s, "mr63"),
-        "@@SECTION_608@@": section_svg(d, s, "b608"),
-        "@@COLLAR_H@@": "%.1f" % (A.GEAR_T + s["supports"]["b608"]["collar"]),
+        "@@SECTION_SVG@@": section_svg(d),
+        "@@TOUCH_SVG@@": touch_svg(d, s, False),
+        "@@TOUCH_ZOOM_SVG@@": touch_svg(d, s, True),
+        "@@CREST@@": "%.1f" % (A.RING_RAIL[1] - A.RING_RAIL[0]
+                               - 2 * A.RAIL_CHAMFER),
         "@@N_PARTS@@": str(sum(s["parts"].values())),
         "@@N_SCREWS@@": str(s["n_screws"]),
         "@@N_CAPS@@": str(s["parts"]["caps"]),

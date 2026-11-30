@@ -6,7 +6,7 @@ import adsk.fusion
 from fusionhelper.buildkit import BuildCtx
 
 FH_ATTEMPT = 1
-FH_OPTS = {"liveness_budget_s": 300, "max_bodies": 80}
+FH_OPTS = {"liveness_budget_s": 600, "max_bodies": 80}
 INTERFERENCE_ALLOWED = []
 
 MM = 0.1  # layout constants are written in mm; the API is cm
@@ -41,6 +41,8 @@ PARAMS = (
     ("cbore_d", "1.7 mm", "counterbore for the housing screws", None),
     ("ring_chamfer", "0.5 mm", "chamfer on the ring's two outer edges",
      None),
+    ("rail_chamfer", "0.4 mm", "chamfer each side of the ridge under the ring",
+     "RAIL_CHAMFER_MM"),
 )
 STANDOFF_R = 4.5         # bar standoffs: plain columns, no gear on them
 
@@ -182,10 +184,12 @@ def run(_context: str):
         adsk.doEvents()
         ctx.up.add(nm, cbs(val), "mm", note)
         # the layout was checked with these heights; refuse to drift
-        if key is not None and abs(ctx.val(nm) - STACK[key] * MM) > 1e-9:
+        if key is None:
+            continue
+        want = RAIL_CHAMFER if key == "RAIL_CHAMFER_MM" else STACK[key]
+        if abs(ctx.val(nm) - want * MM) > 1e-9:
             raise RuntimeError("parameter %s = %s disagrees with the "
-                               "layout's %s = %s mm"
-                               % (nm, val, key, STACK[key]))
+                               "layout's %s = %s mm" % (nm, val, key, want))
 
     def zc(expr):
         return depth_cm(ctx, expr)
@@ -239,7 +243,30 @@ def run(_context: str):
                       circles=[(0, 0, RING_RAIL[0]), (0, 0, RING_RAIL[1])],
                       want=2)
     join_up(ctx, ring_profile(sk), "rail_h", plate, "plate_ring_rail")
-    # guide pads: the ring slides inside them; a keeper screws onto each
+    # The ring's back rests on this ridge and nowhere else. Chamfer both
+    # top edges so only a thin crest touches.
+    crest_edges = adsk.core.ObjectCollection.create()
+    for e in plate.edges:  # fusionhelper: allow R11 — collection add, not a document mutation
+        geo = e.geometry
+        if geo.curveType != adsk.core.Curve3DTypes.Circle3DCurveType:
+            continue
+        if abs(geo.center.z - z_l1) < 1e-5 and (
+                abs(geo.radius - RING_RAIL[0] * MM) < 1e-5
+                or abs(geo.radius - RING_RAIL[1] * MM) < 1e-5):
+            crest_edges.add(e)
+    if crest_edges.count != 2:
+        raise RuntimeError("ridge has %d top edges, expected 2"
+                           % crest_edges.count)
+    v0 = plate.volume
+    cin = root.features.chamferFeatures.createInput2()
+    cin.chamferEdgeSets.addEqualDistanceChamferEdgeSet(
+        crest_edges, cbs("rail_chamfer"), False)
+    cf = root.features.chamferFeatures.add(cin)
+    cf.name = "ridge_crest_chamfer"
+    if cf.healthState not in healthy or plate.volume >= v0:
+        raise RuntimeError("ridge chamfer removed nothing")
+    # guide blocks: the ring's edge runs against one upright rib on each;
+    # a keeper screws onto each block
     sk = fixed_sketch(ctx, pl_plate, "plate_pads", z_plate, polys=PADS)
     join_up(ctx, ctx.all_profiles(sk), H_POST1, plate, "plate_pads")
     sk = fixed_sketch(ctx, pl_plate, "plate_posts1", z_plate,
@@ -333,7 +360,7 @@ def run(_context: str):
     if root.bRepBodies.count != want_bodies:
         raise RuntimeError("expected %d bodies, found %d"
                            % (want_bodies, root.bRepBodies.count))
-    # the fit this test exists to prove, as drawn in the pad sketch
-    clear = math.hypot(*PADS[0][-1]) - g["r_out"]
+    # the fit this test exists to prove, as drawn in the rib sketch
+    clear = min(math.hypot(x, y) for x, y in PADS[0]) - g["r_out"]
     print("FH BUILD OK: %d bodies; pad to ring %.2f mm"
           % (root.bRepBodies.count, clear))
