@@ -818,6 +818,8 @@ PARAMS = (
     ("rim_h", "32 mm", "front rim height above the plate", "RIM_H"),
     ("cap_t", "2 mm", "keeper and hub cap thickness", "CAP_T"),
     ("cbore_d", "1.7 mm", "counterbore for the housing screws", None),
+    ("ring_chamfer", "0.5 mm", "chamfer on the ring's two outer edges",
+     None),
 )
 STANDOFF_R = 4.5         # bar standoffs: plain columns, no gear on them
 
@@ -1071,6 +1073,27 @@ def run(_context: str):
     ring = new_bodies(ctx, ring_profile(sk), "gear_t", "outer_ring")[0]
     cut_teeth(ring, g["space_int"], g["N_int"], "ring_tooth", pl_l1, z_l1,
               "gear_t")
+    # Chamfer the ring's two outer edges. The edge printed on the bed
+    # flares outward (elephant's foot), and the guide pads sit only
+    # 0.25 mm away: without this the first layer could use up the gap.
+    rim_edges = adsk.core.ObjectCollection.create()
+    for e in ring.edges:  # fusionhelper: allow R11 — collection add, not a document mutation
+        geo = e.geometry
+        if geo.curveType == adsk.core.Curve3DTypes.Circle3DCurveType \
+                and abs(geo.radius - g["r_out"] * MM) < 1e-5:
+            rim_edges.add(e)
+    if rim_edges.count != 2:
+        raise RuntimeError("ring has %d outer edges, expected 2"
+                           % rim_edges.count)
+    v0 = ring.volume
+    chamfers = root.features.chamferFeatures
+    cin = chamfers.createInput2()
+    cin.chamferEdgeSets.addEqualDistanceChamferEdgeSet(
+        rim_edges, cbs("ring_chamfer"), False)
+    cf = chamfers.add(cin)
+    cf.name = "ring_outer_chamfer"
+    if cf.healthState not in healthy or ring.volume >= v0:
+        raise RuntimeError("ring chamfer removed nothing")
     print("FH ring %.2f cm3, %d teeth, band %.2f mm"
           % (ring.volume, g["N_int"], g["r_out"] - g["root_int"]))
 

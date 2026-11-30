@@ -25,11 +25,13 @@ parts and 29 M3 screws.
 
 `astrolabe_part.py` is the Fusion script. So far it builds the ring test
 only: `face_plate` (complete, with every post, pad and screw hole),
-`outer_ring` and `keeper_1..6`. It passed the offline gate (0 errors, 0
-lint findings) and ran green on its first execute
+`outer_ring` and `keeper_1..6`. The ring's two outer edges carry a
+0.5 mm chamfer, so the first printed layer's flare cannot use up the
+0.25 mm gap to the pads. It passed the offline gate (0 errors, 0 lint
+findings) and ran green on its first execute
 (`astrolabe_author.bundled.log`): 8 bodies, constraints, timeline,
-interference and liveness (all 11 parameters) pass, bounding box
-250 x 250 x 35 mm, 188 s. The gears, caps, bars, drive keys and rear
+interference and liveness (all 12 parameters) pass, bounding box
+250 x 250 x 35 mm, 371 s. The gears, caps, bars, drive keys and rear
 housing are not in the script yet; they wait on the ring test.
 
 ```
