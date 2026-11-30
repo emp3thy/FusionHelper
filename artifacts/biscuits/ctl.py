@@ -234,6 +234,15 @@ def run(_context: str):
         if is_wafer and key == "foot_disc":
             nm = "fh_wafer"              # pink feet; the cream tops stay
             rgb = COLOURS["wafer"]       # white, as socks
+        if key == "print_brace":
+            # scaffold bands take the colour of the filament already in
+            # use at that height
+            if b.name == "print_brace_fill":
+                which = "jam" if is_jam else "filling" if is_choc else "cream"
+            else:
+                which = "choc" if is_choc else "wafer" if is_wafer else "biscuit"
+            nm = "fh_" + which
+            rgb = COLOURS[which]
         if is_jam and key == "foot_cream":
             nm = "fh_jam"                # jam socks on the jam biscuit
             rgb = COLOURS["jam"]

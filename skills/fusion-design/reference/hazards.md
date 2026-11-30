@@ -145,6 +145,22 @@ The user is in the same Fusion session, clicking, while your scripts run.
   stack of anonymous "Untitled" tabs to sort out.
 - **Post-build steps act on components too.** Once bodies are grouped into
   components, `root.bRepBodies` is empty; walk `root.occurrences` as well.
+- **Executes that succeed with an EMPTY message mean the output stream is
+  dead, not that the script printed nothing** (measured 2026-11-30). The MCP
+  add-in wraps `sys.stdout` / `sys.stderr` in a `_NsSanitizedWriter` on every
+  call and never unwraps it; after a few hundred calls in one Fusion process
+  (389 here) every write blows Python's recursion limit and is silently lost.
+  A script that touches `repr(sys.stdout)` raises `RecursionError: Stack
+  overflow` instead. Do not edit the script and do not restart Fusion (that
+  loses unsaved documents): run `artifacts/biscuits/fix_stdout.py`, which
+  walks the `_original` chain back to the base stream and reports through a
+  file. Long sessions, and several sessions sharing one Fusion, will hit this.
+- **Other sessions use the same Fusion.** If the open documents are not
+  yours, or the window is not responding, someone else's script may be
+  running: do not stack requests behind it, and never activate, edit or close
+  a document you did not create. Ask (`SendMessage`) and wait for an explicit
+  hand-over. Utilities that loop over documents must inspect each one WITHOUT
+  activating it and switch only to their own.
 
 ## Derived and fixed-height geometry (measured 2026-11-22)
 

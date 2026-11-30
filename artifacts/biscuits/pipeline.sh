@@ -14,6 +14,9 @@ case "$kind" in
 esac
 B=artifacts/biscuits
 
+# The Fusion MCP add-in leaks one stdout wrapper per call; past a few
+# hundred, script output silently vanishes. Unwind it before starting.
+python $B/run_fusion.py $B/fix_stdout.py >/dev/null
 out=$(python $B/ctl.py activate "$kind"); echo "$out" | tail -1
 if ! echo "$out" | grep -q '"ok": true'; then
   # already rolled back by an earlier attempt: accept exactly one empty document

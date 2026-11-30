@@ -132,3 +132,28 @@ four-petal flowers and a plain oval where the jam biscuit has its
 heart; eyes and smile are painted white (`ctl.py paint` detects the
 `choc_` bodies). No brand name or emblem. `pipeline.sh choc` rebuilds
 it; `ctl.py activate choc` finds its document.
+
+## Revision 10 (2026-11-30): leg welds and banded brace
+
+Print result: the ball let go of the socket floor. The printed 3MF
+showed the leg tip at z 2.84 and the socket floor at 2.62 - a 0.22 mm
+gap, one empty layer at 0.2 mm - so the leg's first layer was printed on
+air, with nothing else holding it for 8 mm.
+
+- `weld_pedestal`: a column under a 0.9 mm tip flat, zero gap.
+- `weld_ribs`: two ribs on the hinge-axis sides of the socket touching
+  the ball cone. Not on the wafer (they would root in a 1 mm cream
+  layer that moves under a thickness edit).
+- Scaffold struts are sunk 0.3 mm into the legs (`BR_BITE`), declared in
+  `INTERFERENCE_ALLOWED`.
+- `split_brace`: the scaffold is cut at the cookie's own layer planes
+  into `print_brace_base`, `print_brace_fill` and `print_brace`, so the
+  middle band can print in the filling's filament (jam, custard, choc).
+- `probe_welds.py` confirms solid under the tip, ribs present at +-X and
+  absent at +Y, and the strut bite volume.
+- `fix_stdout.py` repairs Fusion's leaked output-stream wrappers;
+  `pipeline.sh` runs it first.
+
+Measured on all four: 0.0 mm3 swing clash from 30 to 90 deg and about
+0.02 mm3 at 15 deg (the tip flat grazing its pedestal edge); lip
+engagement 2.6 mm3 at 1 mm lift. None of this is print-proven yet.

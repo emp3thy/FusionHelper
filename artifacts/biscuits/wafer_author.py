@@ -743,7 +743,7 @@ def j_tabs(cx, cy):
 J_LEG = 27.0           # hip centre to leg end (single-segment leg)
 
 
-def jointed_legs(ctx, bodies, hip_x, hip_y, face_z):
+def jointed_legs(ctx, bodies, hip_x, hip_y, face_z, ribs=True):
     """Cut two hip sockets into `bodies` and build two print-in-place
     single-segment legs standing in them. hip_x / hip_y / face_z in mm.
 
@@ -771,7 +771,8 @@ def jointed_legs(ctx, bodies, hip_x, hip_y, face_z):
         tip_channel(ctx, pl, "hip_tip_channel" + tag, cx, hip_y, zc,
                     bodies)
         weld_pedestal(ctx, bodies, "tip_pedestal" + tag, cx, hip_y, zc)
-        weld_ribs(ctx, pl, bodies, "socket_ribs" + tag, cx, hip_y, zc)
+        if ribs:
+            weld_ribs(ctx, pl, bodies, "socket_ribs" + tag, cx, hip_y, zc)
         legs.append(leg)
     if v0 - sum(b.volume for b in bodies) < 0.3:
         raise RuntimeError("hip sockets removed too little")
@@ -939,6 +940,36 @@ def print_brace(ctx, hip_x, hip_y, zc, z_end, edge_y):
     print("FH print brace ok %.3f cm3, wall y %.1f, strut reach %.1f"
           % (brace.volume, yw, gap))
     return brace
+
+
+def split_brace(ctx, brace, planes):
+    """Cut the scaffold into horizontal bands at the cookie's own layer
+    planes, so each band can print in the filament that layer is already
+    using (tan with the biscuit, jam red with the jam). Bottom to top the
+    bands are named print_brace_base, print_brace_fill, print_brace - the
+    top band keeps the plain name because it carries the struts."""
+    splits = ctx.root.features.splitBodyFeatures
+    pieces = [brace]
+    for n, pl in enumerate(planes):
+        adsk.doEvents()
+        top = max(pieces, key=lambda b: b.boundingBox.maxPoint.z)
+        f = splits.add(splits.createInput(top, pl, True))
+        f.name = "brace_split_%d" % (n + 1)
+        got = [f.bodies.item(i) for i in range(f.bodies.count)]
+        if len(got) != 2:
+            raise RuntimeError("brace split %d made %d bodies"
+                               % (n + 1, len(got)))
+        pieces = [b for b in pieces if b != top] + got
+    pieces.sort(key=lambda b: b.boundingBox.minPoint.z)
+    names = ["print_brace_base", "print_brace_fill", "print_brace"]
+    if len(pieces) != len(names):
+        raise RuntimeError("brace bands %d" % len(pieces))
+    for b, nm in zip(pieces, names):
+        b.name = nm
+    print("FH brace bands (mm): " + ", ".join(
+        "%s %.1f-%.1f" % (b.name, b.boundingBox.minPoint.z / MM,
+                          b.boundingBox.maxPoint.z / MM) for b in pieces))
+    return pieces
 
 
 def feet(ctx, foot_x, foot_y, hole_param="foot_hole_d", tag="", marks=0):
@@ -1174,7 +1205,11 @@ def run(_context: str):
     domed_cheeks(ctx, wafer, [(11.5, 1.5, 2.0), (-11.5, 1.5, 2.0)], t_cm / MM, inlay_cm / MM)
     print("FH face ok")
 
-    _legs, zc, z_end = jointed_legs(ctx, pieces, 8.0, -32.0, t_cm / MM)
+    # No socket ribs here: they would root in the 1 mm cream layer, and a
+    # thickness edit slides that layer past the fixed rib (verify:
+    # edit.introduces_clash). Pedestal, tab and biting struts remain.
+    _legs, zc, z_end = jointed_legs(ctx, pieces, 8.0, -32.0, t_cm / MM,
+                                    ribs=False)
     print_brace(ctx, 8.0, -32.0, zc, z_end, -WF_H / 2)
     feet(ctx, 12, -74)
     print("FH BUILD OK: %d bodies" % root.bRepBodies.count)

@@ -131,6 +131,7 @@ def run(_context: str):
 
     _legs, zc, z_end = jointed_legs(ctx, [top, filling, base], CH_HIP[0],
                                     CH_HIP[1], total / MM)
-    print_brace(ctx, CH_HIP[0], CH_HIP[1], zc, z_end, -CH_R)
+    brace = print_brace(ctx, CH_HIP[0], CH_HIP[1], zc, z_end, -CH_R)
+    split_brace(ctx, brace, [pl_fill, pl_top])
     feet(ctx, 12, -66)
     print("FH BUILD OK: %d bodies" % root.bRepBodies.count)

@@ -1,0 +1,6 @@
+SUCCESS=True
+--- message ---
+FH_RESULT {"leg_tip_z_mm": 3.243, "solid_under_tip": ["choc_base"], "rib_plus_x": ["choc_base"], "rib_minus_x": ["choc_base"], "no_rib_at_plus_y": [], "strut_bite_mm3": 0.629}
+
+--- error ---
+
