@@ -4,7 +4,7 @@ printed pose (straight out of the face) round to straight down, and an
 overhang sweep of every body. Works before or after `ctl.py group`."""
 import adsk.core, adsk.fusion, json, math
 
-TIP = 0.5157   # cm: ball centre above its flat tip (4*sqrt(2) - 0.5 mm)
+TIP = 0.4757   # cm: ball centre above its flat tip (4*sqrt(2) - 0.9 mm)
 
 
 def run(_context: str):

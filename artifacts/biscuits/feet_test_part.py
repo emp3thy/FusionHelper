@@ -5,6 +5,9 @@
 # the push fit on the 6.2 mm leg end. 6.5 and 6.4 both printed loose.
 # Sole dimples say which is which: 3 dimples = 6.3 mm, 2 dimples = 6.2 mm.
 
+INTERFERENCE_ALLOWED = []   # no legs or scaffold in this document
+
+
 def run(_context: str):
     app = adsk.core.Application.get()
     ctx = BuildCtx(app)

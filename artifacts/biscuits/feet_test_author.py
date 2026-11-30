@@ -9,7 +9,9 @@ from fusionhelper.buildkit import BuildCtx
 
 FH_ATTEMPT = 1
 FH_OPTS = {"liveness_budget_s": 180}
-INTERFERENCE_ALLOWED = []
+# The scaffold struts are sunk 0.3 mm into the legs on purpose: a strut
+# that only touched the rod (tangent, zero overlap) did not bond.
+INTERFERENCE_ALLOWED = [("print_brace", "leg_1"), ("print_brace", "leg_2")]
 
 MM = 0.1  # art constants are written in mm; the API is cm
 
@@ -448,7 +450,7 @@ def j_ball_lower(zc):
     """Teardrop ball from its flat tip up to the neck."""
     s = J_BALL_R * math.sqrt(2)
     neck_lat = math.degrees(math.acos(J_NECK_R / J_BALL_R))
-    return ([(0.0, zc - s + 0.5), (0.5, zc - s + 0.5)]
+    return ([(0.0, zc - s + J_TIP_R), (J_TIP_R, zc - s + J_TIP_R)]
             + arc_rz(zc, J_BALL_R, -45, neck_lat, 14)
             + [(J_NECK_R, zc + 7.0), (J_ROD_R, zc + 7.0 + J_ROD_R - J_NECK_R)])
 
@@ -519,6 +521,103 @@ def revolve_rz(ctx, plane, name, pts_rz, cx_mm, y_mm, op, participants=None):
     f = rev.add(rinp)
     f.name = name
     return f
+
+
+# ---- print welds: what holds a leg while it prints ----------------------
+# Print result 2026-11-30 (jam biscuit, 0.2 mm layers): the ball let go of
+# the socket floor. The tip sat 0.22 mm above the floor - one whole layer
+# of air - so the leg's first layer was a 1 mm disc printed on nothing,
+# and nothing else touched the leg until the tab 8 mm higher. Now:
+#  * the tip flat (J_TIP_R) sits ON a pedestal with zero gap, so its
+#    first layer is printed onto solid plastic;
+#  * two ribs on the hinge-axis sides of the socket touch the ball's
+#    lower cone (coincident faces) and steady it from about 4 mm up.
+# Both break at the interface when the leg is first twisted. The ribs
+# sit on the hinge axis, where the swinging cone only grazes them
+# (under 0.02 mm at their edges, analytically).
+J_TIP_R = 0.9          # ball tip flat radius = weld pedestal radius
+J_RIB_HALF_DEG = 11.0  # rib half-width about the hinge axis
+J_RIB_DEPTH = (3.35, 4.6)   # rib band, mm below the ball centre
+
+
+def body_containing(ctx, bodies, x_mm, y_mm, z_mm):
+    p = ctx.pt(x_mm * MM, y_mm * MM, z_mm * MM)
+    inside = adsk.fusion.PointContainment.PointInsidePointContainment
+    hits = [b for b in bodies if b.pointContainment(p) == inside]
+    if len(hits) != 1:
+        raise RuntimeError("%d bodies contain (%.2f, %.2f, %.2f)"
+                           % (len(hits), x_mm, y_mm, z_mm))
+    return hits[0]
+
+
+def weld_pedestal(ctx, bodies, name, cx_mm, y_mm, zc):
+    """Column under the ball tip, top face coincident with the tip flat."""
+    z_tip = zc - J_BALL_R * math.sqrt(2) + J_TIP_R
+    z0 = zc - 5.7                     # below the tip channel floor (5.45)
+    target = body_containing(ctx, bodies, cx_mm, y_mm, z0 - 0.3)
+    pl = ctx.plane_at_z("%g mm" % z0, name + "_plane")
+    sk = fixed_sketch(ctx, pl, name + "_sketch", z0 * MM,
+                      circles=[(cx_mm, y_mm, J_TIP_R)])
+    v0 = target.volume
+    extrude(ctx, ctx.all_profiles(sk), ctx.ops.JoinFeatureOperation,
+            "%g mm" % (z_tip - z0), name, participants=[target])
+    if target.volume - v0 < 1e-5:
+        raise RuntimeError("%s added nothing" % name)
+    return z_tip
+
+
+def weld_ribs(ctx, plane, bodies, name, cx_mm, y_mm, zc):
+    """Two ribs filling the 0.3 mm gap between ball cone and socket, one
+    each side on the hinge (X) axis, joined to the body they sit in."""
+    s = J_BALL_R * math.sqrt(2)
+    d_mid = (J_RIB_DEPTH[0] + J_RIB_DEPTH[1]) / 2
+    target = body_containing(ctx, bodies, cx_mm + (s - d_mid) + 1.3, y_mm,
+                             zc - d_mid)
+    bb = target.boundingBox
+    d0 = max(J_RIB_DEPTH[0], zc - bb.maxPoint.z / MM + 0.05)
+    d1 = min(J_RIB_DEPTH[1], zc - bb.minPoint.z / MM - 0.05)
+    if d1 - d0 < 0.5:
+        raise RuntimeError("%s: rib band only %.2f mm" % (name, d1 - d0))
+    sk = ctx.root.sketches.add(plane)
+    sk.name = name + "_profile"
+    lines = sk.sketchCurves.sketchLines
+
+    def at(r, z):
+        return sk.modelToSketchSpace(ctx.pt((cx_mm + r) * MM, y_mm * MM, z * MM))
+
+    for sx in (1, -1):
+        adsk.doEvents()
+        # inner edge ON the ball cone (r = s - depth); outer edge 0.9 mm
+        # further out, inside the socket wall, so the rib is rooted
+        quad = [(sx * (s - d1), zc - d1), (sx * (s - d1 + 0.9), zc - d1),
+                (sx * (s - d0 + 0.9), zc - d0), (sx * (s - d0), zc - d0)]
+        first = lines.addByTwoPoints(at(*quad[0]), at(*quad[1]))
+        l2 = lines.addByTwoPoints(first.endSketchPoint, at(*quad[2]))
+        l3 = lines.addByTwoPoints(l2.endSketchPoint, at(*quad[3]))
+        lines.addByTwoPoints(l3.endSketchPoint, first.startSketchPoint)
+    axis = lines.addByTwoPoints(at(0.0, zc - 6.5), at(0.0, zc - 2.0))
+    for c in sk.sketchCurves:
+        adsk.doEvents()
+        if not c.isFixed:
+            c.isFixed = True
+    for sp in sk.sketchPoints:
+        adsk.doEvents()
+        if sp.isFullyConstrained or sp.isFixed:
+            continue
+        sp.isFixed = True
+    if sk.profiles.count != 2:
+        raise RuntimeError("%s: %d profiles" % (name, sk.profiles.count))
+    v0 = target.volume
+    rev = ctx.root.features.revolveFeatures
+    rinp = rev.createInput(ctx.all_profiles(sk), axis,
+                           ctx.ops.JoinFeatureOperation)
+    rinp.setAngleExtent(True, ctx.cbs("%g deg" % (2 * J_RIB_HALF_DEG)))
+    rinp.participantBodies = [target]
+    f = rev.add(rinp)
+    f.name = name
+    if target.volume - v0 < 1e-5:
+        raise RuntimeError("%s added nothing" % name)
+    return d0, d1
 
 
 def tip_channel(ctx, plane, name, cx_mm, y_mm, zc, bodies):
@@ -671,6 +770,8 @@ def jointed_legs(ctx, bodies, hip_x, hip_y, face_z):
         leg.name = "leg" + tag
         tip_channel(ctx, pl, "hip_tip_channel" + tag, cx, hip_y, zc,
                     bodies)
+        weld_pedestal(ctx, bodies, "tip_pedestal" + tag, cx, hip_y, zc)
+        weld_ribs(ctx, pl, bodies, "socket_ribs" + tag, cx, hip_y, zc)
         legs.append(leg)
     if v0 - sum(b.volume for b in bodies) < 0.3:
         raise RuntimeError("hip sockets removed too little")
@@ -732,6 +833,7 @@ BR_T = 2.0          # wall and buttress thickness (1.2 got knocked loose)
 BR_PAD = (0.8, 3.0)  # bed pad thickness, margin round the footprint
 BR_NIB = (0.8, 0.9)  # strut width (x), height (z)
 BR_FOOT = 14.0      # buttress depth on the bed
+BR_BITE = 0.3       # how far each strut is sunk into the leg
 
 
 def plane_at_x(ctx, expr, name, x_cm):
@@ -800,7 +902,7 @@ def print_brace(ctx, hip_x, hip_y, zc, z_end, edge_y):
                                (half, yw), (-half, yw)]])
     brace = new_bodies(ctx, ctx.all_profiles(skw), "%g mm" % z_top,
                        "print_brace")[0]
-    y_leg = hip_y - J_ROD_R
+    y_leg = hip_y - J_ROD_R + BR_BITE
     gap = y_leg - yw
     # the rod is straight from zc + 8.1 up to the end chamfer
     heights = (zc + 10.5, zc + 17.0, z_end - 2.5)
@@ -966,6 +1068,9 @@ def common_params(ctx):
 # Two pairs of feet, identical except for the socket diameter, to find
 # the push fit on the 6.2 mm leg end. 6.5 and 6.4 both printed loose.
 # Sole dimples say which is which: 3 dimples = 6.3 mm, 2 dimples = 6.2 mm.
+
+INTERFERENCE_ALLOWED = []   # no legs or scaffold in this document
+
 
 def run(_context: str):
     app = adsk.core.Application.get()
