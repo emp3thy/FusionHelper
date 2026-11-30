@@ -67,18 +67,22 @@ def run(_context: str):
     docs = [app.documents.item(i) for i in range(app.documents.count)]
     last = app.activeDocument
     report = []
+    touched = False
     for d in docs:
+        # Look BEFORE activating: Fusion is shared with other sessions,
+        # and a document that is not ours must never be switched to.
+        peek = adsk.fusion.Design.cast(d.products.itemByProductType("DesignProductType"))
+        if peek is None or not any(x.name.startswith("foot_disc")
+                                   for x in peek.rootComponent.bRepBodies):
+            report.append([d.name, "skipped: no loose feet at root (not activated)"])
+            continue
         d.activate()
+        touched = True
         adsk.doEvents()
         des = adsk.fusion.Design.cast(app.activeProduct)
-        if des is None:
-            continue
         root = des.rootComponent
         bodies = [b for b in root.bRepBodies]      # list first: moves mutate the collection
         names = sorted(b.name for b in bodies)
-        if not any(n.startswith("foot_disc") for n in names):
-            report.append([d.name, "skipped: no loose feet at root", len(names)])
-            continue
         kind = ("Chocolate sandwich" if any(n.startswith("choc") for n in names) else
                 "Pink wafer" if any(n.startswith("wafer") for n in names) else
                 "Custard cream" if "cream" in names else "Jam biscuit")
@@ -99,7 +103,8 @@ def run(_context: str):
         report.append([d.name, kind, len(cb), "Feet", len(fb),
                        "left at root", root.bRepBodies.count,
                        "names kept", same, "dvol_mm3", round((v1 - v0) * 1000, 4)])
-    last.activate()
+    if touched:
+        last.activate()
     print("FH_RESULT " + json.dumps(report))
 '''
 
@@ -113,16 +118,17 @@ def run(_context: str):
     docs = [app.documents.item(i) for i in range(app.documents.count)]
     last = app.activeDocument
     report = []
+    touched = False
     for d in docs:
+        peek = adsk.fusion.Design.cast(d.products.itemByProductType("DesignProductType"))
+        if peek is None or peek.userParameters.itemByName(NAME) is None:
+            report.append([d.name, "no such parameter (not activated)"])
+            continue
         d.activate()
+        touched = True
         adsk.doEvents()
         des = adsk.fusion.Design.cast(app.activeProduct)
-        if des is None:
-            continue
         prm = des.userParameters.itemByName(NAME)
-        if prm is None:
-            report.append([d.name, "no such parameter"])
-            continue
         old = prm.expression
         prm.expression = EXPR
         adsk.doEvents()
@@ -132,7 +138,8 @@ def run(_context: str):
         for o in des.rootComponent.occurrences:
             kinds.append(o.component.name)
         report.append([kinds, old, "->", prm.expression, "unhealthy", bad])
-    last.activate()
+    if touched:
+        last.activate()
     print("FH_RESULT " + json.dumps(report))
 '''
 
