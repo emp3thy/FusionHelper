@@ -117,47 +117,72 @@ def bay_svg(s):
     return "".join(out)
 
 
-def section_svg(d):
-    """Radial cross-section through one guide pad, to scale. Radius runs
-    left to right, height up from the back of the plate."""
+def section_svg(d, s, kind):
+    """Radial cross-section through one ring support, to scale. Radius
+    runs left to right, height up from the back of the plate. All three
+    kinds share one frame so they compare directly."""
     ring = d.g["b_ring"]
-    root, r_out = ring["spec_int"]["root"], ring["r_out"]
-    tip = ring["spec_int"]["tip"]
-    z1, zp = A.Z_L1, A.Z_P1
-    top = A.PLATE_T + A.RIM_H
+    root, tip = ring["spec_int"]["root"], ring["spec_int"]["tip"]
+    r_out = ring["r_out"]
+    z1, zp, x0 = A.Z_L1, A.Z_P1, 84.0
+    out = []
 
     def rect(cls, r0, r1, za, zb):
-        return ('<rect class="%s" x="%.2f" y="%.2f" width="%.2f" '
-                'height="%.2f"/>' % (cls, r0, -zb, r1 - r0, zb - za))
+        out.append('<rect class="%s" x="%.2f" y="%.2f" width="%.2f" '
+                   'height="%.2f"/>' % (cls, r0, -zb, r1 - r0, zb - za))
 
-    def t(n, r, z):
-        return tag(n, r, z, r=1.5, cls="sec-num")
+    def screw(r, top, length):
+        rect("sec-screw", r - 1.5, r + 1.5, top - length, top)
+        rect("sec-screw", r - 2.85, r + 2.85, top, top + A.HEAD_H)
 
-    out = ['<svg class="section" viewBox="97 -19 31 26" role="img" '
-           'aria-label="Cross-section through the rim at a guide pad, to '
-           'scale: the plate and rim, the rail under the ring, the ring, '
-           'the guide pad between ring and rim, and the keeper screwed on '
-           'top of the pad, overlapping the ring.">',
-           rect("sec-plate", 97, G.PLATE_R, 0, A.PLATE_T),
-           rect("sec-plate", G.RIM_IN_R, G.PLATE_R, A.PLATE_T, top),
-           rect("sec-plate", A.RING_RAIL[0], A.RING_RAIL[1], A.PLATE_T, z1),
-           rect("sec-plate", r_out + A.PAD_GAP, G.RIM_IN_R, A.PLATE_T, zp),
-           rect("sec-gear", 97, tip + 2.6, z1, z1 + A.GEAR_T),
-           rect("sec-teeth", tip, root, z1, z1 + A.GEAR_T),
-           rect("sec-ring", root, r_out, z1, z1 + A.GEAR_T),
-           rect("sec-keep", A.KEEPER_IN_R, G.RIM_IN_R - 0.4, zp,
-                zp + A.CAP_T),
-           rect("sec-screw", A.PAD_SCREW_R - 1.5, A.PAD_SCREW_R + 1.5,
-                zp + A.CAP_T - 8.0, zp + A.CAP_T),
-           rect("sec-screw", A.PAD_SCREW_R - 2.85, A.PAD_SCREW_R + 2.85,
-                zp + A.CAP_T, zp + A.CAP_T + A.HEAD_H),
-           '<line class="sec-lead" x1="112.5" y1="3.4" x2="112.5" y2="-3.4"/>',
-           '<line class="sec-lead" x1="119" y1="3.4" x2="119" y2="-4.5"/>',
-           '<line class="sec-lead" x1="114.5" y1="-15" x2="114.5" '
-           'y2="-12.6"/>',
-           t(1, 100.5, 1.5), t(2, 112.5, -4.5), t(3, 113.0, 7.0),
-           t(4, 119.0, -4.5), t(5, 114.5, 16.2), t(6, 101.5, 7.0),
-           '</svg>']
+    label = {
+        "pads": "Cross-section at a guide pad: the ring's edge sits a "
+                "quarter of a millimetre from a pad printed on the rim, "
+                "under a screwed-on keeper.",
+        "mr63": "Cross-section at an MR63 roller: a 6 mm bearing on a "
+                "screw fills the gap between the ring's edge and the rim, "
+                "under the keeper.",
+        "b608": "Cross-section at a 608 roller: a 22 mm bearing on a post "
+                "inside the ring rolls on a tall smooth collar above the "
+                "ring's teeth.",
+    }[kind]
+    out.append('<svg class="section" viewBox="%.0f -23 44 26.5" role="img" '
+               'aria-label="%s">' % (x0, label))
+    rect("sec-plate", x0, G.PLATE_R, 0, A.PLATE_T)
+    rect("sec-plate", G.RIM_IN_R, G.PLATE_R, A.PLATE_T, 23.0)
+    rect("sec-plate", A.RING_RAIL[0], A.RING_RAIL[1], A.PLATE_T, z1)
+    edge = s["supports"]["mr63"]["ring_out"] if kind == "mr63" else r_out
+    rect("sec-teeth", tip, root, z1, z1 + A.GEAR_T)
+    rect("sec-ring", root, edge, z1, z1 + A.GEAR_T)
+    if kind == "pads":
+        rect("sec-plate", r_out + A.PAD_GAP, G.RIM_IN_R, A.PLATE_T, zp)
+        rect("sec-keep", A.KEEPER_IN_R, G.RIM_IN_R - 0.4, zp, zp + A.CAP_T)
+        screw(A.PAD_SCREW_R, zp + A.CAP_T, 8.0)
+    elif kind == "mr63":
+        m = s["supports"]["mr63"]
+        rc, half = m["r"], m["od"] / 2.0
+        zb = z1 + (A.GEAR_T - m["width"]) / 2.0
+        rect("sec-plate", rc - 2.0, rc + 2.0, A.PLATE_T, zb)
+        rect("sec-brg", rc - half, rc + half, zb, zb + m["width"])
+        rect("sec-keep", rc - 2.0, rc + 2.0, zb + m["width"], zp)
+        rect("sec-keep", A.KEEPER_IN_R, G.RIM_IN_R - 0.4, zp, zp + A.CAP_T)
+        screw(rc, zp + A.CAP_T, 11.6)
+    else:
+        b = s["supports"]["b608"]
+        rc, half = b["r"], b["od"] / 2.0
+        top = zp + b["width"]
+        rect("sec-ring", b["track_r"], r_out, z1 + A.GEAR_T, top)
+        rect("sec-plate", r_out + 0.6, G.RIM_IN_R, A.PLATE_T, top + 0.4)
+        rect("sec-keep", A.KEEPER_IN_R, G.RIM_IN_R - 0.4, top + 0.4,
+             top + 0.4 + A.CAP_T)
+        screw(A.PAD_SCREW_R, top + 0.4 + A.CAP_T, 8.0)
+        rect("sec-plate", rc - b["post_r"], rc + b["post_r"], A.PLATE_T, zp)
+        rect("sec-plate", rc - b["bore"] / 2.0, rc + b["bore"] / 2.0, zp, top)
+        rect("sec-brg", rc - half, rc - b["bore"] / 2.0, zp, top)
+        rect("sec-brg", rc + b["bore"] / 2.0, rc + half, zp, top)
+        rect("sec-keep", rc - 6.5, rc + 6.5, top, top + A.CAP_T)
+        screw(rc, top + A.CAP_T, 8.0)
+    out.append('</svg>')
     return "".join(out)
 
 
@@ -170,6 +195,16 @@ def main(out_path):
     halo = [x for x in lay["gears"] if x["id"] == "b_halo"][0]
     halo["variants"] = {k: export_alts.E.rings(d.poly(A.halo_variant(d, k)))
                         for k in A.HALO_OPTIONS}
+    # the ring as each support option needs it, and where the bearings go
+    ringrec = [x for x in lay["gears"] if x["id"] == "b_ring"][0]
+    small = dict(d.g["b_ring"], r_out=s["supports"]["mr63"]["ring_out"])
+    small.pop("poly", None)
+    ringrec["variants"] = {"pads": ringrec["rings"], "b608": ringrec["rings"],
+                           "mr63": export_alts.E.rings(d.poly(small))}
+    lay["supports"] = {
+        k: dict(r=v["od"] / 2.0, bore=v["bore"] / 2.0,
+                centres=[[round(a, 2) for a in c] for c in v["centres"]])
+        for k, v in s["supports"].items()}
     root = d.g["b_halo"]["spec"]["root"]
     span = {k: 2 * 3.141592653589793 * (root - o["rim"]) / o["spokes"]
             - o["spoke_w"] for k, o in A.HALO_OPTIONS.items()}
@@ -179,7 +214,10 @@ def main(out_path):
     page = (HERE / "astrolabe_template.html").read_text(encoding="utf-8")
     fills = {
         "@@BACK_SVG@@": back_svg(d, s), "@@BAY_SVG@@": bay_svg(s),
-        "@@SECTION_SVG@@": section_svg(d),
+        "@@SECTION_PADS@@": section_svg(d, s, "pads"),
+        "@@SECTION_MR63@@": section_svg(d, s, "mr63"),
+        "@@SECTION_608@@": section_svg(d, s, "b608"),
+        "@@COLLAR_H@@": "%.1f" % (A.GEAR_T + s["supports"]["b608"]["collar"]),
         "@@N_PARTS@@": str(sum(s["parts"].values())),
         "@@N_SCREWS@@": str(s["n_screws"]),
         "@@N_CAPS@@": str(s["parts"]["caps"]),

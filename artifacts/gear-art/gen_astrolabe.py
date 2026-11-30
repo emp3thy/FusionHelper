@@ -81,6 +81,16 @@ HALO_OPTIONS = {
 }
 
 
+# Two other ways to carry the ring, laid out for comparison. Neither is
+# in the Fusion script. MR63: six small bearings in the gap between ring
+# and rim, rolling on the ring's outer edge. 608: four skate bearings on
+# posts inside the ring, rolling on a smooth collar added in front of its
+# teeth.
+MR63 = dict(od=6.0, bore=3.0, width=2.5, ring_out=115.0, gap=0.15)
+B608 = dict(od=22.0, bore=8.0, width=7.0, track_r=110.0, gap=0.15,
+            post_r=5.5, angles=(60.0, 120.0, 240.0, 300.0))
+
+
 def halo_variant(d, key):
     """A copy of the halo's gear record with one of the two patterns."""
     x = dict(d.g["b_halo"])
@@ -304,9 +314,6 @@ def build():
                  caps=n_caps, housing=1, cradles=2)
     n_screws = n_caps + len(bar_screws) + PAD_N + len(screws)
     say("%d printed parts, %d M3 screws" % (sum(parts.values()), n_screws))
-    print("== astrolabe: structure")
-    print("\n".join(lines))
-
     for t in "ab":
         d.fixed.pop()                      # the engine's concept bars
     bar_polys = {}
@@ -319,6 +326,48 @@ def build():
             + [Point(p).buffer(6.0) for p in pts]).simplify(0.05)
     d.fixed += [bar_polys["a"], bar_polys["b"]] + keepers
 
+    # ---- the two bearing options, checked the same way -------------------
+    m = MR63
+    mr_r = m["ring_out"] + m["od"] / 2.0 + m["gap"]
+    mr_reach = mr_r + m["od"] / 2.0
+    say("MR63 option: ring band %.2f mm, rollers stop %.2f mm short of the "
+        "rim, ring edge %.2f mm outside the rail, running gap %.2f of the "
+        "%.2f mm the meshes allow"
+        % (m["ring_out"] - root, G.RIM_IN_R - mr_reach,
+           m["ring_out"] - RING_RAIL[1], m["gap"], play),
+        m["ring_out"] - root >= 5.0 and G.RIM_IN_R - mr_reach >= 0.5
+        and m["ring_out"] - RING_RAIL[1] >= 1.0 and play - m["gap"] >= 0.2
+        and m["ring_out"] - KEEPER_IN_R >= 2.5)
+    mr_cs = [G.pol(mr_r, PAD_A0 + 360.0 * k / PAD_N) for k in range(PAD_N)]
+    b = B608
+    b_r = b["track_r"] - b["od"] / 2.0 - b["gap"]
+    b_cs = [G.pol(b_r, a) for a in b["angles"]]
+    post_gap = min(d.gap(("post", c, 0.0, b["post_r"], ()), r)
+                   for c in b_cs for r in rot if 1 in r[4])
+    # the bearings sit in front of layer 1: they must miss everything that
+    # stands up through that space
+    upright = [(g[n]["c"], G.CAP_R) for n in plain] \
+        + [(c, G.CAP_R) for c in STANDOFFS] \
+        + [(x["c"], x["spec"]["tip"]) for x in g.values()
+           if x["axis"] == "rigid" and min(x["layers"]) == 2] \
+        + [(g["a_slow"]["c"], g["a_slow"]["spec"]["tip"])]
+    body_gap = min(G.dist(c, o) - r - b["od"] / 2.0
+                   for c in b_cs for o, r in upright)
+    body_gap = min([body_gap] + [p.distance(Point(c)) - b["od"] / 2.0
+                                 for c in b_cs for p in bar_polys.values()])
+    say("608 option: track %.2f mm outside the tooth roots, posts clear the "
+        "back-layer gears by %.1f mm, bearings clear caps, bars and pinions "
+        "by %.1f mm and stop %.2f mm inside the keepers"
+        % (b["track_r"] - root, post_gap, body_gap,
+           KEEPER_IN_R - (b_r + b["od"] / 2.0)),
+        b["track_r"] >= root and post_gap >= G.GAP_MIN and body_gap >= 1.0
+        and KEEPER_IN_R - (b_r + b["od"] / 2.0) >= 1.0)
+    supports = dict(mr63=dict(m, r=mr_r, centres=mr_cs),
+                    b608=dict(b, r=b_r, centres=b_cs,
+                              collar=b["width"] + FLOAT_G))
+    print("== astrolabe: structure")
+    print("\n".join(lines))
+
     s = dict(
         z=dict(PLATE_T=PLATE_T, RAIL_H=RAIL_H, GEAR_T=GEAR_T, GAP1=GAP1,
                GEAR2_T=GEAR2_T, GAP2=GAP2, GEAR3_T=GEAR3_T, FLOAT_G=FLOAT_G,
@@ -326,6 +375,7 @@ def build():
         plain=plain, tall2=tall2, tall3=tall3, caps=caps, anchors=anchors,
         motor=motor, centre=centre, bars=bar_polys, bar_screws=bar_screws,
         pads=pads, keepers=keepers, pad_screws=pad_screws,
+        supports=supports,
         housing=hous, housing_inner=inner, can_screws=can_screws,
         pod_screws=pod_screws, pod_deg=math.degrees(pod_ang),
         screws=screws, seats=seats, parts=parts, n_screws=n_screws,
