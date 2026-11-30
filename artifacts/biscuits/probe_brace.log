@@ -1,12 +1,6 @@
-SUCCESS=False
+SUCCESS=True
 --- message ---
+FH_RESULT {"gap_mm_leg_1": 0.0, "gap_mm_leg_2": 0.0, "gap_mm_to_biscuit": 0.6, "brace_faces": 48, "brace_overhang_faces": [[-1.0, 99.18]]}
 
 --- error ---
-Traceback (most recent call last):
-  File "<string>", line 61, in <module>
-  File "<string>", line 43, in run
-  File "C:\Users/gethi/AppData/Local/Autodesk/webdeploy/production/39e8a3d5e919c70b05ef3ebfe9c6bfc8d9ee001e/Api/Python/packages\adsk\core.py", line 17769, in measureMinimumDistance
-    return _core.MeasureManager_measureMinimumDistance(self, geometryOne, geometryTwo)
-           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-RuntimeError: 3 : invalid argument geometryOne
 

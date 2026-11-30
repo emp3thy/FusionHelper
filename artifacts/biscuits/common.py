@@ -421,17 +421,17 @@ def plane_at_y(ctx, expr, name, y_cm):
 # (4.0) swing 90 deg: hip slot towards the bottom edge, knee slot the
 # same way so a seated shin hangs down.
 J_BALL_R = 4.0
-J_GAP = 0.3            # radial ball-to-socket clearance
+J_GAP = 0.4            # radial ball-to-socket clearance (0.3 printed stiff)
 J_CAV_R = J_BALL_R + J_GAP
 J_OUT_R = 6.7          # knee bowl outer radius: 1.25 wall outside the tip
                        # channel (5.45); 7.2 made the custard's two bowls
                        # (hips 14 apart) clash by 1.7 mm3
 J_RECESS_R = 4.1       # hip recess radius; tab corner reaches 3.90
                        # (3.9 recess + 3.7 tab clipped the wall, 0.01 mm3)
-J_NECK_R = 2.0
+J_NECK_R = 2.3         # 4.0 mm necks snapped before the welds did
 J_ROD_R = 3.1
 J_LIP = 3.0            # socket opening height above ball centre
-J_SLOT_W = 4.8
+J_SLOT_W = 5.4
 J_SLOT_FLOOR = 2.6     # slot floor below ball centre
 J_TAB = (3.0, 0.4)     # break-away tab width, height
 
@@ -533,7 +533,8 @@ def revolve_rz(ctx, plane, name, pts_rz, cx_mm, y_mm, op, participants=None):
 # Both break at the interface when the leg is first twisted. The ribs
 # sit on the hinge axis, where the swinging cone only grazes them
 # (under 0.02 mm at their edges, analytically).
-J_TIP_R = 0.9          # ball tip flat radius = weld pedestal radius
+J_TIP_R = 0.6          # ball tip flat radius
+J_PIN_R = 0.4          # support pin under the tip (must snap, not hold)
 J_RIB_HALF_DEG = 11.0  # rib half-width about the hinge axis
 J_RIB_DEPTH = (3.35, 4.6)   # rib band, mm below the ball centre
 
@@ -555,7 +556,7 @@ def weld_pedestal(ctx, bodies, name, cx_mm, y_mm, zc):
     target = body_containing(ctx, bodies, cx_mm, y_mm, z0 - 0.3)
     pl = ctx.plane_at_z("%g mm" % z0, name + "_plane")
     sk = fixed_sketch(ctx, pl, name + "_sketch", z0 * MM,
-                      circles=[(cx_mm, y_mm, J_TIP_R)])
+                      circles=[(cx_mm, y_mm, J_PIN_R)])
     v0 = target.volume
     extrude(ctx, ctx.all_profiles(sk), ctx.ops.JoinFeatureOperation,
             "%g mm" % (z_tip - z0), name, participants=[target])
@@ -741,7 +742,7 @@ def j_tabs(cx, cy):
 J_LEG = 27.0           # hip centre to leg end (single-segment leg)
 
 
-def jointed_legs(ctx, bodies, hip_x, hip_y, face_z, ribs=True):
+def jointed_legs(ctx, bodies, hip_x, hip_y, face_z, ribs=False):
     """Cut two hip sockets into `bodies` and build two print-in-place
     single-segment legs standing in them. hip_x / hip_y / face_z in mm.
 
@@ -807,15 +808,10 @@ def jointed_legs(ctx, bodies, hip_x, hip_y, face_z, ribs=True):
                 (sx * hip_x + hs, y_out), (sx * hip_x - hs, y_out)]
                for sx in (1, -1)])
     cut_some(ctx, ctx.all_profiles(sk_wb), "%g mm" % (face_z - zs + 4.0),
-             bodies, "shaft_slots_outer", 0.005)
-    # one break-away tab per leg, on the floor of the socket well
-    for n, sx in enumerate((1, -1)):
-        adsk.doEvents()
-        tag = "_%d" % (n + 1)
-        sk_t = fixed_sketch(ctx, pl_ht, "hip_tabs" + tag, (zc + J_LIP) * MM,
-                            polys=j_tabs(sx * hip_x, hip_y))
-        join_up(ctx, ctx.all_profiles(sk_t), "%g mm" % J_TAB[1],
-                legs[n], "hip_tabs" + tag)
+             bodies, "shaft_slots_outer", 0.001)   # custard: only 2.8 mm3
+    # No tab and no ribs: printed 2026-11-30, the welded joint was stronger
+    # than the leg and the legs snapped instead. The joint is left loose;
+    # the scaffold holds the ball and neck through the slot (print_brace).
     print("FH jointed legs ok: leg %.3f cm3, hip z %.1f, top z %.1f"
           % (legs[0].volume, zc, z_end))
     return legs, zc, z_end
@@ -830,9 +826,10 @@ def jointed_legs(ctx, bodies, hip_x, hip_y, face_z, ribs=True):
 # rises at 45 deg or steeper, nothing bridges.
 BR_T = 2.0          # wall and buttress thickness (1.2 got knocked loose)
 BR_PAD = (0.8, 3.0)  # bed pad thickness, margin round the footprint
-BR_NIB = (0.8, 0.9)  # strut width (x), height (z)
+BR_NIB = (0.6, 0.9)  # strut width (x), height (z)
+BR_TIP = (1.2, 0.45)  # necked strut tip: length, height at the leg
 BR_FOOT = 14.0      # buttress depth on the bed
-BR_BITE = 0.3       # how far each strut is sunk into the leg
+BR_BITE = 0.15      # how far each strut is sunk into the leg
 
 
 def plane_at_x(ctx, expr, name, x_cm):
@@ -901,10 +898,14 @@ def print_brace(ctx, hip_x, hip_y, zc, z_end, edge_y):
                                (half, yw), (-half, yw)]])
     brace = new_bodies(ctx, ctx.all_profiles(skw), "%g mm" % z_top,
                        "print_brace")[0]
-    y_leg = hip_y - J_ROD_R + BR_BITE
-    gap = y_leg - yw
-    # the rod is straight from zc + 8.1 up to the end chamfer
-    heights = (zc + 10.5, zc + 17.0, z_end - 2.5)
+    # Where each strut meets the leg: (surface y, height). The two lowest
+    # come in through the slot in the bottom edge and hold the ball at its
+    # centre height and the neck just above - far lower than the shaft,
+    # which only starts above the face.
+    contacts = [(hip_y - J_BALL_R, zc), (hip_y - J_NECK_R, zc + 5.0),
+                (hip_y - J_ROD_R, zc + 10.5), (hip_y - J_ROD_R, zc + 17.0),
+                (hip_y - J_ROD_R, z_end - 2.5)]
+    gap = hip_y - J_ROD_R + BR_BITE - yw
     for n, sx in enumerate((1, -1)):
         adsk.doEvents()
         x = sx * hip_x
@@ -916,11 +917,16 @@ def print_brace(ctx, hip_x, hip_y, zc, z_end, edge_y):
         sym_join(ctx, skr, "%g mm" % BR_T, brace,
                  "brace_rib_join_%d" % (n + 1))
         nibs = []
-        for z0 in heights:
-            nibs.append([(x, yw - 0.3, z0 - gap - 0.3),
-                         (x, yw - 0.3, z0 - gap - 0.3 + BR_NIB[1]),
-                         (x, y_leg, z0 + BR_NIB[1]),
-                         (x, y_leg, z0)])
+        for y_c, z0 in contacts:
+            y_tip = y_c + BR_BITE
+            g = y_tip - yw
+            # 45 deg strut whose last BR_TIP[0] mm necks down to BR_TIP[1]
+            # high, so it breaks at the leg and not in the leg
+            nibs.append([(x, yw - 0.3, z0 - g - 0.3),
+                         (x, yw - 0.3, z0 - g - 0.3 + BR_NIB[1]),
+                         (x, y_tip - BR_TIP[0], z0 - BR_TIP[0] + BR_NIB[1]),
+                         (x, y_tip, z0 + BR_TIP[1]),
+                         (x, y_tip, z0)])
         skn = sketch_xyz(ctx, pl, "brace_struts_%d" % (n + 1), nibs)
         sym_join(ctx, skn, "%g mm" % BR_NIB[0], brace,
                  "brace_strut_join_%d" % (n + 1))
@@ -944,30 +950,50 @@ def split_brace(ctx, brace, planes):
     """Cut the scaffold into horizontal bands at the cookie's own layer
     planes, so each band can print in the filament that layer is already
     using (tan with the biscuit, jam red with the jam). Bottom to top the
-    bands are named print_brace_base, print_brace_fill, print_brace - the
-    top band keeps the plain name because it carries the struts."""
+    main bands are print_brace_base, print_brace_fill, print_brace (the
+    top one keeps the plain name: it carries the shaft struts). The low
+    struts cross the planes on their way up to the ball and neck, so each
+    band can also hold loose strut pieces, named <band>_s1, _s2 ...
+    Every piece is allowed to bite the legs."""
     splits = ctx.root.features.splitBodyFeatures
     pieces = [brace]
-    for n, pl in enumerate(planes):
-        adsk.doEvents()
-        top = max(pieces, key=lambda b: b.boundingBox.maxPoint.z)
-        f = splits.add(splits.createInput(top, pl, True))
-        f.name = "brace_split_%d" % (n + 1)
-        got = [f.bodies.item(i) for i in range(f.bodies.count)]
-        if len(got) != 2:
-            raise RuntimeError("brace split %d made %d bodies"
-                               % (n + 1, len(got)))
-        pieces = [b for b in pieces if b != top] + got
-    pieces.sort(key=lambda b: b.boundingBox.minPoint.z)
-    names = ["print_brace_base", "print_brace_fill", "print_brace"]
-    if len(pieces) != len(names):
-        raise RuntimeError("brace bands %d" % len(pieces))
-    for b, nm in zip(pieces, names):
-        b.name = nm
-    print("FH brace bands (mm): " + ", ".join(
-        "%s %.1f-%.1f" % (b.name, b.boundingBox.minPoint.z / MM,
-                          b.boundingBox.maxPoint.z / MM) for b in pieces))
-    return pieces
+    cuts = sorted((pl.geometry.origin.z, pl) for pl in planes)
+    for n, (z_cut, pl) in enumerate(cuts):
+        nxt = []
+        for k, b in enumerate(pieces):
+            adsk.doEvents()
+            bb = b.boundingBox
+            if not (bb.minPoint.z < z_cut - 1e-4 and bb.maxPoint.z > z_cut + 1e-4):
+                nxt.append(b)
+                continue
+            f = splits.add(splits.createInput(b, pl, True))
+            f.name = "brace_split_%d_%d" % (n + 1, k + 1)
+            nxt += [f.bodies.item(i) for i in range(f.bodies.count)]
+        pieces = nxt
+    band_names = ["print_brace_base", "print_brace_fill", "print_brace"]
+    if len(cuts) + 1 != len(band_names):
+        raise RuntimeError("brace banding expects two planes")
+    bands = [[] for _ in band_names]
+    for b in pieces:
+        bb = b.boundingBox
+        mid = (bb.minPoint.z + bb.maxPoint.z) / 2
+        bands[sum(1 for z_cut, _pl in cuts if mid > z_cut)].append(b)
+    out = []
+    for nm, group in zip(band_names, bands):
+        if not group:
+            raise RuntimeError("brace band %s is empty" % nm)
+        group.sort(key=lambda b: -b.volume)
+        group[0].name = nm
+        for i, b in enumerate(group[1:]):
+            b.name = "%s_s%d" % (nm, i + 1)
+        out += group
+    del INTERFERENCE_ALLOWED[:]
+    for b in out:
+        INTERFERENCE_ALLOWED.append((b.name, "leg_1"))
+        INTERFERENCE_ALLOWED.append((b.name, "leg_2"))
+    print("FH brace bands: " + ", ".join(
+        "%s x%d" % (nm, len(g)) for nm, g in zip(band_names, bands)))
+    return out
 
 
 def feet(ctx, foot_x, foot_y, hole_param="foot_hole_d", tag="", marks=0):

@@ -1,6 +1,6 @@
 SUCCESS=True
 --- message ---
-FH_RESULT [{"i": 0, "active": false, "timeline": 44, "root_bodies": 8, "occ": 0, "n_bodies": 8, "sample": ["face_plate", "outer_ring", "keeper_1"], "has_face_sink": false, "n_params": 13}, {"i": 1, "active": false, "timeline": 120, "root_bodies": 0, "occ": 2, "n_bodies": 17, "sample": ["Jam biscuit/biscuit_base", "Jam biscuit/jam", "Jam biscuit/biscuit_top"], "has_face_sink": true, "n_params": 13}, {"i": 2, "active": true, "timeline": 116, "root_bodies": 0, "occ": 2, "n_bodies": 19, "sample": ["Pink wafer/wafer_1", "Pink wafer/wafer_cream_1", "Pink wafer/wafer_2"], "has_face_sink": true, "n_params": 10}, {"i": 3, "active": false, "timeline": 111, "root_bodies": 0, "occ": 2, "n_bodies": 13, "sample": ["Custard cream/biscuit_base", "Custard cream/cream", "Custard cream/biscuit_top"], "has_face_sink": true, "n_params": 14}]
+FH_RESULT [{"i": 0, "active": true, "timeline": 44, "root_bodies": 8, "occ": 0, "n_bodies": 8, "sample": ["face_plate", "outer_ring", "keeper_1"], "has_face_sink": false, "n_params": 13}]
 
 --- error ---
 

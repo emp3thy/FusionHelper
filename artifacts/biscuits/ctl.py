@@ -237,7 +237,7 @@ def run(_context: str):
         if key == "print_brace":
             # scaffold bands take the colour of the filament already in
             # use at that height
-            if b.name == "print_brace_fill":
+            if b.name.startswith("print_brace_fill"):
                 which = "jam" if is_jam else "filling" if is_choc else "cream"
             else:
                 which = "choc" if is_choc else "wafer" if is_wafer else "biscuit"
@@ -315,7 +315,8 @@ def run(_context: str):
                 "empty" if not names else "other")
         if kind == KIND:
             hits.append(d)
-    if len(hits) != 1:
+    # empty documents are interchangeable: any one will do
+    if len(hits) != 1 and not (KIND == "empty" and hits):
         print("FH_RESULT " + json.dumps({"ok": False, "kind": KIND, "matches": len(hits)}))
         return
     hits[0].activate()

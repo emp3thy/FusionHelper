@@ -157,3 +157,26 @@ air, with nothing else holding it for 8 mm.
 Measured on all four: 0.0 mm3 swing clash from 30 to 90 deg and about
 0.02 mm3 at 15 deg (the tip flat grazing its pedestal edge); lip
 engagement 2.6 mm3 at 1 mm lift. None of this is print-proven yet.
+
+## Revision 11 (2026-11-30): loose joint, scaffold holds the leg low down
+
+Print result: revision 10 over-corrected. The legs were welded in so
+firmly that moving them snapped the leg, not the welds. Owner decision:
+the joint stays loose and the scaffold does the holding, attached much
+lower.
+
+- Joint: no ribs, no tab; ball gap 0.4 mm (`J_GAP`); neck 4.6 mm
+  (`J_NECK_R`) in a 5.4 mm slot.
+- Under the ball: a 0.8 mm support pin (`J_PIN_R`) below a 0.6 mm tip
+  flat, zero gap - there only so the first layer lands on plastic.
+- Scaffold: five struts per leg with necked tips (`BR_TIP`) sunk 0.15 mm
+  (`BR_BITE`). The two lowest come in through the slot in the bottom
+  edge and hold the ball at its centre height and the neck 5 mm above.
+- `split_brace` keeps the strut pieces a band plane cuts off, names them
+  `<band>_sN`, and rebuilds `INTERFERENCE_ALLOWED` from the real names.
+- Wafer has the same joint as the others again (no ribs anywhere).
+
+Measured on all four: 0.0 mm3 swing clash from 15 to 90 deg; lip
+engagement 1.1 mm3 at 1 mm lift; pin under the tip centre and air
+0.55 mm out; strut bites at the ball, neck and three shaft heights.
+Not print-proven.

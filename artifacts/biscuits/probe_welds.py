@@ -1,5 +1,6 @@
-"""Read-only: are the print welds really there? Tip-on-pedestal contact,
-rib contact, strut bite, and the layer picture under the ball."""
+"""Read-only: what holds leg_1 while it prints? The support pin under the
+ball tip, and where each scaffold piece bites the leg (height and volume).
+Also confirms there is NO rib or tab contact left in the joint."""
 import adsk.core, adsk.fusion, json
 def run(_context: str):
     app = adsk.core.Application.get()
@@ -16,22 +17,29 @@ def run(_context: str):
     cx = (lb.minPoint.x + lb.maxPoint.x) / 2
     cy = lb.minPoint.y + 0.4
     tip_z = lb.minPoint.z
+    zc = tip_z + 0.5057
     others = [n for n in by if not n.startswith(("leg", "foot", "print_"))]
-    out = {"leg_tip_z_mm": round(tip_z * 10, 3)}
-    # what is directly under the tip, 0.05 mm below it
-    p = adsk.core.Point3D.create(cx, cy, tip_z - 0.005)
-    out["solid_under_tip"] = [n for n in others if by[n].pointContainment(p) == inside]
-    # rib contact: a point 0.05 mm outside the ball cone on the hinge axis, 4 mm below centre
-    zc = tip_z + 0.4757
+    out = {"leg_tip_z_mm": round(tip_z * 10, 3), "hip_z_mm": round(zc * 10, 2)}
+    def solid(x, y, z):
+        p = adsk.core.Point3D.create(x, y, z)
+        return [n for n in others if by[n].pointContainment(p) == inside]
+    out["pin_under_tip_centre"] = solid(cx, cy, tip_z - 0.005)
+    out["air_under_tip_edge_0.55mm_out"] = solid(cx + 0.055, cy, tip_z - 0.005)
     d = 0.40
-    r = 0.5657 - d
-    for sx, nm in ((1, "rib_plus_x"), (-1, "rib_minus_x")):
-        q = adsk.core.Point3D.create(cx + sx * (r + 0.005), cy, zc - d)
-        out[nm] = [n for n in others if by[n].pointContainment(q) == inside]
-    # same height, 90 degrees round (no rib there): should be air
-    q = adsk.core.Point3D.create(cx, cy + (r + 0.005), zc - d)
-    out["no_rib_at_plus_y"] = [n for n in others if by[n].pointContainment(q) == inside]
-    a = tbm.copy(by["print_brace"]); b = tbm.copy(leg)
-    tbm.booleanOperation(a, b, adsk.fusion.BooleanTypes.IntersectionBooleanType)
-    out["strut_bite_mm3"] = round(a.volume * 1000, 3)
+    out["rib_plus_x_should_be_empty"] = solid(cx + (0.5657 - d) + 0.005, cy, zc - d)
+    out["tab_plus_y_should_be_empty"] = solid(cx, cy + 0.34, zc + 0.31)
+    bites = []
+    for n in sorted(by):
+        if not n.startswith("print_brace"):
+            continue
+        a = tbm.copy(by[n]); b = tbm.copy(leg)
+        try:
+            tbm.booleanOperation(a, b, adsk.fusion.BooleanTypes.IntersectionBooleanType)
+            v = a.volume
+        except RuntimeError:
+            v = 0.0
+        if v > 1e-7:
+            bb = a.boundingBox
+            bites.append([n, round(v * 1000, 3), "z %.1f-%.1f" % (bb.minPoint.z * 10, bb.maxPoint.z * 10)])
+    out["strut_bites_[piece, mm3, height]"] = bites
     print("FH_RESULT " + json.dumps(out))
