@@ -87,6 +87,10 @@ def run(_context: str):
                 "Pink wafer" if any(n.startswith("wafer") for n in names) else
                 "Custard cream" if "cream" in names else "Jam biscuit")
         v0 = sum(b.volume for b in bodies)
+        # New documents can come up as "Part" designs, which refuse a second
+        # component; "Hybrid" allows bodies and components together.
+        if des.designIntent == adsk.fusion.DesignIntentTypes.PartDesignIntentType:
+            des.designIntent = adsk.fusion.DesignIntentTypes.HybridDesignIntentType
         occ_c = root.occurrences.addNewComponent(adsk.core.Matrix3D.create())
         occ_c.component.name = kind
         occ_f = root.occurrences.addNewComponent(adsk.core.Matrix3D.create())
@@ -160,6 +164,8 @@ def run(_context: str):
         print("FH_RESULT " + json.dumps({"ok": False, "why": "not the feet-only document", "names": names[:4]}))
         return
     v0 = sum(b.volume for b in bodies)
+    if des.designIntent == adsk.fusion.DesignIntentTypes.PartDesignIntentType:
+        des.designIntent = adsk.fusion.DesignIntentTypes.HybridDesignIntentType
     occ = root.occurrences.addNewComponent(adsk.core.Matrix3D.create())
     occ.component.name = NAME
     for b in bodies:

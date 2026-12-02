@@ -195,3 +195,10 @@ stays behind that flag.
 State in Fusion at the time of writing: only the jam biscuit was
 rebuilt on the 1.2 mm pin (with scaffold and groove); the wafer, custard
 cream and chocolate cookie are still on the 0.8 mm pin until rebuilt.
+
+Update 2026-12-02: after a Fusion restart all four were rebuilt on the
+1.2 mm pin with the scaffold off (jam 14 bodies, wafer 18, custard 12,
+chocolate 12); timeline, interference and liveness pass and the joint
+probes are unchanged. New documents came up as "Part" designs, which
+refuse a second component, so `ctl.py group` now switches the design
+intent to Hybrid first.

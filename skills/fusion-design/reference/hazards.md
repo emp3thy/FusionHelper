@@ -111,6 +111,11 @@ that hold fine for a dozen feature sketches.
   created via `documents.add(FusionDesignDocumentType)` allowed components.
   Probe with a throwaway `addNewComponent` + `deleteMe` before building
   anything that groups bodies.
+  Measured 2026-12-02: after a Fusion restart, documents created the same
+  way came up as Part designs. No probe is needed: read
+  `design.designIntent` and, if it is `DesignIntentTypes.
+  PartDesignIntentType`, set it to `HybridDesignIntentType` (bodies and
+  components together) before `addNewComponent`.
 - **Extruding every profile of a stroke-art sketch fills the enclosed voids**
   (each closed region is its own profile, so curl eyes come out solid). Do not
   try to classify profiles after the fact — an area match misses fragments and
