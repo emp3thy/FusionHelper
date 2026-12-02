@@ -111,6 +111,7 @@ def run(_context: str):
     print("FH face ok")
 
     _legs, zc, z_end = jointed_legs(ctx, pieces, 8.0, -32.0, t_cm / MM)
-    print_brace(ctx, 8.0, -32.0, zc, z_end, -WF_H / 2)
+    if SCAFFOLD:
+        print_brace(ctx, 8.0, -32.0, zc, z_end, -WF_H / 2)
     feet(ctx, 12, -74)
     print("FH BUILD OK: %d bodies" % root.bRepBodies.count)

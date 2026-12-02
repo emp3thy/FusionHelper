@@ -1,6 +1,6 @@
 SUCCESS=True
 --- message ---
-FH_RESULT {"leg_tip_z_mm": 2.943, "hip_z_mm": 8.0, "pin_under_tip_centre": ["choc_base"], "air_under_tip_edge_0.55mm_out": [], "rib_plus_x_should_be_empty": [], "tab_plus_y_should_be_empty": [], "strut_bites_[piece, mm3, height]": [["print_brace", 0.125, "z 18.4-33.0"], ["print_brace_fill_s1", 0.039, "z 7.9-8.4"], ["print_brace_s2", 0.041, "z 12.9-13.4"]]}
+FH_RESULT {"leg_tip_z_mm": 2.943, "hip_z_mm": 8.0, "pin_under_tip_centre": ["wafer_1"], "air_under_tip_edge_0.55mm_out": ["wafer_1"], "rib_plus_x_should_be_empty": [], "tab_plus_y_should_be_empty": [], "strut_bites_[piece, mm3, height]": [["print_brace", 0.263, "z 5.3-33.0"]]}
 
 --- error ---
 

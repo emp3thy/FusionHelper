@@ -180,3 +180,18 @@ Measured on all four: 0.0 mm3 swing clash from 15 to 90 deg; lip
 engagement 1.1 mm3 at 1 mm lift; pin under the tip centre and air
 0.55 mm out; strut bites at the ball, neck and three shaft heights.
 Not print-proven.
+
+## Revision 12 (2026-12-02): wider pin, scaffold off
+
+Prints: with the 0.8 mm pin one jam-biscuit leg shifted, and a custard
+cream ball came off mid-print. With the 1.2 mm pin (`J_PIN_R` 0.6) the
+jam biscuit printed fine. The owner now prints with slicer tree
+supports through the leg slot, which held better than the scaffold, so
+`SCAFFOLD = False` in `common.py` switches off `print_brace`,
+`split_brace` and the slot-floor groove. The low-strut and groove code
+(revision 11b: contact 2.6 mm below the ball centre, 1.6 mm groove)
+stays behind that flag.
+
+State in Fusion at the time of writing: only the jam biscuit was
+rebuilt on the 1.2 mm pin (with scaffold and groove); the wafer, custard
+cream and chocolate cookie are still on the 0.8 mm pin until rebuilt.

@@ -36,11 +36,12 @@ grep 'FH_VERDICT1' "$log" | grep -q '"timeline":"pass","interference":"pass","cl
 
 python $B/run_fusion.py $B/probe_joints.py >/dev/null
 grep "FH_RESULT {" $B/probe_joints.log | cut -c1-420
-python $B/run_fusion.py $B/probe_brace.py >/dev/null
-grep "FH_RESULT" $B/probe_brace.log | cut -c1-300
+if grep -q "FH print brace ok" "$log"; then
+  python $B/run_fusion.py $B/probe_brace.py >/dev/null
+  grep "FH_RESULT" $B/probe_brace.log | cut -c1-300
+fi
 
 python $B/ctl.py paint | grep FH_RESULT
 python $B/ctl.py shot $B/${script}_front.png "10, -24, 26" >/dev/null
-python $B/ctl.py shot $B/${script}_brace.png "24, -40, 16" >/dev/null
 python $B/ctl.py group | grep -o '\["Untitled", "[A-Z][^]]*\]' | grep -v skipped
 echo "DONE $kind"

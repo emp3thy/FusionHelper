@@ -166,7 +166,8 @@ def run(_context: str):
 
     _legs, zc, z_end = jointed_legs(ctx, [top, cream, base], 7.0, -24.5,
                                     total / MM)
-    brace = print_brace(ctx, 7.0, -24.5, zc, z_end, -CC_H / 2)
-    split_brace(ctx, brace, [pl_fill, pl_top])
+    if SCAFFOLD:
+        brace = print_brace(ctx, 7.0, -24.5, zc, z_end, -CC_H / 2)
+        split_brace(ctx, brace, [pl_fill, pl_top])
     feet(ctx, 12, -66)
     print("FH BUILD OK: %d bodies" % root.bRepBodies.count)

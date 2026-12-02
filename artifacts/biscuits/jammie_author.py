@@ -15,6 +15,12 @@ INTERFERENCE_ALLOWED = [("print_brace", "leg_1"), ("print_brace", "leg_2")]
 
 MM = 0.1  # art constants are written in mm; the API is cm
 
+# Built-in print scaffold (print_brace) and the slot-floor groove its
+# lowest strut needs. OFF: the owner prints with slicer tree supports
+# through the leg slot instead, which held the legs better than the
+# scaffold did (2026-12-02). Set True to build the scaffold again.
+SCAFFOLD = False
+
 
 # ---- pure-python art generators (all coordinates mm) -------------------
 
@@ -536,7 +542,15 @@ def revolve_rz(ctx, plane, name, pts_rz, cx_mm, y_mm, op, participants=None):
 # sit on the hinge axis, where the swinging cone only grazes them
 # (under 0.02 mm at their edges, analytically).
 J_TIP_R = 0.6          # ball tip flat radius
-J_PIN_R = 0.4          # support pin under the tip (must snap, not hold)
+J_PIN_R = 0.6          # support pin under the tip (must snap, not hold);
+                       # 0.4 let one of two legs shift (print 2026-12-01)
+J_LOW_D = 2.6          # lowest scaffold contact, mm below the ball centre
+J_GROOVE_W = 1.6       # groove in the slot floor that the low strut runs in
+
+
+def j_low_contact(hip_y, zc):
+    """(y, z) where the lowest scaffold strut meets the ball's -Y face."""
+    return (hip_y - math.sqrt(J_BALL_R ** 2 - J_LOW_D ** 2), zc - J_LOW_D)
 J_RIB_HALF_DEG = 11.0  # rib half-width about the hinge axis
 J_RIB_DEPTH = (3.35, 4.6)   # rib band, mm below the ball centre
 
@@ -811,6 +825,28 @@ def jointed_legs(ctx, bodies, hip_x, hip_y, face_z, ribs=False):
                for sx in (1, -1)])
     cut_some(ctx, ctx.all_profiles(sk_wb), "%g mm" % (face_z - zs + 4.0),
              bodies, "shaft_slots_outer", 0.001)   # custard: only 2.8 mm3
+    # Groove for the lowest scaffold strut. Print 2026-12-01: with the
+    # first scaffold contact at the ball's centre height the ball had
+    # 5 mm of height held by the pin alone, and one leg shifted. A 45 deg
+    # strut can only reach lower by running below the slot floor, so the
+    # floor gets a narrow 45 deg ramp for it, out through the bottom edge.
+    if SCAFFOLD:
+        y_c, z_low = j_low_contact(hip_y, zc)
+        for n, sx in enumerate((1, -1)):
+            adsk.doEvents()
+            x = sx * hip_x
+            plg = plane_at_x(ctx, "%g mm" % hip_x, "groove_plane_%d" % (n + 1),
+                             x * MM)
+            top = zs + 0.1
+            y_in = y_c + 0.3
+            z_in = z_low - 0.4
+            y_out = y_in - (z_in + 1.0)
+            skg = sketch_xyz(ctx, plg, "strut_groove_%d" % (n + 1),
+                             [[(x, y_in, z_in), (x, y_out, -1.0),
+                               (x, y_out, top), (x, y_in, top)]])
+            fg = ctx.sym_cut(ctx.all_profiles(skg), "%g mm" % J_GROOVE_W,
+                             bodies, min_vol_cm3=0.002)
+            fg.name = "strut_groove_cut_%d" % (n + 1)
     # No tab and no ribs: printed 2026-11-30, the welded joint was stronger
     # than the leg and the legs snapped instead. The joint is left loose;
     # the scaffold holds the ball and neck through the slot (print_brace).
@@ -904,7 +940,8 @@ def print_brace(ctx, hip_x, hip_y, zc, z_end, edge_y):
     # come in through the slot in the bottom edge and hold the ball at its
     # centre height and the neck just above - far lower than the shaft,
     # which only starts above the face.
-    contacts = [(hip_y - J_BALL_R, zc), (hip_y - J_NECK_R, zc + 5.0),
+    contacts = [j_low_contact(hip_y, zc),
+                (hip_y - J_BALL_R, zc), (hip_y - J_NECK_R, zc + 5.0),
                 (hip_y - J_ROD_R, zc + 10.5), (hip_y - J_ROD_R, zc + 17.0),
                 (hip_y - J_ROD_R, z_end - 2.5)]
     gap = hip_y - J_ROD_R + BR_BITE - yw
@@ -924,11 +961,14 @@ def print_brace(ctx, hip_x, hip_y, zc, z_end, edge_y):
             g = y_tip - yw
             # 45 deg strut whose last BR_TIP[0] mm necks down to BR_TIP[1]
             # high, so it breaks at the leg and not in the leg
-            nibs.append([(x, yw - 0.3, z0 - g - 0.3),
-                         (x, yw - 0.3, z0 - g - 0.3 + BR_NIB[1]),
-                         (x, y_tip - BR_TIP[0], z0 - BR_TIP[0] + BR_NIB[1]),
-                         (x, y_tip, z0 + BR_TIP[1]),
-                         (x, y_tip, z0)])
+            flat = [(yw - 0.3, z0 - g - 0.3),
+                    (yw - 0.3, z0 - g - 0.3 + BR_NIB[1]),
+                    (y_tip - BR_TIP[0], z0 - BR_TIP[0] + BR_NIB[1]),
+                    (y_tip, z0 + BR_TIP[1]),
+                    (y_tip, z0)]
+            # a low strut would start below the bed: clip it at z = 0
+            flat = clip_rect(flat, -1e4, 0.0, 1e4, 1e4)
+            nibs.append([(x, y, z) for y, z in flat])
         skn = sketch_xyz(ctx, pl, "brace_struts_%d" % (n + 1), nibs)
         sym_join(ctx, skn, "%g mm" % BR_NIB[0], brace,
                  "brace_strut_join_%d" % (n + 1))
@@ -1302,7 +1342,8 @@ def run(_context: str):
 
     _legs, zc, z_end = jointed_legs(ctx, [top, jam, base], JM_HIP[0],
                                     JM_HIP[1], total / MM)
-    brace = print_brace(ctx, JM_HIP[0], JM_HIP[1], zc, z_end, -JM_R_OUT)
-    split_brace(ctx, brace, [pl_fill, pl_top])
+    if SCAFFOLD:
+        brace = print_brace(ctx, JM_HIP[0], JM_HIP[1], zc, z_end, -JM_R_OUT)
+        split_brace(ctx, brace, [pl_fill, pl_top])
     feet(ctx, 12, -66)
     print("FH BUILD OK: %d bodies" % root.bRepBodies.count)
