@@ -235,3 +235,14 @@ the tinsel, each other and the hip wells, and draws `tree_preview.png`.
 sampling and the fixed 1 mm face bevel. `pipeline.sh tree` rebuilds it.
 Verified: timeline, interference, liveness pass; legs identical; 0.0
 mm3 swing clash from 15 to 90 deg. Not printed.
+
+Tree feet (2026-12-03): the tree stands on two presents instead of the
+biscuit feet (`present_feet` in `common.py`): 18 mm square boxes,
+`present_h` (12 mm) tall, with a ribbon cross inlaid 0.8 mm over the top
+and down all four sides and a two-loop bow beside the 6.3 mm leg
+socket. Bodies `foot_box_N`, `foot_ribbon_N_*`, `foot_bow_N_*`; the
+socket splits each top cross into four arms, which Fusion names
+`foot_ribbon_N_top`, `... (1)`, `(2)`, `(3)`. `ctl.py paint` makes both
+boxes red, present 1 (+X) silver-ribboned and present 2 (-X)
+green-ribboned. `common_params(ctx, cookie_feet=False)` leaves out the
+biscuit-foot parameters.

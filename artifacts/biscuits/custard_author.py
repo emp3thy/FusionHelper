@@ -1232,6 +1232,100 @@ def feet(ctx, foot_x, foot_y, hole_param="foot_hole_d", tag="", marks=0):
     print("FH feet ok" + tag)
 
 
+PR_HALF = 9.0        # present half-width, mm
+PR_BAND = 1.75       # ribbon half-width
+PR_RIB_T = 0.8       # ribbon thickness (inlay depth on the top and sides)
+
+
+def present_feet(ctx, foot_x, foot_y):
+    """Two push-on feet shaped as presents: a square box with a ribbon
+    cross over the top and down all four sides, and a two-loop bow either
+    side of the leg socket. Bodies are named foot_box_N, foot_ribbon_N_*,
+    foot_bow_N_* (N = 1 on +X, 2 on -X) so the colour step can tell the
+    two presents apart. Positions in mm."""
+    root = ctx.root
+    h = ctx.val("present_h")
+    skb = root.sketches.add(root.xYConstructionPlane)
+    skb.name = "present_boxes"
+    for sx in (1, -1):
+        adsk.doEvents()
+        ctx.bound_rect2(skb, (sx * foot_x * MM, foot_y * MM, 0),
+                        PR_HALF * MM, PR_HALF * MM,
+                        u_size="%g mm" % (2 * PR_HALF),
+                        v_size="%g mm" % (2 * PR_HALF),
+                        u_pos=("%g mm" % (sx * foot_x), "%g mm" % PR_HALF),
+                        v_pos=("%g mm" % foot_y, "%g mm" % PR_HALF))
+    boxes = new_bodies(ctx, ctx.all_profiles(skb), "present_h", "foot_box")
+    if len(boxes) != 2:
+        raise RuntimeError("present boxes %d" % len(boxes))
+    boxes.sort(key=lambda b: -(b.boundingBox.minPoint.x
+                               + b.boundingBox.maxPoint.x))
+    for n, b in enumerate(boxes):
+        adsk.doEvents()
+        b.name = "foot_box_%d" % (n + 1)
+        fillet_corners(ctx, b, "1 mm", "present_corner_fillet_%d" % (n + 1))
+    pl_rib = ctx.plane_at_z("present_h - %g mm" % PR_RIB_T,
+                            "present_ribbon_plane")
+    pl_top = ctx.plane_at_z("present_h", "present_top_plane")
+    z_rib = h - PR_RIB_T * MM
+    side_h = "present_h - %g mm" % PR_RIB_T
+    tops = []
+    for n, sx in enumerate((1, -1)):
+        adsk.doEvents()
+        box = boxes[n]
+        cx, cy = sx * foot_x, foot_y
+        a, w, t = PR_HALF, PR_BAND, PR_RIB_T
+        cross = [(cx - w, cy - a), (cx + w, cy - a), (cx + w, cy - w),
+                 (cx + a, cy - w), (cx + a, cy + w), (cx + w, cy + w),
+                 (cx + w, cy + a), (cx - w, cy + a), (cx - w, cy + w),
+                 (cx - a, cy + w), (cx - a, cy - w), (cx - w, cy - w)]
+        skc = fixed_sketch(ctx, pl_rib, "present_cross_%d" % (n + 1), z_rib,
+                           polys=[cross])
+        cut_up(ctx, ctx.all_profiles(skc), "%g mm" % t, [box],
+               "present_cross_%d" % (n + 1))
+        tops += new_bodies(ctx, ctx.all_profiles(skc), "%g mm" % t,
+                           "foot_ribbon_%d_top" % (n + 1))
+        strips = [[(cx + a - t, cy - w), (cx + a, cy - w),
+                   (cx + a, cy + w), (cx + a - t, cy + w)],
+                  [(cx - a, cy - w), (cx - a + t, cy - w),
+                   (cx - a + t, cy + w), (cx - a, cy + w)],
+                  [(cx - w, cy + a - t), (cx + w, cy + a - t),
+                   (cx + w, cy + a), (cx - w, cy + a)],
+                  [(cx - w, cy - a), (cx + w, cy - a),
+                   (cx + w, cy - a + t), (cx - w, cy - a + t)]]
+        sks = fixed_sketch(ctx, root.xYConstructionPlane,
+                           "present_side_ribbons_%d" % (n + 1), 0,
+                           polys=strips)
+        cut_up(ctx, ctx.all_profiles(sks), side_h, [box],
+               "present_side_ribbons_%d" % (n + 1))
+        new_bodies(ctx, ctx.all_profiles(sks), side_h,
+                   "foot_ribbon_%d_side" % (n + 1))
+        loops = []
+        for s2 in (1, -1):
+            loops.append([(cx + s2 * 6.0 + 2.4 * math.cos(2 * math.pi * k / 20),
+                           cy + 1.8 * math.sin(2 * math.pi * k / 20))
+                          for k in range(20)])
+        skw = fixed_sketch(ctx, pl_top, "present_bow_%d" % (n + 1), h,
+                           splines=loops)
+        bows = new_bodies(ctx, ctx.all_profiles(skw), "1.5 mm",
+                          "foot_bow_%d" % (n + 1))
+        for k, bw in enumerate(bows):
+            adsk.doEvents()
+            soften_new_tops(ctx, bw, h + 0.15, {}, "0.4 mm",
+                            "present_bow_round_%d_%d" % (n + 1, k + 1))
+    sks = root.sketches.add(pl_top)
+    sks.name = "present_sockets"
+    for sx in (1, -1):
+        adsk.doEvents()
+        ctx.bound_circle(sks, (sx * foot_x * MM, foot_y * MM, h), 0.315,
+                         "foot_hole_d", x_pos="%g mm" % foot_x,
+                         v_pos="%g mm" % abs(foot_y))
+    f = ctx.sym_cut(ctx.all_profiles(sks), "2 * (present_h * 0.75)",
+                    boxes + tops, min_vol_cm3=0.1)
+    f.name = "present_socket_cut"
+    print("FH present feet ok")
+
+
 def bevel_params(ctx, taper_deg=30, relief="0.8 mm"):
     up, cbs = ctx.up, ctx.cbs
     up.add("edge_fillet", cbs("1.5 mm"), "mm", "upward-facing rim bevel")
@@ -1241,7 +1335,7 @@ def bevel_params(ctx, taper_deg=30, relief="0.8 mm"):
            "embossing bevel angle")
 
 
-def common_params(ctx):
+def common_params(ctx, cookie_feet=True):
     up, cbs = ctx.up, ctx.cbs
     up.add("inlay_d", cbs("0.6 mm"), "mm", "colour inlay depth")
     # PRINT-PROVEN 2026-11-22: 6.3 is the push fit on the 6.2 mm leg end
@@ -1250,9 +1344,10 @@ def common_params(ctx):
            "foot socket dia (leg end is 6.2)")
     up.add("face_sink", cbs("1.2 mm"), "mm",
            "eyes and smile recessed below the face")
-    up.add("foot_fillet", cbs("1.2 mm"), "mm", "foot biscuit rim bevel")
-    up.add("foot_disc_h", cbs("6 mm"), "mm", "foot biscuit height")
-    up.add("foot_cream_h", cbs("7 mm"), "mm", "foot cream height")
+    if cookie_feet:
+        up.add("foot_fillet", cbs("1.2 mm"), "mm", "foot biscuit rim bevel")
+        up.add("foot_disc_h", cbs("6 mm"), "mm", "foot biscuit height")
+        up.add("foot_cream_h", cbs("7 mm"), "mm", "foot cream height")
 
 
 # ========================= custard cream =================================

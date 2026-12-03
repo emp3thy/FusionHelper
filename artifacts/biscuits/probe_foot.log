@@ -1,6 +1,6 @@
 SUCCESS=True
 --- message ---
-FH_RESULT cylinder diameters mm {"foot_disc_1": [6.3, 18.0], "foot_disc_2": [6.3, 18.0], "foot_cream_1": [6.3], "foot_cream_2": [6.3]}
+FH_RESULT cylinder diameters mm {"foot_box_1": [2.0, 6.3], "foot_box_2": [2.0, 6.3], "foot_ribbon_1_top": [6.3], "foot_ribbon_1_side_1": [], "foot_ribbon_1_side_2": [], "foot_ribbon_1_side_3": [], "foot_ribbon_1_side_4": [], "foot_bow_1_1": [], "foot_bow_1_2": [], "foot_ribbon_2_top": [6.3], "foot_ribbon_2_side_1": [], "foot_ribbon_2_side_2": [], "foot_ribbon_2_side_3": [], "foot_ribbon_2_side_4": [], "foot_bow_2_1": [], "foot_bow_2_2": [], "foot_ribbon_1_top (1)": [6.3], "foot_ribbon_1_top (2)": [6.3], "foot_ribbon_1_top (3)": [6.3], "foot_ribbon_2_top (1)": [6.3], "foot_ribbon_2_top (2)": [6.3], "foot_ribbon_2_top (3)": [6.3]}
 
 --- error ---
 

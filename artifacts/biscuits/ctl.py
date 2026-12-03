@@ -72,7 +72,7 @@ def run(_context: str):
         # Look BEFORE activating: Fusion is shared with other sessions,
         # and a document that is not ours must never be switched to.
         peek = adsk.fusion.Design.cast(d.products.itemByProductType("DesignProductType"))
-        if peek is None or not any(x.name.startswith("foot_disc")
+        if peek is None or not any(x.name.startswith("foot_")
                                    for x in peek.rootComponent.bRepBodies):
             report.append([d.name, "skipped: no loose feet at root (not activated)"])
             continue
@@ -196,6 +196,8 @@ COLOURS = {
     "tree": (30, 120, 60), "tinsel": (205, 30, 45), "light": (250, 212, 50),
     "bauble_red": (205, 30, 45), "bauble_silver": (192, 196, 202),
     "star": (250, 200, 40), "trunk": (112, 72, 42),
+    "foot_box": (205, 30, 45), "foot_ribbon": (192, 196, 202),
+    "foot_bow": (192, 196, 202),
 }
 WAFER_LEGS = (250, 246, 236)   # the pink wafer has white legs
 def run(_context: str):
@@ -254,6 +256,14 @@ def run(_context: str):
                 which = "choc" if is_choc else "wafer" if is_wafer else "biscuit"
             nm = "fh_" + which
             rgb = COLOURS[which]
+        if key in ("foot_ribbon", "foot_bow"):
+            # present 1 (+X): silver ribbon; present 2 (-X): green ribbon
+            if b.name.split("_")[2] == "2":
+                nm = "fh_ribbon_green"
+                rgb = (40, 150, 75)
+            else:
+                nm = "fh_ribbon_silver"
+                rgb = (192, 196, 202)
         if is_tree and key in ("leg", "foot_disc"):
             nm = "fh_trunk"              # brown legs and boots on the tree
             rgb = COLOURS["trunk"]

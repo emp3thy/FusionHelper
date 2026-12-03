@@ -5,7 +5,8 @@
 # colour its own body, print-in-place legs with the neck collar, push-on
 # feet. Bodies: tree (green), star (yellow, full thickness and raised),
 # tinsel_* (red boa swags, raised), light_* (yellow domes), bauble_red_*,
-# bauble_silver_* (domes), ink_* (eyes and smile), legs, feet.
+# bauble_silver_* (domes), ink_* (eyes and smile), legs, and two
+# present-shaped feet (foot_box_N, foot_ribbon_N_*, foot_bow_N_*).
 
 TR_HALF = [(25.0, -32.0), (11.0, -8.0), (20.0, -8.0), (7.0, 12.0),
            (16.0, 12.0), (0.0, 32.0)]          # right side, bottom to apex
@@ -78,7 +79,8 @@ def run(_context: str):
     up.add("tree_t", cbs("16 mm"), "mm", "tree thickness")
     up.add("tinsel_h", cbs("1.2 mm"), "mm", "tinsel height above the face")
     up.add("star_h", cbs("1.2 mm"), "mm", "star height above the face")
-    common_params(ctx)
+    up.add("present_h", cbs("12 mm"), "mm", "present (foot) height")
+    common_params(ctx, cookie_feet=False)
     print("FH params added")
 
     t_cm = ctx.val("tree_t")
@@ -138,5 +140,5 @@ def run(_context: str):
                                     face_mm)
     if SCAFFOLD:
         print_brace(ctx, TR_HIP[0], TR_HIP[1], zc, z_end, TR_HALF[0][1])
-    feet(ctx, 12, -66)
+    present_feet(ctx, 12, -66)
     print("FH BUILD OK: %d bodies" % root.bRepBodies.count)
