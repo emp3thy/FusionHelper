@@ -436,7 +436,14 @@ J_RECESS_R = 4.1       # hip recess radius; tab corner reaches 3.90
                        # (3.9 recess + 3.7 tab clipped the wall, 0.01 mm3)
 J_NECK_R = 2.3         # 4.0 mm necks snapped before the welds did
 J_ROD_R = 3.1
-J_LIP = 3.0            # socket opening height above ball centre
+J_LIP = 3.0            # where the shaft slot starts, above the ball centre
+# Collar: the socket closes in above the ball to a snug ring round the
+# neck. Printed 2026-12-03: with an 8.2 mm well round a 4.6 mm neck the
+# leg could tip ~13 deg on its pin, and a knock at neck height turned
+# the (always +X) leg to spaghetti although the ball had printed. The
+# collar covers +Y and both X sides; -Y is the slot the leg swings into.
+J_COLLAR_R = J_NECK_R + 0.3
+J_COLLAR_TOP = 6.5     # collar ends here above the ball centre (neck: 7.0)
 J_SLOT_W = 5.4
 J_SLOT_FLOOR = 2.6     # slot floor below ball centre
 J_TAB = (3.0, 0.4)     # break-away tab width, height
@@ -464,9 +471,13 @@ def j_floor_z(zc):
 
 
 def j_cavity_inner(zc):
-    """Socket wall from the lip down to the flat floor (r, z)."""
-    lip_lat = math.degrees(math.asin(J_LIP / J_CAV_R))
-    return (arc_rz(zc, J_CAV_R, lip_lat, -45, 14)
+    """Socket wall from the collar down to the flat floor (r, z): a 45 deg
+    cone from the collar ring out to the sphere at latitude 45 deg (never
+    steeper than 45 deg over the ball), then the sphere, then the pocket."""
+    r45 = J_CAV_R / math.sqrt(2)
+    z_ring = zc + r45 + (r45 - J_COLLAR_R)
+    return ([(J_COLLAR_R, z_ring)]
+            + arc_rz(zc, J_CAV_R, 45, -45, 14)
             + [(0.7, j_floor_z(zc)), (0.0, j_floor_z(zc))])
 
 
@@ -477,8 +488,10 @@ def j_shin_profile(zk, z_end):
 
 def j_socket_cut_profile(zc):
     inner = j_cavity_inner(zc)
-    return ([(0.0, zc + J_LIP + 8.0), (J_RECESS_R, zc + J_LIP + 8.0),
-             (J_RECESS_R, zc + J_LIP)] + inner)
+    top = zc + J_LIP + 8.0
+    return ([(0.0, top), (J_RECESS_R, top),
+             (J_RECESS_R, zc + J_COLLAR_TOP),
+             (J_COLLAR_R, zc + J_COLLAR_TOP)] + inner)
 
 
 def revolve_rz(ctx, plane, name, pts_rz, cx_mm, y_mm, op, participants=None):

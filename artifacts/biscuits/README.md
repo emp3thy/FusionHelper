@@ -202,3 +202,18 @@ chocolate 12); timeline, interference and liveness pass and the joint
 probes are unchanged. New documents came up as "Part" designs, which
 refuse a second component, so `ctl.py group` now switches the design
 intent to Hybrid first.
+
+## Revision 13 (2026-12-03): neck collar
+
+Print: the +X leg failed again on the custard cream (and it had been
+the +X leg on the jam biscuit too). The ball printed and stayed; the
+mess began at the neck. `probe_legs.py` shows both legs and sockets are
+identical in the model, so the bias is in the print, not the CAD.
+
+The neck stood in an 8.2 mm well, free to tip about 13 degrees on its
+pin. The socket now closes above the ball into a snug collar round the
+neck (`J_COLLAR_R` = neck + 0.3 mm, up to `J_COLLAR_TOP` 6.5 mm above the
+ball centre), reached by a 45 degree cone. It covers +Y and both X
+sides; -Y stays open as the swing slot. All four rebuilt and verified:
+0.0 mm3 swing clash from 15 to 90 deg, lip engagement 3.8 mm3 at 1 mm
+lift. Not print-proven.
