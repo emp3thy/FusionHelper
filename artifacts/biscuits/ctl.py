@@ -83,7 +83,8 @@ def run(_context: str):
         root = des.rootComponent
         bodies = [b for b in root.bRepBodies]      # list first: moves mutate the collection
         names = sorted(b.name for b in bodies)
-        kind = ("Chocolate sandwich" if any(n.startswith("choc") for n in names) else
+        kind = ("Christmas tree" if any(n.startswith("tree") for n in names) else
+                "Chocolate sandwich" if any(n.startswith("choc") for n in names) else
                 "Pink wafer" if any(n.startswith("wafer") for n in names) else
                 "Custard cream" if "cream" in names else "Jam biscuit")
         v0 = sum(b.volume for b in bodies)
@@ -192,6 +193,9 @@ COLOURS = {
     "wafer_cream": (250, 246, 236),
     "print_brace": (120, 125, 135),
     "choc": (52, 36, 30), "filling": (250, 246, 236),
+    "tree": (30, 120, 60), "tinsel": (205, 30, 45), "light": (250, 212, 50),
+    "bauble_red": (205, 30, 45), "bauble_silver": (192, 196, 202),
+    "star": (250, 200, 40), "trunk": (112, 72, 42),
 }
 WAFER_LEGS = (250, 246, 236)   # the pink wafer has white legs
 def run(_context: str):
@@ -223,6 +227,7 @@ def run(_context: str):
     is_wafer = any(b.name.startswith("wafer") for b in todo)
     is_choc = any(b.name.startswith("choc") for b in todo)
     is_jam = any(b.name == "jam" for b in todo)
+    is_tree = any(b.name.startswith("tree") for b in todo)
     for b in todo:
         adsk.doEvents()
         key = None
@@ -249,6 +254,9 @@ def run(_context: str):
                 which = "choc" if is_choc else "wafer" if is_wafer else "biscuit"
             nm = "fh_" + which
             rgb = COLOURS[which]
+        if is_tree and key in ("leg", "foot_disc"):
+            nm = "fh_trunk"              # brown legs and boots on the tree
+            rgb = COLOURS["trunk"]
         if is_jam and key == "foot_cream":
             nm = "fh_jam"                # jam socks on the jam biscuit
             rgb = COLOURS["jam"]
@@ -314,7 +322,8 @@ def run(_context: str):
         names = [b.name for b in root.bRepBodies]
         for o in root.occurrences:
             names += [b.name for b in o.component.bRepBodies]
-        kind = ("wafer" if any(n.startswith("wafer") for n in names) else
+        kind = ("tree" if any(n.startswith("tree") for n in names) else
+                "wafer" if any(n.startswith("wafer") for n in names) else
                 "choc" if any(n.startswith("choc") for n in names) else
                 "custard" if "cream" in names else
                 "jam" if "jam" in names else

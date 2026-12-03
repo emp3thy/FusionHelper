@@ -1,0 +1,12 @@
+SUCCESS=False
+--- message ---
+
+--- error ---
+FH_RESULT as-built (124 pts, 1 rim edges): 1.0 mm ok
+FH_RESULT dense (212 pts, 1 rim edges): 1.0 mm FAIL | 0.8 mm FAIL | 0.6 mm FAIL | 0.5 mm FAIL | 0.4 mm FAIL | 0.3 mm FAIL
+Traceback (most recent call last):
+  File "<string>", line 1729, in <module>
+  File "<string>", line 1702, in run
+  File "<string>", line 1126, in round_poly
+ValueError: corner 3: radius 2.40 does not fit
+

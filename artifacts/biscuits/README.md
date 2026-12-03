@@ -217,3 +217,21 @@ ball centre), reached by a 45 degree cone. It covers +Y and both X
 sides; -Y stays open as the swing slot. All four rebuilt and verified:
 0.0 mm3 swing clash from 15 to 90 deg, lip engagement 3.8 mm3 at 1 mm
 lift. Not print-proven.
+
+## Christmas tree (2026-12-03)
+
+Fifth character, `tree_part.py`: a three-tier green tree, 46 mm wide and
+about 71 mm tall to the star tip, 16 mm thick, on the same legs (hip
+ball at mid thickness, neck collar, 1.2 mm pin) and push-on feet.
+Bodies: `tree`, `star` (full thickness plus `star_h`, seated over the
+apex), `tinsel_1..3` (red swags, `tinsel_h` high, tops rounded),
+`light_1..8` and `bauble_red_1..3` / `bauble_silver_1..3` (spherical
+caps via `domes`), `ink_*` face, legs, feet. Brown legs and boots with
+white tops are set by `ctl.py paint`.
+
+`check_tree.py` checks every decoration offline against the outline,
+the tinsel, each other and the hip wells, and draws `tree_preview.png`.
+`spike_tree_part.py` is the measurement behind the outline's spline
+sampling and the fixed 1 mm face bevel. `pipeline.sh tree` rebuilds it.
+Verified: timeline, interference, liveness pass; legs identical; 0.0
+mm3 swing clash from 15 to 90 deg. Not printed.

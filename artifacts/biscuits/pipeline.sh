@@ -10,6 +10,7 @@ case "$kind" in
   wafer) script=wafer ;;
   custard) script=custard ;;
   choc) script=choc ;;
+  tree) script=tree ;;
   *) echo "unknown kind $kind"; exit 2 ;;
 esac
 B=artifacts/biscuits

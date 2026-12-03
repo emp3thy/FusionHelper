@@ -1,6 +1,6 @@
 SUCCESS=True
 --- message ---
-FH_RESULT stdout unwound 10 stderr 10
+FH_RESULT stdout unwound 5 stderr 5
 
 --- error ---
 

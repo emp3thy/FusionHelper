@@ -749,6 +749,87 @@ def domed_cheeks(ctx, target, cheeks, face_z, inlay_mm):
     return out
 
 
+def round_poly(pts, radii, n_arc=6, seg=4.0):
+    """Closed polygon with each corner rounded to its own radius and the
+    straights subdivided, as a point list for a closed spline. Works for
+    convex and concave corners alike."""
+    m = len(pts)
+    corners = []
+    for i in range(m):
+        ax, ay = pts[i - 1]
+        px, py = pts[i]
+        bx, by = pts[(i + 1) % m]
+        ux, uy = ax - px, ay - py
+        vx, vy = bx - px, by - py
+        lu, lv = math.hypot(ux, uy), math.hypot(vx, vy)
+        ux, uy, vx, vy = ux / lu, uy / lu, vx / lv, vy / lv
+        phi = math.acos(max(-1.0, min(1.0, ux * vx + uy * vy)))
+        r = radii[i]
+        t = r / math.tan(phi / 2)
+        if t > 0.49 * min(lu, lv):
+            raise ValueError("corner %d: radius %.2f does not fit" % (i, r))
+        t1 = (px + ux * t, py + uy * t)
+        t2 = (px + vx * t, py + vy * t)
+        bl = math.hypot(ux + vx, uy + vy)
+        d = r / math.sin(phi / 2)
+        cx, cy = px + (ux + vx) / bl * d, py + (uy + vy) / bl * d
+        a1 = math.atan2(t1[1] - cy, t1[0] - cx)
+        a2 = math.atan2(t2[1] - cy, t2[0] - cx)
+        da = (a2 - a1 + math.pi) % (2 * math.pi) - math.pi
+        arc = [(cx + r * math.cos(a1 + da * k / n_arc),
+                cy + r * math.sin(a1 + da * k / n_arc))
+               for k in range(n_arc + 1)]
+        corners.append(arc)
+    out = []
+    for i in range(m):
+        arc = corners[i]
+        out += arc
+        nxt = corners[(i + 1) % m][0]
+        x0, y0 = arc[-1]
+        ln = math.hypot(nxt[0] - x0, nxt[1] - y0)
+        k = int(ln // seg)
+        for j in range(1, k + 1):
+            f = j / (k + 1)
+            out.append((x0 + (nxt[0] - x0) * f, y0 + (nxt[1] - y0) * f))
+    return out
+
+
+def domes(ctx, target, items, face_z, inlay_mm, name, height):
+    """Coloured spherical caps (lights, baubles): a plug filling a pocket
+    `inlay_mm` deep with a cap rising `height` above the face. Fixed art
+    in z, pocket cut by a revolve at the same heights and open upward
+    (see domed_cheeks). items = [(x, y, r)] mm, any y."""
+    out = []
+    planes = {}
+    for n, (x, y, r) in enumerate(items):
+        adsk.doEvents()
+        key = round(y, 4)
+        if key not in planes:
+            planes[key] = plane_at_y(ctx, "%g mm" % abs(y),
+                                     "%s_plane_%d" % (name, len(planes) + 1),
+                                     y * MM)
+        pl = planes[key]
+        big_r = (r * r + height * height) / (2 * height)
+        zc = face_z + height - big_r
+        a0 = math.degrees(math.asin((face_z - zc) / big_r))
+        prof = ([(0.0, face_z - inlay_mm), (r, face_z - inlay_mm)]
+                + arc_rz(zc, big_r, a0, 90, 10))
+        prof[-1] = (0.0, face_z + height)
+        pocket = [(0.0, face_z - inlay_mm), (r, face_z - inlay_mm),
+                  (r, face_z + 5.0), (0.0, face_z + 5.0)]
+        v0 = target.volume
+        revolve_rz(ctx, pl, "%s_pocket_%d" % (name, n + 1), pocket, x, y,
+                   ctx.ops.CutFeatureOperation, [target])
+        if v0 - target.volume < 1e-5:
+            raise RuntimeError("%s pocket %d cut nothing" % (name, n + 1))
+        f = revolve_rz(ctx, pl, "%s_%d" % (name, n + 1), prof, x, y,
+                       ctx.ops.NewBodyFeatureOperation)
+        body = f.bodies.item(0)
+        body.name = "%s_%d" % (name, n + 1)
+        out.append(body)
+    return out
+
+
 def cut_some(ctx, profs, dist_expr, targets, name, min_dv):
     v0 = sum(b.volume for b in targets)
     extrude(ctx, profs, ctx.ops.CutFeatureOperation, dist_expr,
