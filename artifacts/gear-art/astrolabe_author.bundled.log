@@ -2,7 +2,13 @@ SUCCESS=True
 --- message ---
 FH plate 231.80 cm3, 16 posts, 6 pads
 FH ring 32.36 cm3, 144 teeth, band 6.12 mm
-FH BUILD OK: 8 bodies; pad to ring 0.25 mm
+FH idler_1 24T 4.81 cm3
+FH idler_2 18T 3.04 cm3
+FH idler_3 30T 5.54 cm3
+FH idler_4 20T 3.63 cm3
+FH follower_b 14T 1.70 cm3
+FH drive pinion 2.24, key 0.28, idler 5 with pinion 11.99 cm3
+FH BUILD OK: 25 bodies; pad to ring 0.25 mm
 FH_CHECK1 {"c":"constraints","s":"pass"}
 FH_CHECK1 {"c":"timeline","s":"pass"}
 FH_CHECK1 {"c":"interference","s":"pass"}
@@ -10,7 +16,7 @@ FH_CHECK1 {"c":"clearance","s":"skip","why":"none_declared"}
 FH_GUARD1 {"restore":{"plate_t":"3 mm","rail_h":"1 mm","gear_t":"6 mm","layer_gap":"6 mm","gear2_t":"5 mm","layer2_gap":"5 mm","gear3_t":"4 mm","float_g":"0.4 mm","rim_h":"32 mm","cap_t":"2 mm","cbore_d":"1.7 mm","ring_chamfer":"0.5 mm","rail_chamfer":"0.4 mm"}}
 FH_GUARD1 {"restore":"released"}
 FH_CHECK1 {"c":"liveness","s":"pass"}
-FH_VERDICT1 {"v":1,"status":"pass_partial","attempt":1,"units":"mm","checks":{"constraints":"pass","timeline":"pass","interference":"pass","clearance":"skip","liveness":"pass"},"model":{"bodies":8,"volume_mm3":265210.95,"bbox_mm":[250,250,35],"origin_mm":[-125,-125,0]},"stats":{"timeline":44,"params":13,"sec":499.4},"skipped":{"clearance":"none_declared"}}
+FH_VERDICT1 {"v":1,"status":"pass_partial","attempt":1,"units":"mm","checks":{"constraints":"pass","timeline":"pass","interference":"pass","clearance":"skip","liveness":"pass"},"model":{"bodies":25,"volume_mm3":300304.93,"bbox_mm":[250,250,35],"origin_mm":[-125,-125,0]},"stats":{"timeline":116,"params":13,"sec":513.6},"skipped":{"clearance":"none_declared"}}
 
 --- error ---
 

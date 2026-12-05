@@ -23,18 +23,27 @@ control bay. It exits non-zero unless every check passes and writes
 `astrolabe_data.py` and `astrolabe.png`. The whole piece is 44 printed
 parts and 29 M3 screws.
 
-`astrolabe_part.py` is the Fusion script. So far it builds the ring test
-only: `face_plate` (complete, with every post, pad and screw hole),
-`outer_ring` and `keeper_1..6`. The ring touches the plate only on
+`astrolabe_part.py` is the Fusion script. So far it builds the test set,
+25 bodies: `face_plate` (complete, with every post, pad and screw hole),
+`outer_ring`, `keeper_1..6`, motor B's back-layer gears (`drive_pinion_b`
+with `drive_key_b`, `idler_1..5`, `follower_b`; `idler_5` carries the
+tall pinion) and `cap_low_1..9`. With those on their posts the pinion can
+be turned by hand to feel the ring and the whole of motor B's back layer. The ring touches the plate only on
 narrow ridges: one circular ridge under it, chamfered to a 0.6 mm crest,
 and a 1.2 mm upright rib on each of the six guide blocks at the rim. The
 ring's two outer edges carry a 0.5 mm chamfer, so the first printed
 layer's flare cannot use up the 0.25 mm gap to the ribs. The script
 passed the offline gate (0 errors, 0 lint findings) and built on its
-first execute (`astrolabe_author.bundled.log`): 8 bodies, constraints,
+first execute (`astrolabe_author.bundled.log`): 25 bodies, constraints,
 timeline, interference and liveness (all 13 parameters, 600 s budget)
-pass, bounding box 250 x 250 x 35 mm, 499 s. The gears, caps, bars, drive keys and rear
-housing are not in the script yet; they wait on the ring test.
+pass, bounding box 250 x 250 x 35 mm, 514 s. Motor A's gears, the slow wheel, the halo,
+the bars, the upper caps and the rear housing are not in the script yet;
+they wait on the test print.
+
+Bearings: the design is all printed, gears on 7 mm printed posts. That
+bore takes a 687ZZ bearing (7 x 14 x 5 mm), so any gear can later be
+reprinted with a bearing pocket without changing the plate. The ring is
+the exception; putting it on rollers needs a different plate.
 
 ```
 python artifacts/gear-art/gen_astrolabe.py                 # needs shapely, matplotlib
