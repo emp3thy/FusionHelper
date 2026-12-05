@@ -1,0 +1,28 @@
+SUCCESS=True
+--- message ---
+FH can 50.88 cm3, cradle 5.19 cm3
+FH pod 26.84 cm3, cradle 5.19 cm3
+FH plate 207.27 cm3, 12 posts
+FH sun 2.95 ring 16.16 cm3
+FH gear_a 7.79 cm3
+FH gear_h 3.65 cm3
+FH gear_b 3.28 cm3
+FH gear_b2 5.27 cm3
+FH gear_f 6.02 cm3
+FH gear_g 5.82 cm3
+FH gear_c 6.30 gear_d 8.75 cm3
+FH nautilus_1 8.33 cm3
+FH nautilus_2 7.83 cm3
+FH drive shaft B 1.52 cm3
+FH BUILD OK: 34 bodies
+FH_CHECK1 {"c":"constraints","s":"pass"}
+FH_CHECK1 {"c":"timeline","s":"pass"}
+FH_CHECK1 {"c":"interference","s":"pass"}
+FH_CHECK1 {"c":"clearance","s":"skip","why":"none_declared"}
+FH_GUARD1 {"restore":{"plate_t":"3 mm","rail_h":"1 mm","gear_t":"6 mm","gear2_t":"5 mm","layer_gap":"6 mm","float_g":"0.4 mm","rim_h":"23 mm","bridge_t":"3 mm","cap_t":"2 mm","cbore_d":"1.7 mm","can_d":"40 mm","can_floor_t":"2 mm","cradle_seat":"22.5 mm","cradle_len":"20 mm","shaft_grip":"7 mm"}}
+FH_GUARD1 {"restore":"released"}
+FH_CHECK1 {"c":"liveness","s":"warn","f":[{"code":"liveness.budget_exhausted","sev":"warn","tested":2,"of":15,"untested":["can_floor_t","cap_t","cbore_d","cradle_len","cradle_seat","float_g","gear2_t","gear_t","layer_gap","plate_t","rail_h","rim_h"]}]}
+FH_VERDICT1 {"v":1,"status":"warn","attempt":1,"units":"mm","checks":{"constraints":"pass","timeline":"pass","interference":"pass","clearance":"skip","liveness":"warn"},"model":{"bodies":34,"volume_mm3":405257.74,"bbox_mm":[250,250,66],"origin_mm":[-125,-125,-40]},"stats":{"timeline":243,"params":15,"sec":736.5},"skipped":{"clearance":"none_declared"},"liveness":{"canary":"ran","tested":2,"of":15,"mode":"sampled","untested":["can_floor_t","cap_t","cbore_d","cradle_len","cradle_seat","float_g","gear2_t","gear_t","layer_gap","plate_t","rail_h","rim_h"]}}
+
+--- error ---
+

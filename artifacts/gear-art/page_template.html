@@ -1,0 +1,476 @@
+<title>Gear Art 250</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Saira+Condensed:wght@500;600;700&display=swap">
+<style>
+/* Layout: the object first. A square dial with its real controls beside it
+   (one speed knob and one reversing switch per motor), the gear table next
+   to that, then the build facts in two columns of plain notes. */
+:root {
+  --bg: #eceff2; --surface: #f8fafb; --ink: #16202a; --muted: #55626f;
+  --line: #cdd5dc; --accent: #7d5a12; --row: #e2e7ec;
+  --flag-bg: #f6e9c9; --flag-ink: #5c4200;
+  --tag-a: #7d5a12; --tag-b: #a04a1c;
+  /* the dial is the object itself, so it keeps one look in both themes */
+  --dial: #1e1b18; --dial-rim: #39332d; --brass: #b08d57; --brass-hi: #dcb96f;
+  --steel: #8b9096; --copper: #b46a3c; --copper-hi: #e09558; --pale: #ead8a8;
+  --bridge: #6c665e; --cap: #2a2622; --edge: #12100e; --glow: #a6e6ff;
+  --display: "Saira Condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f151b; --surface: #161e26; --ink: #e5eaee; --muted: #98a5b1;
+    --line: #293541; --accent: #dbb768; --row: #1e2832;
+    --flag-bg: #332a10; --flag-ink: #f0d590;
+    --tag-a: #dbb768; --tag-b: #e2925c; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f151b; --surface: #161e26; --ink: #e5eaee; --muted: #98a5b1;
+  --line: #293541; --accent: #dbb768; --row: #1e2832;
+  --flag-bg: #332a10; --flag-ink: #f0d590;
+  --tag-a: #dbb768; --tag-b: #e2925c; color-scheme: dark;
+}
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--body);
+  font-size: 15px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 56px;
+}
+.page { max-width: 1080px; margin: 0 auto; display: grid; gap: 28px; }
+header { display: grid; gap: 10px; }
+h1 { font-family: var(--display); font-weight: 700; font-size: 44px; line-height: 1;
+     margin: 0; letter-spacing: 0.01em; text-wrap: balance; }
+h2 { font-family: var(--display); font-weight: 600; font-size: 22px; line-height: 1.15;
+     margin: 0; letter-spacing: 0.02em; text-wrap: balance; }
+p { margin: 0; }
+.lede { max-width: 62ch; color: var(--muted); font-size: 16px; }
+.flag { justify-self: start; background: var(--flag-bg); color: var(--flag-ink);
+        padding: 6px 12px; border-radius: 3px; font-weight: 500; font-size: 14px; max-width: 70ch; }
+.spec { font-family: var(--mono); font-size: 13px; color: var(--muted);
+        display: flex; flex-wrap: wrap; gap: 4px 18px; padding: 0; margin: 0; list-style: none; }
+.spec b { color: var(--ink); font-weight: 500; }
+
+.bench { display: grid; gap: 24px; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; }
+.dial-wrap { display: grid; gap: 16px; min-width: 0; }
+.dial { width: 100%; max-width: 100%; aspect-ratio: 1; display: block; }
+.motor { display: grid; gap: 8px; min-width: 0; }
+.motor-name { font-weight: 600; font-size: 14px; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+.motor-name span { font-weight: 400; color: var(--muted); font-size: 13px; }
+.controls { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+.field { display: grid; gap: 6px; min-width: 0; }
+.field label, .seg-label { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.field output { font-family: var(--mono); color: var(--ink); letter-spacing: 0; text-transform: none; font-size: 13px; }
+input[type="range"] { width: 100%; accent-color: var(--accent); margin: 0; height: 28px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+.seg button { font: inherit; font-size: 14px; padding: 6px 12px; background: var(--surface); color: var(--ink);
+              border: 0; border-left: 1px solid var(--line); cursor: pointer; }
+.seg button:first-child { border-left: 0; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.seg button:focus-visible, tbody tr:focus-visible, a:focus-visible, input:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px; }
+.note { font-size: 13px; color: var(--muted); max-width: 60ch; }
+
+.train { min-width: 0; display: grid; gap: 10px; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th { text-align: left; font-weight: 500; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase;
+     color: var(--muted); padding: 0 10px 6px 0; border-bottom: 1px solid var(--line); white-space: nowrap; }
+td { padding: 5px 10px 5px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+td.num, th.num { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; padding-right: 0; white-space: nowrap; }
+td.num + td:not(.num), th.num + th:not(.num) { padding-left: 18px; }
+td.tag { font-family: var(--mono); font-weight: 500; }
+td.tag-a { color: var(--tag-a); }
+td.tag-b { color: var(--tag-b); }
+td.layer { color: var(--muted); white-space: nowrap; }
+.train tbody tr { cursor: pointer; }
+.train tbody tr:hover, .train tbody tr.on { background: var(--row); }
+.train tbody tr.on td:first-child { color: var(--accent); font-weight: 600; }
+.train td:first-child { padding-left: 6px; }
+
+.rear { display: grid; gap: 14px 32px; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); align-items: start; }
+.rear h2, .rear > .note { grid-column: 1 / -1; }
+.back { width: 100%; max-width: 100%; height: auto; display: block; }
+.bk-plate { fill: var(--surface); stroke: var(--line); stroke-width: 1; }
+.bk-hint { fill: none; stroke: var(--line); stroke-width: 0.8; stroke-dasharray: 3 3; }
+.bk-house { fill: var(--row); stroke: var(--muted); stroke-width: 1.2; stroke-linejoin: round; }
+.bk-motor { fill: var(--muted); }
+.bk-shaft { fill: var(--surface); }
+.bk-key { fill: var(--surface); stroke: var(--muted); stroke-width: 0.8; }
+.bk-ctl { fill: var(--accent); }
+.bk-num circle { fill: var(--ink); }
+.bk-num text { fill: var(--bg); font-family: var(--mono); font-size: 8px; font-weight: 500;
+               text-anchor: middle; dominant-baseline: central; }
+.legend { margin: 0; padding-left: 1.5em; display: grid; gap: 7px; }
+.legend li { max-width: 60ch; }
+.legend b { font-weight: 600; }
+.notes { display: grid; gap: 28px 36px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.notes section { display: grid; gap: 10px; align-content: start; min-width: 0; }
+.notes ul, .notes ol { margin: 0; padding-left: 1.15em; display: grid; gap: 6px; }
+.notes li { max-width: 62ch; }
+.wide { grid-column: 1 / -1; }
+a { color: var(--accent); }
+footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 14px; }
+@media (max-width: 820px) {
+  .bench, .notes, .rear { grid-template-columns: minmax(0, 1fr); }
+  h1 { font-size: 36px; }
+}
+@media (max-width: 420px) { .controls { grid-template-columns: minmax(0, 1fr); } }
+</style>
+
+<div class="page">
+  <header>
+    <h1>Gear Art 250</h1>
+    <p class="lede">A 250&nbsp;mm wall piece where gears turn only to be watched. Two small USB gearmotors each drive their own set of printed gears, stacked three layers deep. Each motor has its own speed knob and reversing switch. There is no code.</p>
+    <p class="flag">Revision 3, a proposal for sign-off. The layout is checked numerically; the Fusion build script has not been updated to it yet.</p>
+    <ul class="spec" aria-label="Key dimensions">
+      <li><b>Ø250</b> plate</li><li><b>2</b> motors</li><li><b>21</b> gears</li><li><b>3</b> layers</li>
+      <li><b>14 to 92</b> teeth</li><li>module <b>1.5</b></li><li>about <b>75 mm</b> deep</li><li><b>0</b> bearings</li>
+    </ul>
+  </header>
+
+  <div class="bench">
+    <div class="dial-wrap">
+      <canvas class="dial" id="dial" role="img" aria-label="Front view of the gear trains. Motor A, in brass: a central sun gear, three planets under a three-arm bridge, a ring gear, five gears around its top and right, a slow wheel at lower right and a large pale spoked crown wheel in front of the centre. Motor B, in copper: seven gears along the lower left, with a nautilus pair in front of them."></canvas>
+      <div class="motor">
+        <div class="motor-name">Motor A <span>behind the centre: 12 gears, brass and pale</span></div>
+        <div class="controls">
+          <div class="field">
+            <label for="speedA">Speed <output id="speedAOut" for="speedA">15 rpm</output></label>
+            <input type="range" id="speedA" min="8" max="25" step="1" value="15">
+          </div>
+          <div>
+            <div class="seg-label" id="dirALabel">Direction</div>
+            <div class="seg" role="group" aria-labelledby="dirALabel">
+              <button type="button" id="dirARev" data-dir="-1" aria-pressed="false">Reverse</button>
+              <button type="button" id="dirAStop" data-dir="0" aria-pressed="false">Stop</button>
+              <button type="button" id="dirAFwd" data-dir="1" aria-pressed="true">Forward</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="motor">
+        <div class="motor-name">Motor B <span>behind the left edge, under the strap: 9 gears, copper</span></div>
+        <div class="controls">
+          <div class="field">
+            <label for="speedB">Speed <output id="speedBOut" for="speedB">12 rpm</output></label>
+            <input type="range" id="speedB" min="8" max="25" step="1" value="12">
+          </div>
+          <div>
+            <div class="seg-label" id="dirBLabel">Direction</div>
+            <div class="seg" role="group" aria-labelledby="dirBLabel">
+              <button type="button" id="dirBRev" data-dir="-1" aria-pressed="true">Reverse</button>
+              <button type="button" id="dirBStop" data-dir="0" aria-pressed="false">Stop</button>
+              <button type="button" id="dirBFwd" data-dir="1" aria-pressed="false">Forward</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="note">These are the four controls the real piece has. It runs here at true speed. The 8 to 25&nbsp;rpm range is what a 6&nbsp;V, 30&nbsp;rpm N20 should give on USB power; it has not been measured.</p>
+    </div>
+
+    <div class="train">
+      <h2>The two trains</h2>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Gear</th><th>Motor</th><th>Layer</th><th class="num">Teeth</th><th class="num">rpm now</th></tr></thead>
+          <tbody id="trainRows"></tbody>
+        </table>
+      </div>
+      <p class="note">Pick a row to light that gear up on the dial. The two trains never touch, so their motion against each other never repeats.</p>
+    </div>
+  </div>
+
+  <section class="rear">
+    <h2>The back: motors, controls and power in one housing</h2>
+    @@BACK_SVG@@
+    <ol class="legend">
+      <li><b>Motor A</b> sits in a cradle at the centre, shaft through the plate into the sun gear.</li>
+      <li><b>Motor B</b> sits in the same kind of cradle at the left, shaft into gear E.</li>
+      <li><b>Wire channel</b> carries motor B's two wires to the bay.</li>
+      <li><b>Control bay</b>, 136&nbsp;mm wide. It holds two small speed-control boards, the wiring and the power socket.</li>
+      <li><b>Speed knobs</b>, one per motor, on the bay's underside. Motor B's is on the left, like its gears.</li>
+      <li><b>Direction switches</b>, one per motor: forward, off, reverse.</li>
+      <li><b>USB-C socket</b>. One cable powers both motors; the charger stays at the wall socket.</li>
+      <li><b>Keyhole</b> for a single wall screw.</li>
+    </ol>
+    <p class="note">Drawn to scale, seen from the front as if the plate were glass, so left and right match the dial above. The dashed circle is the ring gear. The housing is one printed part, 40&nbsp;mm deep, screwed on from the front with seven screws and hidden behind the plate. Its flat back rests against the wall. The controls point down from an edge 25&nbsp;mm above the bottom of the plate: out of sight, reached from underneath.</p>
+  </section>
+
+  <div class="notes">
+    <section>
+      <h2>Motor A: 12 gears, three layers</h2>
+      <ul>
+        <li>Back: the motor turns the sun. Three planets on fixed posts carry that to the ring, and the ring's outer teeth drive four gears across the top and right. One of those drives a fifth.</li>
+        <li>Middle: a pinion on gear D turns the 48-tooth slow wheel.</li>
+        <li>Front: a pinion on the slow wheel turns the crown, a 92-tooth spoked wheel that sits over the centre on a post from the planet bridge.</li>
+        <li>The crown is the element that creeps: 0.6&nbsp;rpm with the motor at full speed, about one turn every five minutes at the lowest setting.</li>
+      </ul>
+    </section>
+    <section>
+      <h2>Motor B: 9 gears, two layers</h2>
+      <ul>
+        <li>Back: the motor turns gear E, a 16-tooth gear at the left edge. E drives the big gear F above it and, below it, a chain of J, M, G, C and K round the lower left.</li>
+        <li>None of these touch the ring. They sit just outside it.</li>
+        <li>Middle: gear C carries a hex hub that turns one nautilus. The other nautilus idles on gear M's post and swings between half and double its partner's speed, once per turn.</li>
+        <li>E has the motor shaft where a post would be, so a strap from F's post to J's post passes over it and holds it in, the way the bridge holds the sun.</li>
+      </ul>
+    </section>
+    <section>
+      <h2>Sizes</h2>
+      <ul>
+        <li>Tooth counts run 14, 15, 16, 18, 19, 20, 21, 22, 26, 29, 30, 35, 36, 38, 39, 48, 72 and 92. That is 24&nbsp;mm across up to 141&nbsp;mm.</li>
+        <li>Big gears have spokes, in counts of five, six and seven. Mid-size ones have rings of holes. The smallest are solid.</li>
+        <li>Speeds at full power run from 29&nbsp;rpm for the smallest gear down to 0.6 for the crown.</li>
+      </ul>
+    </section>
+    <section>
+      <h2>Things to decide before I build it</h2>
+      <ul>
+        <li>Three of motor B's gears (M, G and C) sit mostly behind the nautilus pair. You see them through its holes and round its edges. Moving the nautilus pair to the front layer would not fix that; shrinking it would.</li>
+        <li>The crown is large and central. It frames the planetary set through five spokes, but it also passes in front of the ring's teeth and the nautilus pair. A smaller front wheel off to one side is the alternative.</li>
+        <li>The front layer holds one gear and the middle layer three. Motor B has nothing on the front layer.</li>
+        <li>Motor B's largest gear reaches to 118.5&nbsp;mm from the centre, 3.5&nbsp;mm inside the rim.</li>
+        <li>Depth grows from 66 to about 75&nbsp;mm for the third layer.</li>
+        <li>Controls are hidden under the bottom edge, found by feel. Putting them on the front rim would make them visible and easier to use, at the cost of the clean face.</li>
+        <li>Power is a USB-C socket and an external charger. A power bank inside the housing would make it cordless, but most power banks switch off at the small current these motors draw, so I have left it out.</li>
+      </ul>
+    </section>
+    <section>
+      <h2>Checked so far</h2>
+      <ul>
+        <li>All 20 gear meshes clear each other, with 0.10 to 0.16&nbsp;mm between tooth flanks, and each keeps at least 1.36 teeth in contact.</li>
+        <li>The nautilus pair was rolled through a full turn in 720 steps. The raw shapes collided near the step, so 0.5% of one was trimmed until they do not.</li>
+        <li>No two gears on the same layer that should not touch come closer than 2.5&nbsp;mm.</li>
+        <li>The slow wheel's post passes between the back gears with 16&nbsp;mm to spare, and the crown's post clears the middle layer by 33&nbsp;mm.</li>
+        <li>The previous revision (two motors, two layers) built in Fusion first time: 34 bodies, no interference, a healthy timeline.</li>
+      </ul>
+    </section>
+    <section>
+      <h2>Not yet proven</h2>
+      <ul>
+        <li>This revision has not been built in Fusion. Part and screw counts are estimates until it is: about 42 printed parts and 23 screws.</li>
+        <li>In the previous build only 2 of the 15 dimensions were test-changed before the time allowance ran out, so the rest are unproven as adjustable.</li>
+        <li>Nothing has been printed. Motor dimensions are from memory.</li>
+        <li>Whether the driven nautilus carries smoothly across its step needs a print.</li>
+        <li>The narrowest tooth tips are about 0.5&nbsp;mm, on the 12-tooth pinions.</li>
+      </ul>
+    </section>
+    <section class="wide">
+      <h2>What you buy</h2>
+      <ul>
+        <li>2 × N20 gearmotor, 6&nbsp;V, about 30&nbsp;rpm, 3&nbsp;mm D-shaft</li>
+        <li>2 × mini PWM motor speed controller board with a panel-mount knob (the 1.8 to 15&nbsp;V, 2&nbsp;A kind, about 32&nbsp;mm square)</li>
+        <li>2 × mini toggle switch, DPDT, on-off-on, 6&nbsp;mm panel hole</li>
+        <li>1 × USB-C breakout board. It needs the two 5.1&nbsp;kΩ resistors fitted, or a USB-C charger will not supply it.</li>
+        <li>About 23 × M3×10 button-head screws, driven straight into printed holes</li>
+        <li>A USB charger and one USB-C cable, plus a little hook-up wire</li>
+      </ul>
+      <p class="note">Wiring per motor: socket to speed board, speed board to switch, switch to motor. It needs a soldering iron. The bay is sized from typical dimensions for these parts, which I have not checked against real ones.</p>
+    </section>
+  </div>
+
+  <footer>Source: <a href="https://github.com/emp3thy/FusionHelper/pull/14">FusionHelper pull request 14</a>, folder <span style="font-family:var(--mono)">artifacts/gear-art</span>. Dial colours only tell the trains apart; the print can be any filament.</footer>
+</div>
+
+<script type="application/json" id="layout">@@LAYOUT@@</script>
+<script>
+(function () {
+  var L = JSON.parse(document.getElementById('layout').textContent);
+  var css = getComputedStyle(document.documentElement);
+  function tok(n) { return css.getPropertyValue(n).trim(); }
+  var C = { dial: tok('--dial'), rim: tok('--dial-rim'), bridge: tok('--bridge'), cap: tok('--cap'),
+            edge: tok('--edge'), glow: tok('--glow') };
+  var TONE = { brass: tok('--brass'), hi: tok('--brass-hi'), steel: tok('--steel'),
+               cu: tok('--copper'), cuhi: tok('--copper-hi'), pale: tok('--pale') };
+  var TAU = Math.PI * 2;
+
+  function path(rings) {
+    var p = new Path2D();
+    rings.forEach(function (r) {
+      p.moveTo(r[0], r[1]);
+      for (var i = 2; i < r.length; i += 2) p.lineTo(r[i], r[i + 1]);
+      p.closePath();
+    });
+    return p;
+  }
+  var gears = L.gears.map(function (g) { g.path = path(g.rings); return g; });
+  var N = L.naut;
+  var naut1 = path(N.r1), naut2 = path(N.r2);
+  var fixed = [path([L.bridge]), path([L.strap])];
+  var byId = {};
+  gears.forEach(function (g) { byId[g.id] = g; });
+  // body angle that faces the partner, for one nautilus given the other's
+  function mate(th) { return Math.log((N.cd - N.a * Math.exp(N.k * th)) / N.a) / N.k; }
+
+  // label, teeth, gear ids, motor, layer, speed factor (omitted: from the gear)
+  var rows = [
+    ['Sun, on motor A', '18', ['sun'], 'a', 'back'],
+    ['Planets, three', '21', ['planet_1', 'planet_2', 'planet_3'], 'a', 'back'],
+    ['Ring', '60 in, 72 out', ['ring'], 'a', 'back'],
+    ['Gear A', '39', ['gear_a'], 'a', 'back'], ['Gear H', '20', ['gear_h'], 'a', 'back'],
+    ['Gear B', '19', ['gear_b'], 'a', 'back'], ['Gear B2', '29', ['gear_b2'], 'a', 'back'],
+    ['Gear D, with pinion', '30 + 12', ['gear_d', 'pinion'], 'a', 'back'],
+    ['Slow wheel, with pinion', '48 + 12', ['slow_wheel', 'pinion3'], 'a', 'middle'],
+    ['Crown', '92', ['crown'], 'a', 'front'],
+    ['Gear E, on motor B', '16', ['gear_e'], 'b', 'back'],
+    ['Gear F', '36', ['gear_f'], 'b', 'back'], ['Gear J', '14', ['gear_j'], 'b', 'back'],
+    ['Gear M', '22', ['gear_m'], 'b', 'back'], ['Gear G', '15', ['gear_g'], 'b', 'back'],
+    ['Gear C, with hex hub', '26', ['gear_c'], 'b', 'back'], ['Gear K', '38', ['gear_k'], 'b', 'back'],
+    ['Nautilus, on gear C', '35', ['nautilus_1'], 'b', 'middle', Math.abs(N.speedC)],
+    ['Nautilus, driven', '35', ['nautilus_2'], 'b', 'middle', 'swing']
+  ];
+  var tbody = document.getElementById('trainRows');
+  var M = { a: { rpm: 15, dir: 1, t: 0 }, b: { rpm: 12, dir: -1, t: 0 } };
+  var state = { lit: {}, pinned: -1 };
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce) { M.a.dir = 0; M.b.dir = 0; }
+
+  rows.forEach(function (r, i) {
+    var tr = document.createElement('tr');
+    tr.tabIndex = 0;
+    [[r[0], ''], [r[3].toUpperCase(), 'tag tag-' + r[3]], [r[4], 'layer'], [r[1], 'num'], ['', 'num']]
+      .forEach(function (cell) {
+        var td = document.createElement('td');
+        if (cell[1]) td.className = cell[1];
+        td.textContent = cell[0];
+        tr.appendChild(td);
+      });
+    function light(on) {
+      if (state.pinned >= 0 && state.pinned !== i) return;
+      state.lit = {};
+      if (on || state.pinned === i) r[2].forEach(function (id) { state.lit[id] = true; });
+      draw();
+    }
+    function pin() {
+      var was = state.pinned === i;
+      state.pinned = -1;
+      Array.prototype.forEach.call(tbody.children, function (x) { x.classList.remove('on'); });
+      if (!was) { state.pinned = i; tr.classList.add('on'); }
+      light(!was);
+    }
+    tr.addEventListener('pointerenter', function () { light(true); });
+    tr.addEventListener('pointerleave', function () { light(false); });
+    tr.addEventListener('click', pin);
+    tr.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pin(); }
+    });
+    tbody.appendChild(tr);
+  });
+
+  function fmt(v) { return v >= 10 ? v.toFixed(0) : v >= 1 ? v.toFixed(1) : v.toFixed(2); }
+  function readouts() {
+    document.getElementById('speedAOut').textContent = M.a.rpm + ' rpm';
+    document.getElementById('speedBOut').textContent = M.b.rpm + ' rpm';
+    rows.forEach(function (r, i) {
+      var cell = tbody.children[i].lastChild, rpm = M[r[3]].rpm, base;
+      if (r[5] === 'swing') {
+        base = Math.abs(N.speedC) * rpm;
+        cell.textContent = fmt(base / 2) + ' to ' + fmt(base * 2);
+      } else {
+        cell.textContent = fmt((typeof r[5] === 'number' ? r[5] : Math.abs(byId[r[2][0]].speed)) * rpm);
+      }
+    });
+  }
+
+  var cv = document.getElementById('dial'), ctx = cv.getContext('2d');
+  var dpr = 1, size = 0;
+  function fit() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    size = Math.max(200, Math.round(cv.clientWidth * dpr));
+    if (cv.width !== size) { cv.width = size; cv.height = size; }
+    draw();
+  }
+  function fillAt(p, x, y, rot, colour, lit) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    ctx.fillStyle = lit ? C.glow : colour;
+    ctx.fill(p, 'evenodd');
+    ctx.shadowColor = 'transparent';
+    ctx.strokeStyle = C.edge; ctx.lineWidth = 0.3;
+    ctx.stroke(p);
+    ctx.restore();
+  }
+  function disc(x, y, r, colour) {
+    ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fillStyle = colour; ctx.fill();
+  }
+  function shadow(blur, drop) {
+    ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = blur * dpr; ctx.shadowOffsetY = drop * dpr;
+  }
+  function layer(k) {
+    gears.forEach(function (g) {
+      if (g.layer === k) {
+        fillAt(g.path, g.c[0], g.c[1], TAU * g.speed * M[g.train].t, TONE[g.tone], state.lit[g.id]);
+      }
+    });
+  }
+  function caps(k) {
+    ctx.shadowColor = 'transparent';
+    L.caps[k].forEach(function (c) { disc(c[0], c[1], L.capR, C.cap); });
+  }
+  function draw() {
+    if (!size) return;
+    var s = size / 256;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, size, size);
+    ctx.setTransform(s, 0, 0, -s, size / 2, size / 2);
+    ctx.shadowColor = 'transparent';
+    disc(0, 0, L.plateR, C.rim);
+    disc(0, 0, L.rimR, C.dial);
+    shadow(3, 1.5);
+    layer(1);
+    fixed.forEach(function (p) { fillAt(p, 0, 0, 0, C.bridge, false); });
+    caps(0);
+    L.screws.forEach(function (c) { disc(c[0], c[1], 2.8, C.cap); });
+    shadow(8, 4);
+    layer(2);
+    // gear C turns nautilus 1; nautilus 2 follows through the mesh
+    var th1 = (N.thPose - TAU * N.speedC * M.b.t) % TAU;
+    if (th1 < 0) th1 += TAU;
+    fillAt(naut1, N.c1[0], N.c1[1], N.lam - th1, TONE.cuhi, state.lit.nautilus_1);
+    fillAt(naut2, N.c2[0], N.c2[1], N.lam + Math.PI - mate(th1), TONE.cuhi, state.lit.nautilus_2);
+    caps(1);
+    shadow(12, 7);
+    layer(3);
+    caps(2);
+  }
+
+  var last = 0, running = false;
+  function moving() { return M.a.dir !== 0 || M.b.dir !== 0; }
+  function tick(now) {
+    if (!moving() || document.hidden) { running = false; return; }
+    var dt = Math.min(0.1, (now - last) / 1000);
+    last = now;
+    M.a.t += M.a.dir * M.a.rpm / 60 * dt;
+    M.b.t += M.b.dir * M.b.rpm / 60 * dt;
+    draw();
+    requestAnimationFrame(tick);
+  }
+  function kick() {
+    if (running || !moving()) return;
+    running = true; last = performance.now();
+    requestAnimationFrame(tick);
+  }
+  ['a', 'b'].forEach(function (key) {
+    var up = key.toUpperCase();
+    var slider = document.getElementById('speed' + up);
+    slider.addEventListener('input', function () { M[key].rpm = +slider.value; readouts(); });
+    M[key].rpm = +slider.value;
+    var btns = ['Rev', 'Stop', 'Fwd'].map(function (n) { return document.getElementById('dir' + up + n); });
+    function setDir(d) {
+      M[key].dir = d;
+      btns.forEach(function (b) { b.setAttribute('aria-pressed', String(+b.dataset.dir === d)); });
+      kick();
+    }
+    btns.forEach(function (b) { b.addEventListener('click', function () { setDir(+b.dataset.dir); }); });
+    setDir(M[key].dir);
+  });
+  document.addEventListener('visibilitychange', kick);
+  if (window.ResizeObserver) new ResizeObserver(fit).observe(cv); else window.addEventListener('resize', fit);
+  readouts();
+  fit();
+})();
+</script>
