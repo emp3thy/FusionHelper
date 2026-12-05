@@ -1,6 +1,6 @@
 SUCCESS=True
 --- message ---
-FH_RESULT {"groove_d": "0.3 mm", "wafer_1": [35.0, 75.0, "z 0.0-3.5"], "wafer_cream_1": [34.4, 74.4, "z 3.5-4.5"], "wafer_cream_2": [34.4, 74.4, "z 7.5-8.5"], "wafer_cream_3": [34.4, 74.4, "z 11.5-12.5"], "wafer_4": [35.0, 75.0, "z 12.5-16.8"], "unhealthy": []}
+FH_RESULT {"groove_d": "0.3 mm", "groove_h": "1.6 mm", "layers": {"wafer_1": "35.0 x 75.0, z 0.00-3.20", "wafer_cream_1": "34.4 x 74.4, z 3.20-4.80", "wafer_2": "35.0 x 75.0, z 4.80-7.20", "wafer_cream_2": "34.4 x 74.4, z 7.20-8.80", "wafer_3": "35.0 x 75.0, z 8.80-11.20", "wafer_cream_3": "34.4 x 74.4, z 11.20-12.80", "wafer_4": "35.0 x 75.0, z 12.80-16.80"}, "clashes_mm3": [], "unhealthy": [], "leg_tip_z": 2.94}
 
 --- error ---
 

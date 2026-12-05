@@ -248,3 +248,4 @@ green-ribboned. `common_params(ctx, cookie_feet=False)` leaves out the
 biscuit-foot parameters.
 
 Wafer (2026-12-05): cream layers set back 0.3 mm instead of 0.8 mm (`groove_d`); 0.8 overhung too far to print without supports. Applied to the open document as a parameter edit.
+Wafer cream layers are now 1.6 mm thick (`groove_h`), chosen so every colour boundary falls on a 0.2 mm layer.

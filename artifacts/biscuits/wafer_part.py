@@ -42,7 +42,11 @@ def run(_context: str):
     # 0.8 mm overhung too far to print without supports (print feedback
     # 2026-12-05); 0.3 mm is under one nozzle width
     up.add("groove_d", cbs("0.3 mm"), "mm", "layer groove depth")
-    up.add("groove_h", cbs("1 mm"), "mm", "layer groove height")
+    # 1.6 mm, not 1.5: with wafer_t 16 every pink/white boundary then
+    # lands on a 0.2 mm layer (3.2, 4.8, 7.2, 8.8, 11.2, 12.8). At 1.0
+    # they fell at 3.5 / 4.5 ..., between layers, so the slicer rounded
+    # the three white bands unevenly.
+    up.add("groove_h", cbs("1.6 mm"), "mm", "cream layer thickness")
     up.add("relief_h", cbs("0.8 mm"), "mm", "lattice ridge height")
     common_params(ctx)
     print("FH params added")
