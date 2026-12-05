@@ -246,3 +246,5 @@ socket splits each top cross into four arms, which Fusion names
 boxes red, present 1 (+X) silver-ribboned and present 2 (-X)
 green-ribboned. `common_params(ctx, cookie_feet=False)` leaves out the
 biscuit-foot parameters.
+
+Wafer (2026-12-05): cream layers set back 0.3 mm instead of 0.8 mm (`groove_d`); 0.8 overhung too far to print without supports. Applied to the open document as a parameter edit.

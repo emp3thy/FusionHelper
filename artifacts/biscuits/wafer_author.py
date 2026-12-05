@@ -1389,7 +1389,9 @@ def run(_context: str):
     up, cbs = ctx.up, ctx.cbs
 
     up.add("wafer_t", cbs("16 mm"), "mm", "wafer thickness")
-    up.add("groove_d", cbs("0.8 mm"), "mm", "layer groove depth")
+    # 0.8 mm overhung too far to print without supports (print feedback
+    # 2026-12-05); 0.3 mm is under one nozzle width
+    up.add("groove_d", cbs("0.3 mm"), "mm", "layer groove depth")
     up.add("groove_h", cbs("1 mm"), "mm", "layer groove height")
     up.add("relief_h", cbs("0.8 mm"), "mm", "lattice ridge height")
     common_params(ctx)
