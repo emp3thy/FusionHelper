@@ -32,10 +32,8 @@ ring's two outer edges carry a 0.5 mm chamfer, so the first printed
 layer's flare cannot use up the 0.25 mm gap to the ribs. The script
 passed the offline gate (0 errors, 0 lint findings) and built on its
 first execute (`astrolabe_author.bundled.log`): 8 bodies, constraints,
-timeline and interference pass, bounding box 250 x 250 x 35 mm, 407 s.
-Liveness is `warn`: the 300 s budget ran out after 3 of 13 parameters,
-so 10 are untested in this build (the previous build, before the ridge
-change, passed all 12 it had). The budget is 600 s from the next run. The gears, caps, bars, drive keys and rear
+timeline, interference and liveness (all 13 parameters, 600 s budget)
+pass, bounding box 250 x 250 x 35 mm, 499 s. The gears, caps, bars, drive keys and rear
 housing are not in the script yet; they wait on the ring test.
 
 ```
