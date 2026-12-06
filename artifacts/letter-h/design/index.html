@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grade H Letter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=JetBrains+Mono:wght@500;700;800&amp;display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Layout: a workbench. The part sits on a turntable at left and never
+     scrolls away; the choices that shape it stack in one column at right. */
+  --bg: #e7eaee;
+  --panel: #f6f7f9;
+  --ink: #1b2026;
+  --muted: #56616c;
+  --line: #c6ced6;
+  --accent: #1f4fd1;
+  --accent-ink: #ffffff;
+  --stage: #d3d9df;
+  --ok: #1d6b45;
+  --warn: #8a5600;
+  --bad: #a3271f;
+  --font-display: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #14171b;
+    --panel: #1c2025;
+    --ink: #e7eaed;
+    --muted: #9ca6b0;
+    --line: #313840;
+    --accent: #86a8ff;
+    --accent-ink: #0d1424;
+    --stage: #454c55;
+    --ok: #6fcf9a;
+    --warn: #e2b05a;
+    --bad: #ff8f85;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #14171b;
+  --panel: #1c2025;
+  --ink: #e7eaed;
+  --muted: #9ca6b0;
+  --line: #313840;
+  --accent: #86a8ff;
+  --accent-ink: #0d1424;
+  --stage: #454c55;
+  --ok: #6fcf9a;
+  --warn: #e2b05a;
+  --bad: #ff8f85;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 15px/1.5 var(--font-body);
+}
+.app { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr); }
+
+.top {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 28px;
+  padding: 14px 20px 12px; border-bottom: 1px solid var(--line);
+}
+.top h1 { margin: 0; font: 800 20px/1.2 var(--font-display); letter-spacing: -0.01em; text-wrap: balance; }
+.top h1 span { color: var(--muted); font-weight: 500; }
+.top p { margin: 0; color: var(--muted); max-width: 62ch; }
+
+.work { min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(340px, 430px); }
+
+.stage { position: relative; min-height: 0; min-width: 0; background: var(--stage); overflow: hidden; }
+.stage canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; outline-offset: -3px; }
+.stage canvas:active { cursor: grabbing; }
+.flat { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; gap: 4%; padding: 56px 5% 84px; }
+.flat figure { margin: 0; flex: 1 1 0; min-width: 0; max-width: 340px; text-align: center; color: var(--muted); font-size: 13px; }
+.flat svg { width: 100%; height: auto; display: block; margin-bottom: 6px; }
+.stage.is-flat canvas { display: none; }
+.stage.is-flat .flat { display: flex; }
+
+.chips { position: absolute; left: 14px; top: 12px; right: 14px; display: flex; flex-wrap: wrap; gap: 6px; pointer-events: none; }
+.chip {
+  font: 500 12px/1 var(--font-display); font-variant-numeric: tabular-nums;
+  padding: 6px 8px; border-radius: 4px; background: var(--panel); color: var(--ink); border: 1px solid var(--line);
+}
+.chip.is-warn { color: var(--warn); border-color: currentColor; }
+.chip.is-bad { color: var(--bad); border-color: currentColor; }
+
+.dock { position: absolute; left: 14px; right: 14px; bottom: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.dock .hint { color: var(--muted); font-size: 12.5px; margin-left: auto; }
+
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: var(--panel); }
+.seg button {
+  appearance: none; border: 0; border-left: 1px solid var(--line); background: transparent; color: var(--ink);
+  font: 500 13px/1 var(--font-body); padding: 9px 12px; min-height: 36px; cursor: pointer;
+}
+.seg button:first-child { border-left: 0; }
+.seg button[aria-pressed="true"], .seg button[aria-checked="true"] { background: var(--ink); color: var(--panel); }
+.seg button:disabled { color: var(--muted); cursor: not-allowed; }
+
+.panel { min-height: 0; overflow-y: auto; background: var(--panel); border-left: 1px solid var(--line); padding: 4px 18px 28px; }
+fieldset { border: 0; margin: 0; padding: 18px 0 20px; border-top: 1px solid var(--line); min-width: 0; }
+fieldset:first-of-type { border-top: 0; }
+legend {
+  padding: 0; float: left; width: 100%; margin-bottom: 10px;
+  font: 700 12px/1.2 var(--font-display); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
+}
+legend + * { clear: both; }
+.group { display: grid; gap: 10px; }
+.note { margin: 0; color: var(--muted); font-size: 13.5px; }
+.note code, .why code, .presets code { font: 500 0.92em var(--font-display); }
+
+.presets { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.preset {
+  appearance: none; text-align: left; cursor: pointer; color: var(--ink); background: var(--bg);
+  border: 1px solid var(--line); border-radius: 6px; padding: 8px; display: grid; gap: 6px; font: inherit; min-width: 0;
+}
+.preset svg { width: 100%; height: 78px; display: block; background: #cbd1d8; border-radius: 4px; padding: 4px 0; }
+.preset b { font: 700 13px/1.2 var(--font-display); }
+.preset small { color: var(--muted); font-size: 12px; line-height: 1.35; }
+.preset[aria-checked="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.preset .tag { font: 700 10px/1 var(--font-display); letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
+.why { margin: 12px 0 0; display: grid; gap: 8px; font-size: 14px; }
+.why p { margin: 0; max-width: 60ch; }
+.why .watch { color: var(--muted); }
+.why .watch b { color: var(--ink); font-weight: 600; }
+
+.face-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-top: 4px; }
+.face-head h3 { margin: 0; font: 600 14px/1.3 var(--font-body); }
+.pill { font: 500 11.5px/1 var(--font-display); padding: 4px 6px; border-radius: 3px; border: 1px solid currentColor; white-space: nowrap; }
+.pill.ok { color: var(--ok); } .pill.warn { color: var(--warn); } .pill.bad { color: var(--bad); } .pill.none { color: var(--muted); }
+label.field { display: grid; gap: 3px; font-size: 12.5px; color: var(--muted); }
+.field input[type="text"] {
+  width: 100%; font: 500 14px/1.2 var(--font-display); color: var(--ink); background: var(--bg);
+  border: 1px solid var(--line); border-radius: 5px; padding: 9px 10px; min-height: 38px;
+}
+.field input:disabled { color: var(--muted); }
+.readout { margin: 0; font: 500 12px/1.4 var(--font-display); color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.choice { display: grid; gap: 6px; }
+.choice label { display: grid; grid-template-columns: auto 1fr; gap: 2px 8px; align-items: baseline; cursor: pointer; }
+.choice label span { grid-column: 2; color: var(--muted); font-size: 13px; }
+.choice input { accent-color: var(--accent); }
+
+.palettes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.palette {
+  appearance: none; cursor: pointer; text-align: left; background: var(--bg); color: var(--ink); border: 1px solid var(--line);
+  border-radius: 5px; padding: 7px 8px; font: inherit; font-size: 13px; display: grid; gap: 5px; min-height: 44px;
+}
+.palette[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.dots { display: flex; gap: 3px; }
+.dots i { width: 22px; height: 10px; border-radius: 2px; border: 1px solid var(--line); }
+.swatches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.swatch { display: grid; grid-template-columns: 40px 1fr; gap: 8px; align-items: center; font-size: 13px; }
+.swatch input[type="color"] { width: 40px; height: 34px; padding: 0; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); cursor: pointer; }
+.swatch.is-off { opacity: 0.4; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+
+.slider { display: grid; grid-template-columns: 5.5em 1fr 4.5em; gap: 10px; align-items: center; font-size: 13.5px; }
+.slider input { width: 100%; accent-color: var(--accent); min-width: 0; }
+.slider output { font: 500 13px/1 var(--font-display); font-variant-numeric: tabular-nums; text-align: right; }
+table.lean { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+table.lean th { text-align: left; font-weight: 400; color: var(--muted); padding: 4px 0; }
+table.lean td { text-align: right; font: 500 13px/1 var(--font-display); font-variant-numeric: tabular-nums; padding: 4px 0; }
+table.lean tr + tr th, table.lean tr + tr td { border-top: 1px solid var(--line); }
+
+.btn {
+  appearance: none; cursor: pointer; font: 600 14px/1 var(--font-body); min-height: 40px; padding: 10px 14px;
+  border-radius: 6px; border: 1px solid var(--line); background: var(--bg); color: var(--ink);
+}
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn:disabled { opacity: 0.55; cursor: progress; }
+.status { margin: 0; font-size: 13.5px; min-height: 1.5em; }
+.status.ok { color: var(--ok); } .status.bad { color: var(--bad); }
+details summary { cursor: pointer; font-size: 13.5px; color: var(--muted); }
+pre.spec {
+  margin: 8px 0 0; max-height: 200px; overflow: auto; white-space: pre-wrap; word-break: break-all;
+  font: 500 11.5px/1.45 var(--font-display); background: var(--bg); border: 1px solid var(--line); border-radius: 5px; padding: 10px;
+}
+ul.print { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 13.5px; color: var(--muted); }
+
+button:focus-visible, input:focus-visible, summary:focus-visible, canvas:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+@media (max-width: 880px) {
+  html, body { height: auto; }
+  .app { height: auto; display: block; }
+  .work { display: block; }
+  .stage { height: min(96vw, 460px); }
+  .panel { overflow: visible; border-left: 0; border-top: 1px solid var(--line); padding: 4px 16px 28px; }
+  .dock .hint { display: none; }
+}
+@media (max-width: 400px) {
+  .presets, .palettes, .swatches { grid-template-columns: 1fr; }
+  .slider { grid-template-columns: 4.6em 1fr 4em; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <h1>Grade H letter <span>/ promoted from I</span></h1>
+    <p>Pick a direction, change the words, then save. The saved design is what the Fusion script is generated from.</p>
+  </header>
+
+  <main class="work">
+    <section class="stage" id="stage" aria-label="Preview of the letter">
+      <canvas id="view" tabindex="0" aria-label="3D preview. Drag to turn, arrow keys also turn it."></canvas>
+      <div class="flat" id="flat"></div>
+      <div class="chips" id="chips" aria-live="polite"></div>
+      <div class="dock">
+        <div class="seg" role="group" aria-label="Pose">
+          <button type="button" id="pose-h" aria-pressed="true">Stand as H</button>
+          <button type="button" id="pose-i" aria-pressed="false">Lay as I</button>
+        </div>
+        <div class="seg" role="group" aria-label="View">
+          <button type="button" data-view="angle">Angle</button>
+          <button type="button" data-view="front">Front</button>
+          <button type="button" data-view="back">Back</button>
+        </div>
+        <span class="hint" id="hint">Drag to turn. Scroll to zoom.</span>
+      </div>
+    </section>
+
+    <form class="panel" id="panel" autocomplete="off">
+      <fieldset>
+        <legend>Direction</legend>
+        <div class="presets" id="presets" role="radiogroup" aria-label="Direction"></div>
+        <div class="why" id="why"></div>
+      </fieldset>
+
+      <fieldset id="words">
+        <legend>Words</legend>
+        <div class="group">
+          <p class="note" id="words-note">Set in JetBrains Mono ExtraBold. Leg lines run along the legs, so they read level when the letter lies on its side as an I.</p>
+          <div class="face-head"><h3>Front</h3><span class="pill none" id="pill-front">no text</span></div>
+          <label class="field" for="f-bar">Crossbar, level when it stands as an H
+            <input type="text" id="f-bar" maxlength="24" spellcheck="false"></label>
+          <label class="field" for="f-top">Top line as an I
+            <input type="text" id="f-top" maxlength="30" spellcheck="false"></label>
+          <label class="field" for="f-bottom">Bottom line as an I
+            <input type="text" id="f-bottom" maxlength="30" spellcheck="false"></label>
+          <p class="readout" id="read-front"></p>
+          <div class="face-head"><h3>Back, engraved</h3><span class="pill none" id="pill-back">no text</span></div>
+          <label class="field" for="b-bar">Crossbar
+            <input type="text" id="b-bar" maxlength="24" spellcheck="false"></label>
+          <label class="field" for="b-top">Top line as an I
+            <input type="text" id="b-top" maxlength="30" spellcheck="false"></label>
+          <label class="field" for="b-bottom">Bottom line as an I
+            <input type="text" id="b-bottom" maxlength="30" spellcheck="false"></label>
+          <p class="readout" id="read-back"></p>
+        </div>
+      </fieldset>
+
+      <fieldset id="finish">
+        <legend>Front lettering</legend>
+        <div class="choice">
+          <label><input type="radio" name="finish" id="finish-inlay" value="inlay"> Colour inlay
+            <span>Flush with the face, 0.6 mm deep, one filament per colour.</span></label>
+          <label><input type="radio" name="finish" id="finish-deboss" value="deboss"> Engraved
+            <span>Cut 0.6 mm into the face. One filament for the whole part.</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Filament</legend>
+        <div class="group">
+          <div class="palettes" id="palettes"></div>
+          <div class="row" id="accent-row">
+            <span class="note">Lettering colours</span>
+            <div class="seg" role="radiogroup" aria-label="Lettering colours" id="accents">
+              <button type="button" role="radio" data-n="1">1</button>
+              <button type="button" role="radio" data-n="2">2</button>
+              <button type="button" role="radio" data-n="3">3</button>
+            </div>
+          </div>
+          <div class="swatches">
+            <label class="swatch" for="c-body"><input type="color" id="c-body"> Body</label>
+            <label class="swatch" for="c-0"><input type="color" id="c-0"> Plain text</label>
+            <label class="swatch" for="c-1"><input type="color" id="c-1"> Keywords, operators</label>
+            <label class="swatch" for="c-2"><input type="color" id="c-2"> Literals, comments</label>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Size and balance</legend>
+        <div class="group">
+          <label class="slider" for="s-width">Width <input type="range" id="s-width" step="1"><output id="o-width"></output></label>
+          <label class="slider" for="s-stroke">Stroke <input type="range" id="s-stroke" step="0.5"><output id="o-stroke"></output></label>
+          <label class="slider" for="s-depth">Depth <input type="range" id="s-depth" min="26" max="40" step="1"><output id="o-depth"></output></label>
+          <p class="note">Height is fixed at 100 mm. The table is how far it can lean before it falls.</p>
+          <table class="lean">
+            <tr><th scope="row">As an H, pushed front or back</th><td id="t-hfb"></td></tr>
+            <tr><th scope="row">As an H, pushed sideways</th><td id="t-hs"></td></tr>
+            <tr><th scope="row">As an I, pushed front or back</th><td id="t-ifb"></td></tr>
+            <tr><th scope="row">As an I, pushed sideways</th><td id="t-is"></td></tr>
+          </table>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Print</legend>
+        <ul class="print" id="print"></ul>
+      </fieldset>
+
+      <fieldset>
+        <legend>Hand off</legend>
+        <div class="group">
+          <div class="row">
+            <button type="button" class="btn primary" id="save">Save for Claude</button>
+            <button type="button" class="btn" id="copy">Copy spec</button>
+          </div>
+          <p class="status" id="status" role="status"></p>
+          <details>
+            <summary>Spec that gets saved</summary>
+            <pre class="spec" id="spec" tabindex="0"></pre>
+          </details>
+        </div>
+      </fieldset>
+    </form>
+  </main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="glyphs.js"></script>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
