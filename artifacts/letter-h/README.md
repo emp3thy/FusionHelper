@@ -8,7 +8,9 @@ block reads **H**; laid on one leg it reads **I**. One word is inlaid across
 the crossbar, level when it stands as an H: `/promote`, set lowercase the
 way a slash command is typed. Nothing on the back.
 
-![What the script builds: both faces, both poses](letter_h_preview.png)
+![Built in Fusion, lying on its back as it prints](letter_h_fusion.png)
+
+![Offline dry run: both faces, both poses](letter_h_preview.png)
 
 76 x 100 x 30 mm. One body plus 8 colour bodies (one per character, one
 lettering colour), 116.5 cm3 in all.
@@ -95,13 +97,21 @@ lines.
 
 ## Status (2026-12-06)
 
-Written in a cloud session with no Fusion and no Autodesk stubs.
+Written in a cloud session, then gated and run on a PC with Fusion.
 
-- **Not yet run in Fusion.** No `FH_VERDICT1` exists for this part.
-- **Preflight not yet passed against the locked stubs.** Against the old
-  PyPI `adsk` 2.0.12157 stubs the lint rules raise nothing and pyright
-  reports two findings, both inside the build kit and both from the age of
-  those stubs (`constructionPlanes.createInput`, `setSymmetricExtent`).
+- **Preflight passes** against the installed Autodesk stubs: 0 errors,
+  0 warnings. The gate also reported that the stub fingerprint has drifted
+  from the lock since a Fusion update; that is a repo-wide notice, not a
+  finding on this script.
+- **Built in Fusion on the first execute** (`letter_h_author.bundled.log`).
+  Every closed-form check agreed to 0.00 %: block, fillet, chamfer,
+  lettering, colour bodies. Verdict `pass_partial`: constraints, timeline,
+  interference and liveness pass; clearance is skipped because none is
+  declared. 9 bodies, 116 509 mm3, 11 timeline steps, 23 s.
+- Only this design (`/promote` on the crossbar) has run in Fusion. The
+  other directions have passed the dry run only.
+- **Not yet printed.** Nothing here says the inlay prints cleanly or that
+  the letter stands as well as the tip angles predict.
 - **Dry run passes** for this design and for the other two directions, an
   engraved front, the widest and narrowest sizes the page allows, engraving
   on the back, and a set of glyphs with nested outlines. The authoring
