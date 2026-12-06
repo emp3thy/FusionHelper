@@ -1,0 +1,26 @@
+SUCCESS=True
+--- message ---
+FH letter H: design 'slash'
+FH letter H: outline 5 regions, area 39.0400 cm2 (expected 39.0400)
+FH letter H: block 117.1200 cm3 (expected 117.1200, err 0.00%)
+FH letter H: corner fillet removed 0.1030 cm3 (expected 0.1030, err 0.00%)
+FH letter H: rim 48 edges, 101.940 cm (expected 101.940)
+FH letter H: rim chamfer removed 0.5076 cm3 (expected 0.5076, err 0.00%)
+FH letter H: ink_text_front_1 ok (8 outlines, 2.124 cm2)
+FH letter H: ink_text_front_eyes_1 ok (4 outlines, 0.221 cm2)
+FH letter H: lettering removed from the body 0.1142 cm3 (expected 0.1142, err 0.00%)
+FH letter H: colour bodies 0.1142 cm3 (expected 0.1142, err 0.00%)
+FH letter H: bbox 76.00 x 100.00 x 30.00 mm, body 116.395 cm3, 8 colour bodies
+FH letter H: painted 2 groups
+FH letter H: done
+FH_CHECK1 {"c":"constraints","s":"pass"}
+FH_CHECK1 {"c":"timeline","s":"pass"}
+FH_CHECK1 {"c":"interference","s":"pass"}
+FH_CHECK1 {"c":"clearance","s":"skip","why":"none_declared"}
+FH_GUARD1 {"restore":{"letter_h":"100 mm","letter_w":"76 mm","leg_w":"16 mm","bar_t":"16 mm","depth":"30 mm","corner_r":"2 mm","edge_ch":"1 mm","inlay_d":"0.6 mm"}}
+FH_GUARD1 {"restore":"released"}
+FH_CHECK1 {"c":"liveness","s":"pass"}
+FH_VERDICT1 {"v":1,"status":"pass_partial","attempt":1,"units":"mm","checks":{"constraints":"pass","timeline":"pass","interference":"pass","clearance":"skip","liveness":"pass"},"model":{"bodies":9,"volume_mm3":116509.39,"bbox_mm":[76,100,30],"origin_mm":[-38,-50,0]},"stats":{"timeline":11,"params":8,"sec":23},"skipped":{"clearance":"none_declared"}}
+
+--- error ---
+
