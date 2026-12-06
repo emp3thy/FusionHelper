@@ -32,6 +32,8 @@ design page  ->  spec.json  ->  make_letter_h.py  ->  letter_h_author.py  ->  Fu
 | `letter_h_part.py` | The hand-written build logic, the same for every design. Edit this, not the generated file. |
 | `letter_h_author.py` | **Generated** authoring script for the current `spec.json`. |
 | `letter_h_author.bundled.py` | Bundled artifact sent to Fusion. Not committed. |
+| `tools/export_3mf.py` | Exports the built letter from the active Fusion document as one 3MF and checks it. |
+| `letter_h.3mf` | That export for the current design: 9 named mesh objects in one file. |
 | `tools/dry_run.py`, `tools/fake_fusion.py` | Runs the authoring script without Fusion (see Status). Draws `letter_h_preview.png`. |
 
 ## Change the design
@@ -60,6 +62,26 @@ sketch, a closed-form volume after the block, the fillet, the chamfer and
 the lettering, the area of the face after every lettering step (a pocket
 that opened on the wrong side would pass a volume check and fail this one),
 the number of colour bodies, the bounding box.
+
+## Export for printing
+
+```
+python artifacts/letter-h/tools/export_3mf.py        # writes artifacts/letter-h/letter_h.3mf
+```
+
+One file, nine mesh objects: `letter_h` and eight `ink_text_front_1_*`
+pieces, one per character. In the slicer, load it as a single object with
+multiple parts and give the eight `ink_*` parts the lettering filament. The
+tool checks the file after writing it: one object per body, and mesh volume
+within 0.5 % of the bodies.
+
+The bodies are not joined and not nested in a sub-component, for two
+reasons. The lettering is flush, so joining it into the H leaves a plain H,
+and the letters do not touch, so they cannot be one body. And Fusion now
+creates a "Part" document by default, which can hold only one component:
+`occurrences.addNewComponent` fails there with "Part Design documents can
+only contain one component". The root is that component, so it is exported
+whole.
 
 ## Parameters
 
