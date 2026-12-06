@@ -4,16 +4,14 @@ A desk present for a developer promoted from grade I to grade H. She writes
 Java and .NET and works in Claude Code.
 
 A slab-serif "I" turned a quarter turn is an "H". Stood on its two legs the
-block reads **H**; laid on one leg it reads **I**. The lettering follows the
-same idea: on its side the top serif reads `char grade = 'I';`, and stood up
-the crossbar reads `grade--;`, which is what turns an `'I'` into an `'H'` in
-both Java and C#. The back is engraved with `promote: I -> H` and a commit
-trailer.
+block reads **H**; laid on one leg it reads **I**. One word is inlaid across
+the crossbar, level when it stands as an H: `/promote`, set lowercase the
+way a slash command is typed. Nothing on the back.
 
 ![What the script builds: both faces, both poses](letter_h_preview.png)
 
-76 x 100 x 30 mm. One body plus 25 colour bodies (three lettering colours),
-116 cm3 in all.
+76 x 100 x 30 mm. One body plus 8 colour bodies (one per character, one
+lettering colour), 116.5 cm3 in all.
 
 ## How the pieces fit
 
@@ -25,7 +23,7 @@ design page  ->  spec.json  ->  make_letter_h.py  ->  letter_h_author.py  ->  Fu
 
 | File | What |
 |---|---|
-| `design/` | The design page (published as an artifact: <https://claude.ai/artifact/9SGYbq2C9NLGNNjfyQaszq>). Four directions, editable words, colours and size, a 3D view in both poses. `core.js` does the layout and writes the spec; it runs in the page and in node. |
+| `design/` | The design page (published as an artifact: <https://claude.ai/artifact/9SGYbq2C9NLGNNjfyQaszq>). Three directions (`/promote` on the crossbar, `/promote` on a leg, and two lines of code), editable words, colours and size, a 3D view in both poses. `core.js` does the layout and writes the spec; it runs in the page and in node. |
 | `spec.json` | One design: parameters, outline, every glyph's position, colours. Written by the page ("Copy spec" or "Save for Claude") or by `tools/default_spec.js`. |
 | `glyphs.json` | Outlines of JetBrains Mono ExtraBold (SIL OFL 1.1), from `tools/extract_glyphs.py`. |
 | `make_letter_h.py` | Turns a spec into the data tables of the Fusion script: glyph polygons grouped into sketches, closed-form expectations. |
@@ -73,13 +71,13 @@ the number of colour bodies, the bounding box.
 | `corner_r` | 2 mm | round on the through-thickness edges |
 | `edge_ch` | 1 mm | chamfer round both faces |
 | `inlay_d` | 0.6 mm | depth of the colour inlay on the front |
-| `deboss_d` | 0.6 mm | depth of the engraving on the back |
+
+A design with engraving (on the back, or an engraved front) also gets
+`deboss_d`, 0.6 mm.
 
 The blank is parametric. The lettering is fixed art laid out for these
 values: small changes regenerate cleanly, but to resize the letter or change
 the words, change the spec and regenerate so the lettering is laid out again.
-The brace-legged direction has a fixed outline; only `depth` and `edge_ch`
-stay live there.
 
 ## Stability
 
@@ -89,12 +87,11 @@ direction, and `depth` is what buys more.
 
 ## Print
 
-On its back, as modelled, no supports. Front face up: the three lettering
-colours only appear in the top 0.6 mm (three layers at 0.2 mm), so colour
-changes are confined to the last layers. The back engraving lands on the
-bed face, where its 0.96 mm strokes are the feature most likely to fill in;
-print the crossbar region alone first if that matters. Thinnest front stroke
-1.26 mm, about three 0.4 mm lines.
+On its back, as modelled, no supports. Front face up: the lettering colour
+only appears in the top 0.6 mm (three layers at 0.2 mm), so colour changes
+are confined to the last layers. Two filaments. The word is 55 mm wide with
+letters 6.3 mm tall (x-height); the thinnest stroke is 1.61 mm, four 0.4 mm
+lines.
 
 ## Status (2026-12-06)
 
@@ -105,8 +102,9 @@ Written in a cloud session with no Fusion and no Autodesk stubs.
   PyPI `adsk` 2.0.12157 stubs the lint rules raise nothing and pyright
   reports two findings, both inside the build kit and both from the age of
   those stubs (`constructionPlanes.createInput`, `setSymmetricExtent`).
-- **Dry run passes** for this design and for the other three directions, an
-  engraved front, and a set of glyphs with nested outlines. The authoring
+- **Dry run passes** for this design and for the other two directions, an
+  engraved front, the widest and narrowest sizes the page allows, engraving
+  on the back, and a set of glyphs with nested outlines. The authoring
   script runs unmodified against `tools/fake_fusion.py`, a stand-in that
   evaluates every expression, turns each sketch into regions and applies
   each cut and join to a simple solid model. That proves the script's

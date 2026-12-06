@@ -23,7 +23,6 @@ from shapely.geometry import LineString, MultiPolygon, Polygon
 from shapely.ops import polygonize, unary_union
 
 EPS = 1e-7
-ARC_STEP = math.radians(0.5)
 SHORT = 0.03            # cm; boundary pieces shorter than this belong to arcs
 
 
@@ -299,35 +298,6 @@ class SketchLine(Curve):
                 (self.endSketchPoint.x, self.endSketchPoint.y)]
 
 
-class SketchArc(Curve):
-    def __init__(self, start, mid, end):
-        (x1, y1), (x2, y2), (x3, y3) = (start.x, start.y), mid, (end.x, end.y)
-        d = 2 * (x1 * (y2 - y3) + x2 * (y3 - y1) + x3 * (y1 - y2))
-        self.cx = ((x1 * x1 + y1 * y1) * (y2 - y3) + (x2 * x2 + y2 * y2) * (y3 - y1)
-                   + (x3 * x3 + y3 * y3) * (y1 - y2)) / d
-        self.cy = ((x1 * x1 + y1 * y1) * (x3 - x2) + (x2 * x2 + y2 * y2) * (x1 - x3)
-                   + (x3 * x3 + y3 * y3) * (x2 - x1)) / d
-        self.r = math.hypot(x1 - self.cx, y1 - self.cy)
-        a0 = math.atan2(y1 - self.cy, x1 - self.cx)
-        am = (math.atan2(y2 - self.cy, x2 - self.cx) - a0) % (2 * math.pi)
-        sweep = (math.atan2(y3 - self.cy, x3 - self.cx) - a0) % (2 * math.pi)
-        if am > sweep:
-            sweep -= 2 * math.pi
-        self.a0, self.sweep = a0, sweep
-        # Fusion stores arcs counter-clockwise, so the "start" of a clockwise
-        # arc is the point the caller gave last.
-        self.startSketchPoint, self.endSketchPoint = (start, end) if sweep > 0 else (end, start)
-
-    def coords(self):
-        n = max(2, int(abs(self.sweep) / ARC_STEP) + 1)
-        pts = [(self.cx + self.r * math.cos(self.a0 + self.sweep * k / n),
-                self.cy + self.r * math.sin(self.a0 + self.sweep * k / n)) for k in range(n + 1)]
-        first, last = (self.startSketchPoint, self.endSketchPoint) if self.sweep > 0 else \
-            (self.endSketchPoint, self.startSketchPoint)
-        pts[0], pts[-1] = (first.x, first.y), (last.x, last.y)
-        return pts
-
-
 class Profile:
     def __init__(self, sketch, poly):
         self.sketch, self.poly = sketch, poly
@@ -403,15 +373,9 @@ class Sketch:
                 sketch.curves.extend(made)
                 return Listing(made)
 
-        class Arcs:
-            def addByThreePoints(self, start, mid, end):
-                arc = SketchArc(point(start), (mid.x, mid.y), point(end))
-                sketch.curves.append(arc)
-                return arc
-
         curves = Listing()
         curves._items = self.curves
-        curves.sketchLines, curves.sketchArcs = Lines(), Arcs()
+        curves.sketchLines = Lines()
         self.sketchCurves = curves
         self.sketchPoints = Listing()
         self.sketchPoints._items = self.points

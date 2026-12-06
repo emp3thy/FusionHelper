@@ -274,73 +274,6 @@ def build_slab(ctx):
     return body
 
 
-def _nearest(sk, candidates, target_mm):
-    """Pick the sketch point whose model position is the intended end."""
-    best, best_d = None, 1e9
-    for spt in candidates:
-        w = sk.sketchToModelSpace(spt.geometry)
-        d = math.hypot(w.x - target_mm[0] * MM, w.y - target_mm[1] * MM)
-        if d < best_d:
-            best, best_d = spt, d
-    return best
-
-
-def build_outline(ctx):
-    """Fixed-art blank (the brace legs): one outline of lines and arcs,
-    drawn the way pot_lid_author.py draws its profile, then one extrude
-    and the rim chamfer. Only depth and edge_ch stay parametric."""
-    root, pt = ctx.root, ctx.pt
-    sk = root.sketches.add(root.xYConstructionPlane)
-    sk.name = "h_outline"
-    lines = sk.sketchCurves.sketchLines
-    arcs = sk.sketchCurves.sketchArcs
-
-    def sp(p_mm):
-        return sk.modelToSketchSpace(pt(p_mm[0] * MM, p_mm[1] * MM, 0.0))
-
-    segs = OUTLINE_SEGS
-    if segs[0][0] != "L" or segs[-1][0] != "L":
-        raise RuntimeError("outline must start and end on a line")
-    first = lines.addByTwoPoints(sp(OUTLINE_START), sp(segs[0][2]))
-    cur = first.endSketchPoint
-    for i, (kind, mid, end) in enumerate(segs[1:-1], start=1):
-        if i % 8 == 0:
-            adsk.doEvents()
-        if kind == "L":
-            ln = lines.addByTwoPoints(cur, sp(end))
-            cur = ln.endSketchPoint
-        else:
-            ac = arcs.addByThreePoints(cur, sp(mid), sp(end))
-            cur = _nearest(sk, (ac.startSketchPoint, ac.endSketchPoint), end)
-    lines.addByTwoPoints(cur, first.startSketchPoint)    # the last line closes it
-    for cv in sk.sketchCurves:
-        adsk.doEvents()
-        if not cv.isFixed:
-            cv.isFixed = True
-    for spt in sk.sketchPoints:
-        adsk.doEvents()
-        if spt.isFullyConstrained or spt.isFixed:
-            continue
-        spt.isFixed = True
-    if sk.profiles.count != 1:
-        raise RuntimeError("h_outline profiles %d, expected 1"
-                           % sk.profiles.count)
-
-    depth_c = ctx.val("depth")
-    ext, body = ctx.checked_newbody(ctx.all_profiles(sk), "depth",
-                                    _sits_on_bed(depth_c), "h_up")
-    ext.name = "h_extrude"
-    if ext.bodies.count != 1:
-        raise RuntimeError("extrude made %d bodies" % ext.bodies.count)
-    body.name = "letter_h"
-    _check("block", body.volume, EXPECT["outline_area_mm2"] * _p("depth"))
-    c = _p("edge_ch")
-    _chamfer_rims(ctx, body, depth_c, EXPECT["outline_perimeter_mm"],
-                  2 * (EXPECT["outline_perimeter_mm"] * c * c / 2
-                       - EXPECT["outline_corner_k"] * c ** 3 / 3))
-    return body
-
-
 # ---- lettering ----------------------------------------------------------
 
 def _face_area_at(body, z_cm):
@@ -470,12 +403,12 @@ def run(_context: str):
         raise RuntimeError("letter H: run in an empty document "
                            "(%d bodies, %d user parameters present)"
                            % (root.bRepBodies.count, up.count))
-    print("FH letter H: design '%s', %s blank" % (DESIGN, SHAPE))
+    print("FH letter H: design '%s'" % DESIGN)
     for name, value, comment in PARAMS:
         adsk.doEvents()
         up.add(name, cbs("%g mm" % value), "mm", comment)
 
-    body = build_slab(ctx) if SHAPE == "slab" else build_outline(ctx)
+    body = build_slab(ctx)
 
     v_blank = body.volume
     inks = letter(ctx, body)

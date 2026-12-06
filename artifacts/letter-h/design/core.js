@@ -18,47 +18,40 @@
       body: '#2b2b2b', slots: ['#a9b7c6', '#cc7832', '#6a8759'] },
     darkplus: { name: 'Dark+', note: 'VS Code and Visual Studio dark',
       body: '#1e1e1e', slots: ['#d4d4d4', '#569cd6', '#ce9178'] },
-    terminal: { name: 'Terminal', note: 'black, white and one warm accent',
-      body: '#18181a', slots: ['#ececec', '#d97757', '#8d8d94'] },
+    claude: { name: 'Claude', note: 'near-black, coral lettering, white accent',
+      body: '#18181a', slots: ['#d97757', '#ececec', '#8d8d94'] },
     paper: { name: 'Light', note: 'IntelliJ Light',
       body: '#f3f1ea', slots: ['#1f2328', '#0033b3', '#067d17'] }
   };
 
   var PRESETS = {
+    slash: {
+      label: '/promote', palette: 'claude', accents: 1,
+      front: { finish: 'inlay', bar: '/promote', top: '', bottom: '' },
+      back: { bar: '', top: '', bottom: '' }
+    },
+    serif: {
+      label: '/promote on a leg', palette: 'claude', accents: 1,
+      front: { finish: 'inlay', bar: '', top: '/promote', bottom: '' },
+      back: { bar: '', top: '', bottom: '' }
+    },
     decrement: {
-      label: 'Decrement', shape: 'slab', palette: 'darcula', accents: 3,
+      label: 'Decrement', palette: 'darcula', accents: 3,
       front: { finish: 'inlay', bar: 'grade--;', top: "char grade = 'I';", bottom: '' },
       back: { bar: '', top: 'promote: I -> H', bottom: 'Co-Authored-By: Claude' }
-    },
-    statement: {
-      label: 'Statement', shape: 'slab', palette: 'darkplus', accents: 2,
-      front: { finish: 'inlay', bar: 'grade--;', top: '', bottom: '' },
-      back: { bar: '', top: 'promote: I -> H', bottom: 'Co-Authored-By: Claude' }
-    },
-    terminal: {
-      label: 'Slash command', shape: 'slab', palette: 'terminal', accents: 2,
-      front: { finish: 'inlay', bar: '', top: '> /promote', bottom: '' },
-      back: { bar: '', top: "You're absolutely right!", bottom: '' }
-    },
-    braces: {
-      label: 'Braces', shape: 'braces', palette: 'darcula', accents: 1,
-      front: { finish: 'deboss', bar: '', top: '', bottom: '' },
-      back: { bar: '', top: '', bottom: '' }
     }
   };
 
   function defaultState(presetId) {
-    var id = PRESETS[presetId] ? presetId : 'decrement';
+    var id = PRESETS[presetId] ? presetId : 'slash';
     var p = PRESETS[id];
     var pal = PALETTES[p.palette];
     return {
-      preset: id, shape: p.shape,
-      letter_w: p.shape === 'braces' ? 78 : 76, stroke: p.shape === 'braces' ? 11 : 16,
-      depth: 30,
+      preset: id, letter_w: 76, stroke: 16, depth: 30,
       front: { finish: p.front.finish, bar: p.front.bar, top: p.front.top, bottom: p.front.bottom },
       back: { bar: p.back.bar, top: p.back.top, bottom: p.back.bottom },
       palette: p.palette, accents: p.accents,
-      colours: { body: p.shape === 'braces' ? '#cc7832' : pal.body, slots: pal.slots.slice() }
+      colours: { body: pal.body, slots: pal.slots.slice() }
     };
   }
 
@@ -66,10 +59,6 @@
 
   function seg(a, b, c, sweep) {      // line when c is undefined
     return c ? { a: a, b: b, c: c, sweep: sweep } : { a: a, b: b };
-  }
-  function mirror(s, sx, sy) {        // mirror then reverse: keeps the outline's sense
-    function m(p) { return [p[0] * sx, p[1] * sy]; }
-    return s.c ? { a: m(s.b), b: m(s.a), c: m(s.c), sweep: s.sweep } : { a: m(s.b), b: m(s.a) };
   }
 
   function slabDims(st) {
@@ -98,46 +87,7 @@
     return out;
   }
 
-  /* Each leg is a curly brace with its cusp turned inward; a thin bar joins
-   * the two cusps. Stroke centreline radii: R1 at the end hooks, R2 at the cusp. */
-  function braceDims(st) {
-    var s = st.stroke, h = FIXED.letter_h / 2, tip = 4;
-    var R1 = s / 2 + 8, R2 = s / 2 + 12, tb = Math.round(s * 0.58 * 2) / 2;
-    var xs = -(st.letter_w / 2 - tip - R1);
-    return { s: s, h: h, tip: tip, R1: R1, R2: R2, xs: xs, tb: tb };
-  }
-
-  function braceSegs(st) {
-    var d = braceDims(st), s = d.s, h = d.h, xs = d.xs, R1 = d.R1, R2 = d.R2;
-    var hs = s / 2, hb = d.tb / 2, c1 = [xs - R1, h - hs - R1], c2 = [xs + R2, hb + R2 - hs];
-    var ro2 = R2 + hs, xn = xs + R2 - Math.sqrt(ro2 * ro2 - c2[1] * c2[1]);
-    var q = [
-      seg([0, hb], [xs + R2, hb]),
-      seg([xs + R2, hb], [xs + hs, c2[1]], c2, -Math.PI / 2),
-      seg([xs + hs, c2[1]], [xs + hs, c1[1]]),
-      seg([xs + hs, c1[1]], [xs - R1, h], c1, Math.PI / 2),
-      seg([xs - R1, h], [xs - R1 - d.tip, h]),
-      seg([xs - R1 - d.tip, h], [xs - R1 - d.tip, h - s]),
-      seg([xs - R1 - d.tip, h - s], [xs - R1, h - s]),
-      seg([xs - R1, h - s], [xs - hs, c1[1]], c1, -Math.PI / 2),
-      seg([xs - hs, c1[1]], [xs - hs, c2[1]]),
-      seg([xs - hs, c2[1]], [xn, 0], c2, Math.asin(c2[1] / ro2))
-    ];
-    var left = q.concat(q.slice().reverse().map(function (g) { return mirror(g, 1, -1); }));
-    var all = left.concat(left.slice().reverse().map(function (g) { return mirror(g, -1, 1); }));
-    // the two bar edges were built in halves: merge the collinear pairs
-    var out = [];
-    all.forEach(function (g) {
-      var p = out[out.length - 1];
-      if (p && !p.c && !g.c && Math.abs(p.a[1] - p.b[1]) < 1e-9 && Math.abs(g.a[1] - g.b[1]) < 1e-9 &&
-          Math.abs(p.b[1] - g.a[1]) < 1e-9) { out[out.length - 1] = seg(p.a, g.b); } else out.push(g);
-    });
-    // The outline starts mid-way along the bar's top edge, so its first and
-    // last segments are both lines: the generator closes the sketch with one.
-    return out;
-  }
-
-  function outlineSegs(st) { return st.shape === 'braces' ? braceSegs(st) : slabSegs(st); }
+  function outlineSegs(st) { return slabSegs(st); }
 
   function segMid(g) {
     var a0 = Math.atan2(g.a[1] - g.c[1], g.a[0] - g.c[0]);
@@ -238,7 +188,6 @@
 
   function regions(st) {
     var m = FIXED.edge_ch + 3;
-    if (st.shape === 'braces') return { bar: null, leg: null, legU: 0 };
     return {
       barWide: { len: st.letter_w - 2 * m, thick: st.stroke - 4.4 },
       bar: { len: st.letter_w - 2 * st.stroke - 3, thick: st.stroke - 4.4 },
@@ -253,10 +202,8 @@
   function layoutFace(st, faceName) {
     var face = st[faceName], rg = regions(st), M = G.meta;
     var lines = { bar: sanitise(face.bar), top: sanitise(face.top), bottom: sanitise(face.bottom) };
-    if (!rg.leg) { lines.top = ''; lines.bottom = ''; }
-    if (!rg.bar) lines.bar = '';
     var legText = !!(lines.top || lines.bottom);
-    var barRg = (st.shape === 'braces' || legText) ? rg.bar : rg.barWide;
+    var barRg = legText ? rg.bar : rg.barWide;
     var boxes = {}, em = 14, key;
     function fit(text, r) {
       var b = ink(text);
@@ -301,8 +248,7 @@
         adv += g.adv;
       }
     }
-    return { glyphs: glyphs, em: glyphs.length ? em : 0, lines: lines, slots: Object.keys(used).length,
-      barWide: !legText && st.shape !== 'braces' };
+    return { glyphs: glyphs, em: glyphs.length ? em : 0, lines: lines, slots: Object.keys(used).length };
   }
 
   function round(v) { return Math.round(v * 1000) / 1000; }
@@ -328,8 +274,7 @@
     var area = Math.abs(polyArea(outlinePoly(st, 3)));
     var deg = function (base, cg) { return Math.atan2(base, cg) * 180 / Math.PI; };
     var halfD = st.depth / 2 - c;
-    var sideH = st.shape === 'braces' ? w : w - FIXED.corner_r;
-    var sideI = st.shape === 'braces' ? h : h - FIXED.corner_r;
+    var sideH = w - FIXED.corner_r, sideI = h - FIXED.corner_r;
     var out = {
       volume_cm3: area * st.depth / 1000,
       tip: { h_fb: deg(halfD, h), h_side: deg(sideH, h), i_fb: deg(halfD, w), i_side: deg(sideI, w) },
@@ -350,13 +295,12 @@
   function layout(st) { return { front: layoutFace(st, 'front'), back: layoutFace(st, 'back') }; }
 
   function buildSpec(st) {
-    var lay = layout(st), m = metrics(st, lay), slab = st.shape !== 'braces';
+    var lay = layout(st), m = metrics(st, lay);
     var segs = outlineSegs(st);
     return {
-      v: 1, preset: st.preset, shape: st.shape,
-      params: { letter_h: FIXED.letter_h, letter_w: st.letter_w, leg_w: st.stroke,
-        bar_t: slab ? st.stroke : braceDims(st).tb,
-        depth: st.depth, corner_r: slab ? FIXED.corner_r : 0, edge_ch: FIXED.edge_ch,
+      v: 1, preset: st.preset,
+      params: { letter_h: FIXED.letter_h, letter_w: st.letter_w, leg_w: st.stroke, bar_t: st.stroke,
+        depth: st.depth, corner_r: FIXED.corner_r, edge_ch: FIXED.edge_ch,
         inlay_d: FIXED.inlay_d, deboss_d: FIXED.deboss_d },
       outline: { start: segs[0].a.map(round), segs: segs.map(function (g) {
         return g.c ? ['A'].concat(segMid(g).map(round), g.b.map(round)) : ['L'].concat(g.b.map(round));

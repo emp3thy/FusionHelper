@@ -5,7 +5,7 @@ const path = require('path');
 const here = path.resolve(__dirname, '..');
 const H = require(path.join(here, 'design', 'core.js'));
 H.init(JSON.parse(fs.readFileSync(path.join(here, 'glyphs.json'), 'utf8')));
-const preset = process.argv[2] || 'decrement';
+const preset = process.argv[2] || 'slash';
 if (!H.PRESETS[preset]) throw new Error('unknown preset ' + preset + ' (have ' + Object.keys(H.PRESETS).join(', ') + ')');
 const out = process.argv[3] || path.join(here, 'spec.json');
 const spec = H.buildSpec(H.defaultState(preset));

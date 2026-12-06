@@ -7,39 +7,34 @@
   H.init(window.H_GLYPHS);
 
   var $ = function (id) { return document.getElementById(id); };
-  var LS_KEY = 'grade-h-letter-v1';
+  var LS_KEY = 'grade-h-letter-v2';
   var DOC_PATH = 'handoff/current';
   var reduceMotion = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   var NOTES = {
+    slash: {
+      tag: 'Your pick',
+      blurb: 'One command across the crossbar',
+      why: 'One word. <code>/promote</code> runs across the crossbar, level when the letter stands as an H, ' +
+        'which is how it will sit on a desk. Lowercase, the way a slash command is typed. ' +
+        'Two filaments, nothing on the back.',
+      watch: 'Laid on its side as an I, the word runs down the stem instead of across.'
+    },
+    serif: {
+      blurb: 'Level when it lies as an I',
+      why: 'The same word on a leg. Laid on its side it reads level across the top serif: ' +
+        'the command first, then the result when you stand it up.',
+      watch: 'Standing as an H, which is how it will mostly be seen, the word runs up the left leg like a book spine.'
+    },
     decrement: {
-      tag: 'Recommended',
       blurb: 'One line of code per pose',
       why: 'Two lines of code, one for each pose. On its side it reads <code>char grade = \'I\';</code>. ' +
         'Stand it up and the crossbar reads <code>grade--;</code>, which is what turns an I into an H. ' +
         'Both lines compile in Java and in C#.',
-      watch: 'Four filaments, and the crossbar line is the smallest lettering of any direction here. ' +
+      watch: 'Four filaments and much smaller lettering than the single word. ' +
         'The back engraves <code>Co-Authored-By: Claude</code>, the trailer Claude Code adds to a commit. ' +
         'Someone who sees it daily will laugh; it can also read as crediting the tool for her promotion. ' +
         'Change it under Words if in doubt.'
-    },
-    statement: {
-      blurb: 'Just the operator, large',
-      why: 'Only <code>grade--;</code>, as large as the crossbar allows, with the operator in the accent colour. ' +
-        'The front stays quiet and the line reads from across a room.',
-      watch: 'Nothing on the front explains itself when it lies as an I. The back carries the rest.'
-    },
-    terminal: {
-      blurb: 'A Claude Code prompt',
-      why: '<code>&gt; /promote</code> runs along one leg, so it reads level when the letter lies as an I: ' +
-        'the command first, then the result when you stand it up. The back holds the reply every Claude Code user knows.',
-      watch: 'Lands only with someone who lives in Claude Code, and the line runs sideways when it stands as an H.'
-    },
-    braces: {
-      blurb: 'Two curly braces, no words',
-      why: 'No words. Each leg is a curly brace with its point turned inward, the character Java and C# are both built from. ' +
-        'One filament, and the outline does the work.',
-      watch: 'The weakest I of the four: on its side it is two braces, not a letter. The legs are too curved to carry lettering.'
     }
   };
 
@@ -49,20 +44,17 @@
   function str(v, max) { return typeof v === 'string' ? v.slice(0, max) : ''; }
   function num(v, lo, hi, fallback) { v = Number(v); return isFinite(v) ? Math.min(hi, Math.max(lo, v)) : fallback; }
 
-  function limits(shape) {
-    return shape === 'braces' ? { w: [72, 84], s: [10, 13] } : { w: [68, 84], s: [14, 18] };
-  }
+  var LIMITS = { w: [68, 84], s: [14, 18] };
 
   /* Anything read back from storage is rebuilt field by field, never trusted. */
   function clean(raw) {
     if (!raw || typeof raw !== 'object') return null;
-    var base = H.defaultState(H.PRESETS[raw.preset] ? raw.preset : 'decrement');
-    var shape = raw.shape === 'braces' ? 'braces' : 'slab', lim = limits(shape);
+    var base = H.defaultState(raw.preset), lim = LIMITS;
     var f = raw.front || {}, b = raw.back || {}, c = raw.colours || {}, slots = Array.isArray(c.slots) ? c.slots : [];
     return {
-      preset: base.preset, shape: shape,
-      letter_w: num(raw.letter_w, lim.w[0], lim.w[1], shape === base.shape ? base.letter_w : lim.w[0]),
-      stroke: num(raw.stroke, lim.s[0], lim.s[1], shape === base.shape ? base.stroke : lim.s[0]),
+      preset: base.preset,
+      letter_w: num(raw.letter_w, lim.w[0], lim.w[1], base.letter_w),
+      stroke: num(raw.stroke, lim.s[0], lim.s[1], base.stroke),
       depth: num(raw.depth, 26, 40, 30),
       front: { finish: f.finish === 'deboss' ? 'deboss' : 'inlay', bar: str(f.bar, 24), top: str(f.top, 30), bottom: str(f.bottom, 30) },
       back: { bar: str(b.bar, 24), top: str(b.top, 30), bottom: str(b.bottom, 30) },
@@ -80,7 +72,7 @@
   }
 
   var hadLocal = restoreLocal();
-  var state = hadLocal || H.defaultState('decrement');
+  var state = hadLocal || H.defaultState();
   var touched = false;
   var derived = null;
 
@@ -172,7 +164,7 @@
   $('panel').addEventListener('submit', function (e) { e.preventDefault(); });
 
   function syncControls() {
-    var braces = state.shape === 'braces', inlay = state.front.finish === 'inlay' && !braces, lim = limits(state.shape);
+    var inlay = state.front.finish === 'inlay', lim = LIMITS;
     Array.prototype.forEach.call(presetsEl.children, function (b) {
       b.setAttribute('aria-checked', b.dataset.id === state.preset ? 'true' : 'false');
     });
@@ -180,14 +172,9 @@
     Object.keys(textIds).forEach(function (id) {
       var el = $(id), v = state[textIds[id][0]][textIds[id][1]];
       if (el.value !== v) el.value = v;
-      el.disabled = braces;
     });
-    $('words-note').textContent = braces ?
-      'The brace legs leave no flat run for lettering, so this direction is shape only.' :
-      'Set in JetBrains Mono ExtraBold. Leg lines run along the legs, so they read level when the letter lies on its side as an I.';
     $('finish-inlay').checked = state.front.finish === 'inlay';
     $('finish-deboss').checked = state.front.finish === 'deboss';
-    $('finish-inlay').disabled = $('finish-deboss').disabled = braces;
     Array.prototype.forEach.call(palettesEl.children, function (b) {
       b.setAttribute('aria-pressed', b.dataset.id === state.palette ? 'true' : 'false');
     });
