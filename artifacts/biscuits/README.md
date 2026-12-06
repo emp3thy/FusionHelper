@@ -249,3 +249,13 @@ biscuit-foot parameters.
 
 Wafer (2026-12-05): cream layers set back 0.3 mm instead of 0.8 mm (`groove_d`); 0.8 overhung too far to print without supports. Applied to the open document as a parameter edit.
 Wafer cream layers are now 1.6 mm thick (`groove_h`), chosen so every colour boundary falls on a 0.2 mm layer.
+
+Wafer feet (2026-12-06): the wafer's foot socket is 6.25 mm
+(`common_params(ctx, foot_hole="6.25 mm")`); the other characters stay
+at the print-proven 6.3 mm. `ctl.py setparam <name> <expr> [prefix]` can
+now target one character by body-name prefix. The biscuit documents had
+been closed, so the wafer was rebuilt in a new document.
+
+Working copy: this branch lives in the worktree
+`C:/Users/gethi/sources/FusionHelper-biscuits`; the main checkout is
+shared with other sessions and may be on another branch.
