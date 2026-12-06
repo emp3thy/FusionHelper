@@ -115,7 +115,7 @@ def run(_context: str):
 
 SETPARAM = '''
 import adsk.core, adsk.fusion, json
-NAME, EXPR = "%s", "%s"
+NAME, EXPR, ONLY = "%s", "%s", "%s"
 def run(_context: str):
     # Edit one user parameter in EVERY open biscuit document, then report
     # timeline health and the bounding size of the feet.
@@ -129,6 +129,15 @@ def run(_context: str):
         if peek is None or peek.userParameters.itemByName(NAME) is None:
             report.append([d.name, "no such parameter (not activated)"])
             continue
+        if ONLY:
+            # restrict to documents holding a body whose name starts with
+            # ONLY (e.g. "wafer"), looked up without activating anything
+            names = [b.name for b in peek.rootComponent.bRepBodies]
+            for o in peek.rootComponent.occurrences:
+                names += [b.name for b in o.component.bRepBodies]
+            if not any(n.startswith(ONLY) for n in names):
+                report.append([d.name, "not a %s document (not activated)" % ONLY])
+                continue
         d.activate()
         touched = True
         adsk.doEvents()
@@ -364,7 +373,8 @@ elif cmd == "undoall":
             break
     print("undid", n, "steps;", " ".join(text.split())[:160])
 elif cmd == "setparam":
-    r = c.execute(SETPARAM % (sys.argv[2], sys.argv[3]))
+    only = sys.argv[4] if len(sys.argv) > 4 else ""
+    r = c.execute(SETPARAM % (sys.argv[2], sys.argv[3], only))
     print("SUCCESS", r.success, (r.message if r.success else r.error)[-600:])
 elif cmd == "group1":
     r = c.execute(GROUP1 % sys.argv[2])

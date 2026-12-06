@@ -1335,12 +1335,12 @@ def bevel_params(ctx, taper_deg=30, relief="0.8 mm"):
            "embossing bevel angle")
 
 
-def common_params(ctx, cookie_feet=True):
+def common_params(ctx, cookie_feet=True, foot_hole="6.3 mm"):
     up, cbs = ctx.up, ctx.cbs
     up.add("inlay_d", cbs("0.6 mm"), "mm", "colour inlay depth")
     # PRINT-PROVEN 2026-11-22: 6.3 is the push fit on the 6.2 mm leg end
     # (6.5 and 6.4 printed loose). Live parameter.
-    up.add("foot_hole_d", cbs("6.3 mm"), "mm",
+    up.add("foot_hole_d", cbs(foot_hole), "mm",
            "foot socket dia (leg end is 6.2)")
     up.add("face_sink", cbs("1.2 mm"), "mm",
            "eyes and smile recessed below the face")
@@ -1398,7 +1398,9 @@ def run(_context: str):
     # the three white bands unevenly.
     up.add("groove_h", cbs("1.6 mm"), "mm", "cream layer thickness")
     up.add("relief_h", cbs("0.8 mm"), "mm", "lattice ridge height")
-    common_params(ctx)
+    # Wafer only: its feet printed slightly loose at the shared 6.3 mm
+    # (print feedback 2026-12-06), so this one is a touch tighter.
+    common_params(ctx, foot_hole="6.25 mm")
     print("FH params added")
 
     t_cm = ctx.val("wafer_t")

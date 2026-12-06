@@ -48,7 +48,9 @@ def run(_context: str):
     # the three white bands unevenly.
     up.add("groove_h", cbs("1.6 mm"), "mm", "cream layer thickness")
     up.add("relief_h", cbs("0.8 mm"), "mm", "lattice ridge height")
-    common_params(ctx)
+    # Wafer only: its feet printed slightly loose at the shared 6.3 mm
+    # (print feedback 2026-12-06), so this one is a touch tighter.
+    common_params(ctx, foot_hole="6.25 mm")
     print("FH params added")
 
     t_cm = ctx.val("wafer_t")

@@ -1,0 +1,6 @@
+SUCCESS=True
+--- message ---
+FH_RESULT {"ok": true, "docs": 2, "active_bodies": 9}
+
+--- error ---
+
