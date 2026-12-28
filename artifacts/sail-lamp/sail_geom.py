@@ -277,16 +277,18 @@ def expect(spec):
     hat_l, c = spec["mast_w"] + 2 * spec["foot_w"], spec["groove_c"]
     ring = (_rounded_rect_area(hat_l + 2 * c, d + 2 * c, r + c)
             - _rounded_rect_area(hat_l - 2 * t - 2 * c, d - 2 * t - 2 * c, r - t - c))
-    boom = (spec["boom_l"] * spec["boom_w"] * spec["boom_h"]
-            - (4 - math.pi) * spec["boom_r"] ** 2 * spec["boom_h"]
-            - ring * spec["groove_d"]
-            - (spec["tenon_w"] + 2 * spec["slot_c"]) * (spec["frame_d"] + 2 * spec["slot_c"]) * spec["boom_h"]
-            - 2 * math.pi * (spec["pilot_d"] / 2) ** 2 * spec["boom_pilot_l"])
+    ends = (4 - math.pi) * spec["boom_r"] ** 2 * spec["boom_h"]
+    groove = ring * spec["groove_d"]
+    slot = (spec["tenon_w"] + 2 * spec["slot_c"]) * (spec["frame_d"] + 2 * spec["slot_c"]) * spec["boom_h"]
+    pilots = 2 * math.pi * (spec["pilot_d"] / 2) ** 2 * spec["boom_pilot_l"]
+    boom = spec["boom_l"] * spec["boom_w"] * spec["boom_h"] - ends - groove - slot - pilots
     return {"frame_body_mm3": rect_union_area(fr["body"]) * spec["frame_d"],
             "frame_cut_mm3": rect_union_area(fr["cut"]) * spec["step_w"],
             "frame_notch_mm3": rect_union_area(fr["notch"]) * spec["notch_w"],
             "hat_solid_mm3": hat_solid,
             "hat_shell_mm3": t * surface,
+            "boom_ends_mm3": ends, "boom_groove_mm3": groove,
+            "boom_slot_mm3": slot, "boom_pilot_mm3": pilots,
             "boom_mm3": boom}
 
 

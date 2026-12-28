@@ -127,3 +127,16 @@ def test_mast_keeps_its_walls_at_every_arm(spec):
     assert e["frame_notch_mm3"] == pytest.approx(20 * 3.0 * 2.5 * 4.0)
     assert spec["frame_d"] - spec["notch_w"] >= 8.0    # wall left under each notch
     assert any("notch" in m for m in g.check(g.load_spec(overrides={"notch_w": 7.0})))
+
+
+def test_boom_stage_volumes_add_up(spec):
+    # One figure per build stage, so a join or cut that does nothing is caught
+    # where it happens and not as a small error in the total.
+    e = g.expect(spec)
+    block = spec["boom_l"] * spec["boom_w"] * spec["boom_h"]
+    assert e["boom_ends_mm3"] == pytest.approx((4 - 3.141592653589793) * 6.5 ** 2 * 8.0)
+    assert e["boom_slot_mm3"] == pytest.approx(30.4 * 12.4 * 8.0)
+    assert e["boom_pilot_mm3"] == pytest.approx(2 * 3.141592653589793 * 1.3 ** 2 * 6.0)
+    assert 3200.0 < e["boom_groove_mm3"] < 3600.0      # a 1.4 mm ring about 505 mm round, 5 mm deep
+    assert e["boom_mm3"] == pytest.approx(block - e["boom_ends_mm3"] - e["boom_groove_mm3"]
+                                          - e["boom_slot_mm3"] - e["boom_pilot_mm3"])

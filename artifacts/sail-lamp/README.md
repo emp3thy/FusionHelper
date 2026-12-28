@@ -96,7 +96,107 @@ whole layers.
 `out/t1_hat_08_band8_layers.json` is the same 0.8 mm slice with 8 mm bands
 instead of 6: same model, different colour changes.
 
+## The boom
+
+![Boom, as it prints](out/boom_iso.png)
+
+The dark bar the sail stands on: 243 x 21 x 8 mm, 34 cm3 (about 43 g),
+printed underside down, no supports. The hat's skirt drops 5 mm into a groove
+1.4 mm wide that follows the hat's rounded corners; the frame's tenon passes
+through the slot in the middle (30.4 x 12.4 mm); two 2.6 mm pilot holes, 6 mm
+deep, 60 mm either side of the mast, take the M3 bolts that come up through
+the deck. The wall between the slot and the groove is 0.7 mm for the slot's
+30 mm: the thinnest thing in the assembly.
+
+![The middle of the boom: groove and tenon slot](out/boom_middle.png)
+
+The groove is placed from the boom's own size (`end_lip`, `side_lip`), so a
+longer boom carries its groove with it. `bolt_off` moves the two holes apart
+symmetrically, which no whole-body measure can see, so Fusion's liveness
+sweep is told to skip it and the script steps it and reads the holes back
+instead (`FH bolt_off live` in the log).
+
+## T1 print sheet
+
+Six prints. Beyond them the test needs only the strip offcuts, a controller
+and a 5 V supply; the stub has no bolt hole and the boom lies loose on the
+desk.
+
+| Print | File | Filament | Orientation |
+|---|---|---|---|
+| Frame stub | `out/t1_frame.3mf` | White PETG | Closed side down |
+| Slice, 0.6 mm skin | `out/t1_hat_06.3mf` | Translucent white and dark, changes in `out/t1_hat_06_layers.json` | Standing on its skirt |
+| Slice, 0.8 mm skin | `out/t1_hat_08.3mf` | As above, `out/t1_hat_08_layers.json` | Standing |
+| Slice, 0.8 mm skin, 8 mm band | `out/t1_hat_08.3mf` | As above, `out/t1_hat_08_band8_layers.json` | Standing |
+| Slice, 1.0 mm skin | `out/t1_hat_10.3mf` | As above, `out/t1_hat_10_layers.json` | Standing |
+| Boom | `out/boom.3mf` | Dark | Underside down |
+
+A layers file lists the heights above the bed where the slicer changes
+filament. Each slice starts in the dark filament. The heights are whole
+0.2 mm layers; at another layer height, regenerate with a table that suits
+it (the generator stops if a change falls between layers).
+
+The stub: side A (the -X side as it lies on the bed) has the 2.5 mm strip
+step in a 6 mm arm; side B has the 4 mm step in a 7.5 mm arm. Its tenon is
+8 mm, so it sits in the boom with the boom flat on the desk. Fit a 60/m
+offcut and a 144/m offcut of the same LED package, one tier each, and lead
+the wires through the notches into the mast channel.
+
+What the owner judges, by eye, seated at a desk with the piece at arm's
+length (spec section 6):
+
+- step depth: 2.5 mm against 4 mm
+- pixel pitch: 60/m against 144/m, and how far neighbouring pixels blend
+- skin thickness: 0.6, 0.8 or 1.0 mm
+- band height: 6 mm against 8 mm, and whether the dark bands are dark enough
+  with light behind them
+- how the layer lines look on a lit face
+- how much light passes between tiers
+- how much brighter the foot of a band is than its top
+- how bright a face is with and without a white card held against the other
+  face
+- whether the diodes show through the skin from above
+- whether the frame prints cleanly without supports
+- whether the wires pass through the notches in the mast wall
+- whether the slice slides on and off easily, and whether it stands in the
+  groove without rocking
+- whether the tenon is a close fit in the slot
+
+T1 does not test the full-height print.
+
+## After T1
+
+Each result is one value in `spec.json`:
+
+| Result | Key | Now |
+|---|---|---|
+| 144/m strip chosen | `pitch` | 16.67 (60/m); 6.94 for 144/m |
+| 4 mm step chosen | `step_d` and `step_d_b` to 4.0, `arm_h` and `arm_h_b` to 7.5 | 2.5 in a 6 mm arm |
+| Skin | `skin` | 0.8 |
+| Band height | `band_h` | 6.0 |
+| Wires too tight in the notch | `notch_w` (up to 6.0) | 4.0 |
+| Slice too tight or loose in the groove | `groove_c` | 0.3 each side |
+| Tenon too tight or loose in the slot | `slot_c` | 0.2 each side |
+
+Then, for each of `frame`, `hat` and `boom`, each in a new empty document:
+
+```
+python -m pytest artifacts/sail-lamp/tests -q
+python artifacts/sail-lamp/make_sail_lamp.py frame
+python -m fusionhelper.bundle artifacts/sail-lamp/frame_author.py
+python -m fusionhelper.preflight artifacts/sail-lamp/frame_author.bundled.py
+python artifacts/sail-lamp/tools/session.py newdoc
+python artifacts/sail-lamp/tools/session.py run artifacts/sail-lamp/frame_author.bundled.py
+python artifacts/sail-lamp/tools/export_3mf.py artifacts/sail-lamp/out/frame.3mf
+```
+
+The generator refuses a combination that cannot be built and says why.
+
 ## Status (2026-12-28)
+
+Built in Fusion, each in its own document, none of them saved yet (the owner
+saves them): `sail_frame`, `sail_hat`, `sail_boom`, and the test pieces
+`sail_t1_frame`, `sail_t1_hat_06`, `sail_t1_hat_08`, `sail_t1_hat_10`.
 
 - Frame and T1 frame stub: every closed-form check within 0.001 %, verdict
   `pass_partial` (constraints, timeline and liveness pass; interference and
@@ -107,5 +207,10 @@ instead of 6: same model, different colour changes.
   and shell within 0.03 % of the closed-form figures; same verdict. The
   slices were built twice (the first slice cut was dimensioned with bare
   numbers, which the verdict warned about).
+- Boom: every stage within 0.001 %; same verdict on the second execute (the
+  first failed liveness on `bolt_off`, see above).
 - Logs, renders and 3MF files in `out/`.
-- Nothing has been printed.
+- Nothing has been printed. T1 comes first.
+- Still to write: the plan for the base (deck lid, plinth and hull), after
+  test T3 and with the supply, gland and knob in hand; and the plan for the
+  firmware, in the `pixelatedleds` repo.

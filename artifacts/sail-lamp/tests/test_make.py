@@ -8,7 +8,7 @@ import make_sail_lamp as m  # noqa: E402
 import sail_geom as g  # noqa: E402
 
 
-@pytest.mark.parametrize("part", ["frame", "hat"])
+@pytest.mark.parametrize("part", ["frame", "hat", "boom"])
 def test_generated_script_is_whole(part):
     text = m.render(part, g.load_spec(), part)
     compile(text, part + "_author.py", "exec")
@@ -64,3 +64,28 @@ def test_hat_slice_and_layer_file(tmp_path):
     import json
     layers = json.loads((tmp_path / "out" / "t1_hat_06_layers.json").read_text(encoding="utf-8"))
     assert [c["z"] for c in layers["changes"]] == [11.0, 32.0, 38.0, 59.0, 65.0]
+
+
+def test_boom_tables_follow_the_spec():
+    ns = {}
+    exec(m.render("boom", g.load_spec(), "boom").split("import adsk.core")[0], ns)
+    p = dict((x[0], x[1]) for x in ns["PARAMS"])
+    assert (p["boom_l"], p["boom_w"], p["boom_h"]) == ("243 mm", "21 mm", "8 mm")
+    assert (p["groove_c"], p["groove_d"], p["slot_c"]) == ("0.3 mm", "5 mm", "0.2 mm")
+    assert ns["EXPECT"]["bbox_mm"] == (243.0, 21.0, 8.0)
+    assert ns["EXPECT"]["groove_w_mm"] == pytest.approx(1.4)
+
+
+def test_boom_exempts_only_the_symmetric_bolt_spacing_from_the_liveness_sweep():
+    # Moving two holes apart symmetrically changes no volume, area, centroid or
+    # box, so the sweep would call bolt_off dead. The boom script proves it
+    # live itself; every other parameter of every part stays in the sweep.
+    def dead(part):
+        ns = {}
+        text = m.render(part, g.load_spec(), part)
+        assert text.count("EXPECT_DEAD = ") == 1
+        exec(text.split("import adsk.core")[0], ns)
+        assert "expect_dead" not in ns["FH_OPTS"]
+        return tuple(ns["EXPECT_DEAD"])
+    assert dead("boom") == ("bolt_off",)
+    assert dead("frame") == () and dead("hat") == ()
