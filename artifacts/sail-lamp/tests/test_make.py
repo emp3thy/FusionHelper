@@ -89,3 +89,25 @@ def test_boom_exempts_only_the_symmetric_bolt_spacing_from_the_liveness_sweep():
         return tuple(ns["EXPECT_DEAD"])
     assert dead("boom") == ("bolt_off",)
     assert dead("frame") == () and dead("hat") == ()
+
+
+COMMITTED = [
+    ("frame", ["frame"]),
+    ("t1_frame", ["frame", "--t1"]),
+    ("hat", ["hat"]),
+    ("t1_hat_06", ["hat", "--t1", "--set", "skin=0.6"]),
+    ("t1_hat_08", ["hat", "--t1"]),
+    ("t1_hat_10", ["hat", "--t1", "--set", "skin=1.0"]),
+    ("boom", ["boom"]),
+]
+
+
+@pytest.mark.parametrize("name,args", COMMITTED)
+def test_committed_script_is_what_the_generator_writes(tmp_path, name, args):
+    # A generated script that was edited by hand, or left behind when the
+    # generator changed, is not the script that would be built next time.
+    import pathlib
+    assert m.main(args + ["--name", name, "--out-dir", str(tmp_path)]) == 0
+    fresh = (tmp_path / ("%s_author.py" % name)).read_text(encoding="utf-8")
+    committed = (pathlib.Path(m.__file__).parent / ("%s_author.py" % name)).read_text(encoding="utf-8")
+    assert fresh == committed

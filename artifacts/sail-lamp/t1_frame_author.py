@@ -9,7 +9,7 @@ FH_ATTEMPT = 1
 FH_OPTS = {"max_bodies": 4, "liveness_budget_s": 300}
 INTERFERENCE_ALLOWED = []
 CLEARANCES = []
-EXPECT_DEAD = []
+EXPECT_DEAD = ()
 NAME = "t1_frame"
 SPEC = {
     "pitch": 16.67,
