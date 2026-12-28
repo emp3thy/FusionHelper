@@ -55,7 +55,7 @@ single values are overridden with `--set key=value`.
 ![Frame, as it lies on the bed](out/frame_iso.png)
 
 Mast, 20 arms, two foot rails and the tenon in one piece, 230 x 307 x 12 mm,
-120 cm3. White PETG, lying on its back: closed side on the bed, open side up,
+120 cm3. Black PETG HF, lying on its back: closed side on the bed, open side up,
 no supports. The wire channel and the strip steps are cut 9.5 mm deep from
 the open side. A step stops at the mast's side, so the mast keeps both its
 3 mm walls from tip to tenon; the strip's four wires (5 V, ground, data in,
@@ -127,12 +127,21 @@ desk.
 
 | Print | File | Filament | Orientation |
 |---|---|---|---|
-| Frame stub | `out/t1_frame.3mf` | White PETG | Closed side down |
-| Slice, 0.6 mm skin | `out/t1_hat_06.3mf` | Translucent white and dark, changes in `out/t1_hat_06_layers.json` | Standing on its skirt |
+| Frame stub | `out/t1_frame.3mf` | Black PETG HF | Closed side down |
+| Slice, 0.6 mm skin | `out/t1_hat_06.3mf` | Translucent clear PETG and black PETG HF, changes in `out/t1_hat_06_layers.json` | Standing on its skirt |
 | Slice, 0.8 mm skin | `out/t1_hat_08.3mf` | As above, `out/t1_hat_08_layers.json` | Standing |
 | Slice, 0.8 mm skin, 8 mm band | `out/t1_hat_08.3mf` | As above, `out/t1_hat_08_band8_layers.json` | Standing |
 | Slice, 1.0 mm skin | `out/t1_hat_10.3mf` | As above, `out/t1_hat_10_layers.json` | Standing |
-| Boom | `out/boom.3mf` | Dark | Underside down |
+| Boom | `out/boom.3mf` | Black PETG HF | Underside down |
+
+Materials are the owner's (2026-12-28): black PETG HF for the frame, the
+boom and the hat's bands, translucent clear PETG for the hat, white PETG HF
+for the hull and deck. "Dark" below means the black. The design was first
+drawn for a white frame and a translucent white hat, so two things are new
+to this test: black arms absorb light that white arms would have bounced
+back, and a clear skin lets the frame, strips and wires show through. Give
+each change from black to clear a generous purge, or the clear layers above
+a band come out grey.
 
 A layers file lists the heights above the bed where the slicer changes
 filament, and the layer height it was made for (0.2 mm). Each slice starts
@@ -145,7 +154,7 @@ changes are whole only at 0.1 and 0.2 mm).
 The boom's groove is cut for the 0.8 mm skin. Judge how the slice slides on
 and stands only with the 0.8 mm slice: the 1.0 mm slice has 0.1 mm of room
 on its inside and may bind, the 0.6 mm slice has 0.5 mm and will rattle.
-Side B's arm is 7.5 mm tall, so a 6 mm band leaves 1.5 mm of white arm
+Side B's arm is 7.5 mm tall, so a 6 mm band leaves 1.5 mm of the arm
 showing above it; judge side B with the 8 mm band table.
 
 The stub: side A (the -X side as it lies on the bed) has the 2.5 mm strip
@@ -168,6 +177,9 @@ length (spec section 6):
 - how bright a face is with and without a white card held against the other
   face
 - whether the diodes show through the skin from above
+- how much of the frame, the strips and the wires shows through the clear
+  skin, from each side, lit and unlit
+- whether the tiers are bright and even enough with black arms
 - whether the frame prints cleanly without supports
 - whether the wires pass through the notches in the mast wall
 - whether the slice slides on and off easily, and whether it stands in the

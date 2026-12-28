@@ -214,12 +214,27 @@ band height 27 - 6 = 21 mm. Depth budget: 0.8 skin + 1.2 clearance + 12 frame
 
 ### 5.2 Parts
 
+Materials (owner's decision, 2026-12-28, unless marked):
+
+| Part | Material |
+|---|---|
+| Hull, deck lid and plinth | Bambu PETG HF, white |
+| Frame (mast and arms) | Bambu PETG HF, black |
+| Hat | Bambu PETG translucent, clear |
+| Hat's bands and headboard | Bambu PETG HF, black |
+| Boom | Bambu PETG HF, black (designer's call, to match the mast) |
+
+The design was first drawn for a white frame and a translucent white hat;
+what the change means for the light is in section 5.3.
+
 1. **Frame** — the mast with its wire channel, 20 arms and two foot rails
-   with their strip steps, and the tenon, in one piece. White PETG, printed
+   with their strip steps, and the tenon, in one piece. Black PETG HF, printed
    lying on its back with its open side up, so the wire channel and every
    strip step are open pockets and nothing overhangs. It carries all the
-   wiring and is tested bare. Nothing on it is seen once the hat is on, so
-   it needs no dark skin and no fine finish. The top arm carries no strip.
+   wiring and is tested bare. The hat is clear, so the frame shows through
+   it: the mast and arms read as a dark mast and battens, and on the
+   frame's open side the strips and the wires in the channel may show too
+   (test T1). The top arm carries no strip.
    The tenon is a close fit in a slot through the boom and the plinth and
    stands on the deck lid. One M3 bolt comes up through the lid into the foot
    of the mast, beside the wires, and pulls the foot rails down onto the
@@ -228,16 +243,16 @@ band height 27 - 6 = 21 mm. Depth budget: 0.8 skin + 1.2 clearance + 12 frame
    turning and the bolt holds it down. The bolt is reached with the deck
    off the hull, so the frame can come out again.
 2. **Hat** — the sail (owner's decision): both faces, both curved edges and
-   the headboard as one translucent white shell 0.8 mm thick, open at the
-   bottom. PETG, printed standing up in the shape it will have, so the
+   the headboard as one shell 0.8 mm thick in translucent clear PETG, open
+   at the bottom. Printed standing up in the shape it will have, so the
    curved edge needs no forming: below the headboard the outline leans at
    most 41 degrees from upright. Inside the headboard the outline leans
    further, and it ends at the mast top in a small flat cap; see assumption
-   25. The battens and the headboard are colour changes by layer: a dark
-   band 6 mm tall in front of every arm and foot rail, and the top 20 mm
-   dark. A dark stripe over the mast would need a colour change within
-   every layer, so the mast is left to show through the skin as a pale
-   stripe (designer's call). The sail is widest at its foot, so the hat
+   25. The battens and the headboard are colour changes by layer, in black:
+   a band 6 mm tall in front of every arm and foot rail, and the top
+   20 mm. A printed stripe over the mast would need a colour change within
+   every layer, so the hat has none; the black mast shows through the
+   clear skin as a dark stripe. The sail is widest at its foot, so the hat
    passes over every arm as it is lowered, and lifts off the same way with
    no tools. Whether the faces are flat or have a slight belly to stiffen
    them is left to the builder.
@@ -367,13 +382,22 @@ band height 27 - 6 = 21 mm. Depth budget: 0.8 skin + 1.2 clearance + 12 frame
 
 ### 5.3 Light path
 
-Each tier is a shallow box: a white arm above, a white arm below, the mast
-at one end, and the hat's translucent skin on both faces and round the outer
+Each tier is a shallow box: an arm above, an arm below, the mast
+at one end, and the hat's skin on both faces and round the outer
 end. The strip lies on a step in the top face of the lower arm, about in the
 middle of the lamp's depth, facing up (owner's decision). Its light bounces
 off the arm above and the inside of the skin, and both faces and the edge
 glow, brightest at the foot, so effects such as fire light from below. The
 hat's dark band stands in front of each arm.
+
+This light path was drawn for white arms and a translucent white skin. The
+owner has since chosen black arms and a clear skin (2026-12-28). Black arms
+absorb the light a white arm would have bounced back, and a clear skin
+scatters less of the passing light towards the viewer. The tiers are
+therefore expected to be dimmer, to fade more towards the top, and to show
+the diodes, the frame and the wiring more plainly than first designed for.
+How much is not known; test T1 is printed in these materials and settles it
+(assumptions 32 and 33).
 
 Both faces are lit by the same pixels, so one face shows the picture
 mirrored. Which face reads the right way round is one flag in the mapping.
@@ -525,7 +549,9 @@ Changes for the sail:
   neighbouring pixels blend, how much light passes between tiers, how much
   brighter the foot of a band is than its top, how bright a face is with
   and without a white card held against the other face, whether the diodes
-  show through the skin from above, whether the frame prints cleanly
+  show through the skin from above, how much of the frame, the strips and
+  the wires shows through the clear skin from each side, whether the frame
+  prints cleanly
   without supports, whether the slice slides on and off easily, and
   whether it stands in the groove without rocking. It does not test the
   full-height print, which the owner is confident of.
@@ -556,7 +582,6 @@ Changes for the sail:
   effects can be loaded without unbolting the deck.
 - Connector or solder at each strip feed; wire gauges.
 - Which row of the grid is the top, set to match the repo's effects.
-- The dark colour of the hat's bands, the boom and the base.
 
 ## 8. The owner's decisions and the designer's calls
 
@@ -599,8 +624,11 @@ designer:
   clears the frame by 1.2 mm each side.
 - The frame is one flat print 12 mm deep, open on one side, with the strip
   on a step that opens to that side.
-- The battens and headboard are dark colour changes by layer. The mast
-  shows through the skin as a pale stripe.
+- The battens and headboard are black colour changes by layer. The black
+  mast shows through the clear skin as a dark stripe.
+- Materials (owner, 2026-12-28): white PETG HF for the hull and deck, black
+  PETG HF for the frame and the hat's bands, translucent clear PETG for the
+  hat. The boom in black is the designer's call.
 - One face shows the picture mirrored (assumption 22).
 
 Builder's calls made while planning the build (2026-12-28) are listed in
@@ -634,7 +662,7 @@ now carry the hat's equivalents.
 |---|---|---|---|
 | 1 | A tier 21 mm tall, lit from a strip on its floor, makes the skin on each face glow evenly enough to read as a row of cells | Untested (T1) | A thicker skin, or a diffusing film inside the hat |
 | 2 | 60 LEDs/m gives acceptable blending | Untested (T1) | Switch to 144/m: 228 pixels, a 31 x 10 grid, more current, same joint count |
-| 3 | A 0.8 mm translucent skin diffuses well enough and lets enough light through | Untested (T1) | Change the skin thickness, which is one slicer setting |
+| 3 | A 0.8 mm skin diffuses well enough and lets enough light through | Untested (T1). The skin is now clear, not translucent white, so it is expected to diffuse less | Change the skin thickness, which is one slicer setting |
 | 4 | The frame prints flat on its back with no supports, the wire channel and strip steps being open pockets | Untested (T1) | Chamfer whatever overhangs |
 | 5 | Narrow 5 V RGB strip is available at the chosen density | Partly checked by web search, 2026-12-27; nothing bought. Found at 60 LEDs/m in 4, 5 and 6 mm widths; at 144 LEDs/m only at 7 mm, which fits the step | A wider step in a deeper frame and hat |
 | 6 | The effects have no hard-coded 60 x 60 sizes that break at 13 x 10 | Partly checked: effects use the grid-size constants in 114 places; literals not audited | Per-effect fixes, or a shorter allow-list |
@@ -652,7 +680,7 @@ now carry the hat's equivalents.
 | 18 | The hat prints standing up, 301 mm tall on a footprint of 238 x 16 mm, with no supports | The owner is confident ("the print will be fine"); not printed | Print it in two halves flat on the bed and join them down the edge, which adds a seam and needs stiffening ribs, or thicken the skin |
 | 19 | Each face is bright enough with the light shared between two faces and the edge | Untested (T1); the designer's rough guess is about half a one-sided lamp's brightness | Raise the brightness in firmware (the supply has the headroom), or use the denser strip |
 | 20 | The hat stands in the boom's groove by its own weight, without rocking, and lifts off easily | The owner agreed that only its weight holds it (2026-12-27); the fit is untested (T1) | A deeper groove, or a light catch |
-| 21 | Dark bands printed into a 0.8 mm skin are dark enough with light behind them | Untested (T1); the white arm stands behind each band | A darker filament, or more passes in the band's layers |
+| 21 | Dark bands printed into a 0.8 mm skin are dark enough with light behind them | Untested (T1); a black arm now stands behind each band, which helps | A darker filament, or more passes in the band's layers |
 | 22 | One face showing the picture mirrored is acceptable | Not raised with the owner as a question; stated on the design page | Nothing fixes it in a lamp lit by one set of pixels; effects that depend on left and right would be left off the allow-list |
 | 23 | The return wire stays beside the strip on the arm's step | Untested (T1) | A groove for it, or a dab of glue |
 | 24 | Light passing between tiers through the 1.2 mm gap does not blur the bands too much | Untested (T1) | Less clearance, or a thin flexible fin along each arm |
@@ -663,3 +691,6 @@ now carry the hat's equivalents.
 | 29 | One M3 bolt into the foot of the mast, with the foot rails seated on the boom, holds the frame steady and still lets it come out | Untested | A second bolt through the side of the plinth, or glue and a frame that stays on the deck |
 | 30 | "Off" as the pattern knob's first position is enough; the lamp needs no mains switch and no brightness control | Proposed three times and not answered separately; the owner approved the design with it written in (2026-12-28) | A switch or a second knob on the transom, which changes the stern |
 | 31 | "M3 bolts under the deck so are invisible" covers the deck-to-hull bolts, which therefore go in from the underside of the hull | Designer's reading, put to the owner and not answered separately; the owner approved the design with it written in (2026-12-28) | Screws down through the deck into bosses in the hull, which show on the deck |
+| 32 | Black arms leave each tier bright and even enough, though they absorb light that white arms would have bounced back | The owner's choice of material (2026-12-28); untested (T1) | Turn the brightness up (the supply has the headroom), line the arms' faces with white tape or paint, or print the frame in white |
+| 33 | A clear skin with black bands looks right lit and unlit: its layer lines scatter enough light, and what shows through of the frame, strips and wires is acceptable | The owner's choice of material (2026-12-28); untested (T1) | A thicker skin, black wires and a cover over the channel, or a translucent white hat |
+| 34 | Black PETG HF and translucent clear PETG bond and change cleanly within one print | Not tested; both are PETG | A larger purge at each change from black to clear |

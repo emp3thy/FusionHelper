@@ -234,11 +234,11 @@ th { font-weight: 600; width: 44%; }
       <figcaption>Section through two arms, looking along the sail from its outer edge. To scale; the arms are 27 mm apart. The frame's open side, where the wiring goes in, is on the left. The dashed lines are light paths, drawn to show the idea, not calculated.</figcaption>
     </figure>
     <ul class="notes">
-      <li><b>The frame is one printed piece:</b> the mast and every arm, white, lying on its back to print and open on the other side. Nothing on it needs to look good, because the hat hides it.</li>
+      <li><b>The frame is one printed piece:</b> the mast and every arm, black, lying on its back to print and open on the other side. The hat is clear, so the frame shows through it as a dark mast and battens.</li>
       <li><b>The strip lies in a step in the top of each arm,</b> in the middle of the lamp's depth, facing up, so it lights both faces equally. The step is open towards the frame's open side, so nothing overhangs when it prints. The return wire lies beside the strip.</li>
       <li><b>The hat is a skin 0.8 mm thick,</b> 16 mm from face to face. It clears the arms by about 1 mm each side so that it slides on.</li>
       <li><b>The battens are part of the hat.</b> It prints standing up, so a batten is a few layers printed dark. The band stands in front of the arm and hides the diodes at eye level.</li>
-      <li><b>Each tier is a white-floored box.</b> Light from the strip bounces off the arm above and the inside of the skin, and both faces glow, brightest at the foot.</li>
+      <li><b>Each tier is a shallow box.</b> Light from the strip shines up between two arms and out through the skin, and both faces glow, brightest at the foot. The arms are black, so they absorb light a white arm would have bounced back; the test prints show how much that costs.</li>
       <li><b>Some light passes between tiers,</b> through the gap that lets the hat slide. The bands will be a little softer than with a sealed box.</li>
     </ul>
   </div>
@@ -257,7 +257,7 @@ th { font-weight: 600; width: 44%; }
       <li><b>The boom carries it.</b> The hat's bottom rim stands in a groove 5 mm deep that runs round the top of the boom, so the boom takes the hat's whole weight (about 115 g) all the way round and stops it shifting sideways. The frame inside keeps it upright.</li>
       <li><b>The boom is a separate dark piece,</b> 243 × 21 mm and 8 mm tall, printed the way it stands, so the groove needs no supports. A plinth 6 mm tall under it is printed onto the deck. The mast's foot fills a slot through the two of them.</li>
       <li><b>It prints standing up,</b> 301 mm tall, in the shape it will have. The edge leans at most 41 degrees below the headboard, so it needs no supports there. The owner is confident of this print.</li>
-      <li><b>The battens and the headboard are colour changes by layer.</b> A dark vertical stripe over the mast would need a colour change within every layer, so the mast is left to show as a pale stripe.</li>
+      <li><b>The battens and the headboard are colour changes by layer.</b> The hat is translucent clear PETG with black bands. A printed stripe over the mast would need a colour change within every layer, so the hat has none; the black mast shows through the clear skin.</li>
       <li><b>What was given up:</b> the flat-on-the-bed finish of loose panels. Printed standing, the faces will show fine horizontal layer lines.</li>
       <li><b>What it replaces:</b> two frame shells, 40 loose panels in grooves, and a separate piece to close the edge. A printed rim, wrap-round panels and a pegged edge strip were each considered and set aside.</li>
     </ul>
@@ -720,7 +720,7 @@ th { font-weight: 600; width: 44%; }
   var cv = document.getElementById("model"), ctx = cv.getContext("2d");
   var state = { yaw: 0, pitch: 0.06, mode: "sails", hat: true };
   var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var WHITE = [232, 236, 239], DARK = [30, 41, 53], BASE = [96, 112, 126];
+  var WHITE = [232, 236, 239], DARK = [30, 41, 53], BASE = [226, 230, 233], BLACK = [24, 28, 33];
   var items = [];
   function yTop(k) { return P.baseH + H - P.tip - k * P.tier; }
   // c colours the box; cf and cb, if given, colour its +z and -z faces; skip names end faces to leave out
@@ -750,7 +750,7 @@ th { font-weight: 600; width: 44%; }
     }
   }
   function hull() {
-    var x0 = -P.hullL / 2, hh = P.hullH, S = STATIONS, DECK = [128, 142, 154], TOPS = [206, 214, 220], UNDER = [52, 70, 92];
+    var x0 = -P.hullL / 2, hh = P.hullH, S = STATIONS, DECK = [226, 230, 233], TOPS = [206, 214, 220], UNDER = [52, 70, 92];
     function side(v, sd, aft, col) {
       // the outward normal comes from the panel itself, so the curve of the hull shades as a curve
       var p = [v[1][0] - v[0][0], v[1][1] - v[0][1], v[1][2] - v[0][2]], q = [v[3][0] - v[0][0], v[3][1] - v[0][1], v[3][2] - v[0][2]];
@@ -785,15 +785,15 @@ th { font-weight: 600; width: 44%; }
     box(-100, 80, P.hullH, P.hullH + P.plinth, -hd - 2.5, hd + 2.5, BASE, null, "boom");
     slab(-121.5, 121.5, P.hullH + P.plinth, P.baseH, -hd - 2.5, hd + 2.5, DARK, null, "boom");
     // the frame: mast and arms in one piece, hidden when the hat is on
-    slab(-hw, hw, P.baseH, top - 3, -fd, fd, WHITE, null, "frame");   // the mast stops 3 mm short of the hat's top
+    slab(-hw, hw, P.baseH, top - 3, -fd, fd, BLACK, null, "frame");   // the mast stops 3 mm short of the hat's top
     for (var k = 0; k <= N; k++) {
       var yt = yTop(k), len = edge(yt) - hw - 4;
       [1, -1].forEach(function (sd) {
         var x0 = sd > 0 ? hw : -hw - len, x1 = sd > 0 ? hw + len : -hw;
-        if (k === 0) { slab(x0, x1, yt - P.armH, yt, -fd, fd, WHITE, null, "frame"); return; }
+        if (k === 0) { slab(x0, x1, yt - P.armH, yt, -fd, fd, BLACK, null, "frame"); return; }
         // below the top arm, each arm has a step for the strip, open towards the frame's open side
-        slab(x0, x1, yt - P.armH, yt, fd - 2.5, fd, WHITE, null, "frame");
-        slab(x0, x1, yt - P.armH, yt - P.rec, -fd, fd - 2.5, WHITE, null, "frame");
+        slab(x0, x1, yt - P.armH, yt, fd - 2.5, fd, BLACK, null, "frame");
+        slab(x0, x1, yt - P.armH, yt - P.rec, -fd, fd - 2.5, BLACK, null, "frame");
       });
     }
     // a run of the hat's edge between two heights: a flat run and a bevel to each face; lit, or coloured c
