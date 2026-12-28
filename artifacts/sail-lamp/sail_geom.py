@@ -25,6 +25,7 @@ MIN_SLOT_WALL = 0.4     # boom, between the tenon slot and the groove
 MIN_PILOT_EDGE = 3.0    # pilot hole to the channel and to the tenon's edge
 MIN_LIT = 15.0          # lit band between two dark bands
 CHAN_OVER = 1.0         # wire channel past the first strip step
+MIN_NOTCH_WALL = 6.0    # mast wall left under a wire notch, from the closed side
 
 
 def load_spec(path=None, overrides=None):
@@ -201,8 +202,12 @@ def band_table(spec, layer_h=0.2):
 # ---- the frame's rectangles and closed forms -----------------------------
 
 def frame_rects(spec):
-    """Rectangles (u0, v0, u1, v1). 'body' is extruded frame_d; 'cut' is cut
-    step_w deep from the open side."""
+    """Rectangles (u0, v0, u1, v1). 'body' is extruded frame_d. 'cut' is cut
+    step_w deep from the open side: the wire channel, then one strip step
+    per arm, which stops at the mast's side. 'notch' is cut only notch_w
+    deep: the wires' way through the mast wall from each step to the
+    channel. A step cut through the wall at full depth would leave the mast
+    standing on its back lip alone."""
     hm = spec["mast_w"] / 2
     body = [(-hm, 0.0, hm, _frame_top(spec)),
             (-spec["tenon_w"] / 2, -spec["tenon_l"], spec["tenon_w"] / 2, 0.0)]
@@ -211,15 +216,18 @@ def frame_rects(spec):
     # so its end never lies along a strip step's edge
     cut = [(-spec["chan_w"] / 2, -spec["tenon_l"], spec["chan_w"] / 2,
             min(first_stepped["v_bot"] + _tall(spec) + CHAN_OVER, _frame_top(spec)))]
+    notch, hc = [], spec["chan_w"] / 2
     for r in rows(spec):
         top_a = r["v_bot"] + spec["arm_h"]
         top_b = r["v_bot"] + spec["arm_h_b"]
         body.append((-hm - r["len"], r["v_bot"], -hm, top_a))
         body.append((hm, r["v_bot"], hm + r["len"], top_b))
         if r["stepped"]:
-            cut.append((-hm - r["len"], top_a - spec["step_d"], 0.0, top_a))
-            cut.append((0.0, top_b - spec["step_d_b"], hm + r["len"], top_b))
-    return {"body": body, "cut": cut}
+            cut.append((-hm - r["len"], top_a - spec["step_d"], -hm, top_a))
+            cut.append((hm, top_b - spec["step_d_b"], hm + r["len"], top_b))
+            notch.append((-hm, top_a - spec["step_d"], -hc, top_a))
+            notch.append((hc, top_b - spec["step_d_b"], hm, top_b))
+    return {"body": body, "cut": cut, "notch": notch}
 
 
 def rect_union_area(rects):
@@ -276,6 +284,7 @@ def expect(spec):
             - 2 * math.pi * (spec["pilot_d"] / 2) ** 2 * spec["boom_pilot_l"])
     return {"frame_body_mm3": rect_union_area(fr["body"]) * spec["frame_d"],
             "frame_cut_mm3": rect_union_area(fr["cut"]) * spec["step_w"],
+            "frame_notch_mm3": rect_union_area(fr["notch"]) * spec["notch_w"],
             "hat_solid_mm3": hat_solid,
             "hat_shell_mm3": t * surface,
             "boom_mm3": boom}
@@ -306,6 +315,8 @@ def check(spec):
             out.append("strip step on side %s leaves under %g mm of arm" % (side, MIN_WALL))
     if spec["step_w"] >= spec["frame_d"] - MIN_WALL:
         out.append("strip step leaves under %g mm of lip on the closed side" % MIN_WALL)
+    if spec["frame_d"] - spec["notch_w"] < MIN_NOTCH_WALL or spec["notch_w"] > spec["step_w"]:
+        out.append("wire notch leaves under %g mm of mast wall" % MIN_NOTCH_WALL)
     island = spec["hat_d"] - 2 * spec["skin"] - 2 * spec["groove_c"]
     if (island - spec["frame_d"] - 2 * spec["slot_c"]) / 2 < MIN_SLOT_WALL:
         out.append("tenon slot leaves under %g mm of boom beside the groove" % MIN_SLOT_WALL)

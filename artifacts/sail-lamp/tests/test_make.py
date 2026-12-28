@@ -8,7 +8,7 @@ import make_sail_lamp as m  # noqa: E402
 import sail_geom as g  # noqa: E402
 
 
-@pytest.mark.parametrize("part", ["frame"])
+@pytest.mark.parametrize("part", ["frame", "hat"])
 def test_generated_script_is_whole(part):
     text = m.render(part, g.load_spec(), part)
     compile(text, part + "_author.py", "exec")
@@ -45,3 +45,22 @@ def test_generator_refuses_an_unbuildable_spec(tmp_path, capsys):
     assert m.main(["frame", "--set", "tip_gap=2", "--out-dir", str(tmp_path)]) == 1
     assert "tip" in capsys.readouterr().out
     assert not list(tmp_path.iterdir())
+
+
+def test_hat_tables_follow_the_spec():
+    ns = {}
+    exec(m.render("hat", g.load_spec(), "hat").split("import adsk.core")[0], ns)
+    assert [p[0] for p in ns["PARAMS"]] == ["hat_d", "edge_r", "skin"]
+    assert ns["OUTLINE"][0] == pytest.approx((7.0, 301.0))
+    assert ns["OUTLINE"][-1] == pytest.approx((119.0, 11.0))
+    assert ns["EXPECT"]["bbox_mm"] == (238.0, 16.0, 301.0)
+    assert ns["EXPECT"]["no_overhang_below_mm"] == 281.0
+
+
+def test_hat_slice_and_layer_file(tmp_path):
+    assert m.main(["hat", "--t1", "--set", "skin=0.6", "--name", "t1_hat_06", "--out-dir", str(tmp_path)]) == 0
+    text = (tmp_path / "t1_hat_06_author.py").read_text(encoding="utf-8")
+    assert '("slice_z", "67 mm"' in text and '("skin", "0.6 mm"' in text
+    import json
+    layers = json.loads((tmp_path / "out" / "t1_hat_06_layers.json").read_text(encoding="utf-8"))
+    assert [c["z"] for c in layers["changes"]] == [11.0, 32.0, 38.0, 59.0, 65.0]

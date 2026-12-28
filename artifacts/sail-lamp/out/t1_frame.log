@@ -1,17 +1,18 @@
 SUCCESS=True
 --- message ---
 FH frame_body: 65320.19 (want 65320.19, +0.000%)
-FH frame_cut: 25699.98 (want 25699.97, +0.000%)
+FH frame_cut: 25144.23 (want 25144.22, +0.000%)
+FH frame_notch: 234.00 (want 234.00, -0.000%)
 FH t1_frame bbox: 231.00 x 69.50 x 12.00 mm
-FH_RESULT {"bbox_mm": [231.0, 69.5, 12.0], "faces": 53, "overhangs": 0, "part": "t1_frame", "volume_mm3": 39620.2}
+FH_RESULT {"bbox_mm": [231.0, 69.5, 12.0], "faces": 61, "overhangs": 0, "part": "t1_frame", "volume_mm3": 39942.0}
 FH_CHECK1 {"c":"constraints","s":"pass"}
 FH_CHECK1 {"c":"timeline","s":"pass"}
 FH_CHECK1 {"c":"interference","s":"skip","why":"fewer_than_two_bodies"}
 FH_CHECK1 {"c":"clearance","s":"skip","why":"none_declared"}
-FH_GUARD1 {"restore":{"frame_d":"12 mm","mast_w":"14 mm","chan_w":"8 mm","step_w":"9.5 mm","arm_h":"6 mm","arm_h_b":"7.5 mm","step_d":"2.5 mm","step_d_b":"4 mm","tier_pitch":"27 mm","tenon_l":"8 mm","tenon_w":"30 mm","len_09":"105.4587 mm","len_10":"107.6990 mm","len_11":"108.4978 mm","head_l":"arm_h_b","frame_l":"head_l + 2 * tier_pitch + tenon_l"}}
+FH_GUARD1 {"restore":{"frame_d":"12 mm","mast_w":"14 mm","chan_w":"8 mm","step_w":"9.5 mm","notch_w":"4 mm","arm_h":"6 mm","arm_h_b":"7.5 mm","step_d":"2.5 mm","step_d_b":"4 mm","tier_pitch":"27 mm","tenon_l":"8 mm","tenon_w":"30 mm","len_09":"105.4587 mm","len_10":"107.6990 mm","len_11":"108.4978 mm","head_l":"arm_h_b","frame_l":"head_l + 2 * tier_pitch + tenon_l"}}
 FH_GUARD1 {"restore":"released"}
 FH_CHECK1 {"c":"liveness","s":"pass"}
-FH_VERDICT1 {"v":1,"status":"pass_partial","attempt":1,"units":"mm","checks":{"constraints":"pass","timeline":"pass","interference":"skip","clearance":"skip","liveness":"pass"},"model":{"bodies":1,"volume_mm3":39620.21,"bbox_mm":[230.996,69.5,12],"origin_mm":[-115.498,-69.5,0]},"stats":{"timeline":13,"params":16,"sec":5},"skipped":{"interference":"fewer_than_two_bodies","clearance":"none_declared"}}
+FH_VERDICT1 {"v":1,"status":"pass_partial","attempt":1,"units":"mm","checks":{"constraints":"pass","timeline":"pass","interference":"skip","clearance":"skip","liveness":"pass"},"model":{"bodies":1,"volume_mm3":39941.96,"bbox_mm":[230.996,69.5,12],"origin_mm":[-115.498,-69.5,0]},"stats":{"timeline":17,"params":17,"sec":6.9},"skipped":{"interference":"fewer_than_two_bodies","clearance":"none_declared"}}
 
 --- error ---
 

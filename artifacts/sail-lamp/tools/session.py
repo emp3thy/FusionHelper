@@ -5,6 +5,9 @@ part builds, so they carry no verification stub.
     python tools/session.py newdoc
     python tools/session.py run <bundled.py>        log saved beside it as .log
     python tools/session.py shot <out.png> <front|back|top|below|iso>
+    python tools/session.py docs                    every open document and what it holds
+    python tools/session.py close <body> <mm3>      close never-saved documents holding only
+                                                    that body at that volume (a superseded build)
 """
 import sys
 from pathlib import Path
@@ -37,6 +40,25 @@ def run(_context: str):
     des = adsk.fusion.Design.cast(app.activeProduct)
     des.designType = adsk.fusion.DesignTypes.ParametricDesignType
     print("FH_RESULT new doc", doc.name, "bodies", des.rootComponent.bRepBodies.count)
+'''
+
+DOCS = '''
+import adsk.core, adsk.fusion, json
+CLOSE = %r
+def run(_context: str):
+    app = adsk.core.Application.get()
+    rows, doomed = [], []
+    for doc in app.documents:
+        des = adsk.fusion.Design.cast(doc.products.itemByProductType("DesignProductType"))
+        bodies = [(b.name, round(b.volume * 1000, 1)) for b in des.rootComponent.bRepBodies] if des else None
+        rows.append({"name": doc.name, "saved": doc.isSaved, "bodies": bodies})
+        if (CLOSE and not doc.isSaved and bodies and len(bodies) == 1
+                and bodies[0][0] == CLOSE[0] and abs(bodies[0][1] - CLOSE[1]) < 0.5):
+            doomed.append(doc)
+    for doc in doomed:
+        doc.close(False)
+        adsk.doEvents()
+    print("FH_RESULT " + json.dumps({"closed": len(doomed), "open": app.documents.count, "docs": rows}))
 '''
 
 # eye direction (from the part's centre) and up vector, per view
@@ -104,6 +126,10 @@ def main():
         out.parent.mkdir(parents=True, exist_ok=True)
         eye, up = VIEWS[sys.argv[3] if len(sys.argv) > 3 else "iso"]
         text = SHOT % (eye, up, out)
+    elif cmd == "docs":
+        text = DOCS % (None,)
+    elif cmd == "close":
+        text = DOCS % ((sys.argv[2], float(sys.argv[3])),)
     else:
         text = {"probe": PROBE, "newdoc": NEWDOC}[cmd]
     r = c.execute(text)

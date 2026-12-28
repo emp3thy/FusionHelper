@@ -186,7 +186,8 @@ shallower than 45 degrees and the proportions in 5.2 hold.
 | Arm section | 6 mm tall x 12 mm deep | Hidden behind a dark band of the hat |
 | Strip step in arm top face | About 2.5 mm deep, 9.5 mm wide | Open towards the frame's open side, so nothing overhangs in the flat print; a lip 2.5 mm wide stands along the closed side. The strip lies about in the middle of the lamp's depth. Test T1 compares 2.5 mm with 4 mm, which needs a taller arm |
 | Return wire | Beside the strip, on the step | Towards the open side. Designer's call |
-| Mast section | 14 mm wide x 12 mm deep | A wire channel open on the frame's open side |
+| Mast section | 14 mm wide x 12 mm deep | A wire channel 8 mm wide and 9.5 mm deep, open on the frame's open side, between two 3 mm side walls that run the mast's whole length |
+| Wire notch at each strip | 3 mm long x 4 mm deep, as tall as the strip step | The strip step stops at the mast's side. The strip's wires cross the mast wall through this notch, which leaves 8 mm of wall under it. The owner's question on 2026-12-28: a step cut through the wall at full depth left the mast joined only by its 2.5 mm back at every arm |
 | Mast tip above tier 1 | 20 mm | Inside the hat's headboard |
 | Mast tenon | 14 mm long, 30 mm wide | Wider than the mast, to make room for the bolt beside the wire channel; hidden in the boom. Fills a slot through the boom and plinth and stands on the deck lid; held by one M3 bolt from under the deck |
 | Fixings | M3 bolts, none visible | Owner's decision. Mast to deck and boom to plinth: up through the deck lid from underneath. Deck to hull: up from the underside of the hull |

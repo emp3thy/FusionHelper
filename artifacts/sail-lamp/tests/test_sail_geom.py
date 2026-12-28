@@ -110,3 +110,20 @@ def test_every_t1_outcome_is_buildable(pitch, step, skin, band):
 def test_check_names_what_is_wrong(spec):
     assert any("bed" in m for m in g.check(g.load_spec(overrides={"tier_pitch": 30.0})))
     assert any("channel" in m for m in g.check(g.load_spec(overrides={"chan_w": 12.0})))
+
+
+def test_mast_keeps_its_walls_at_every_arm(spec):
+    # The deep cut (channel and strip steps) must not cross the mast's side
+    # walls: that left the mast hanging on its 2.5 mm back lip at each arm.
+    fr = g.frame_rects(spec)
+    wall_in, wall_out = spec["chan_w"] / 2, spec["mast_w"] / 2
+    for u0, _v0, u1, _v1 in fr["cut"][1:]:
+        assert min(abs(u0), abs(u1)) >= wall_out - 1e-9
+    assert len(fr["notch"]) == 20                      # one wire notch per strip
+    for u0, v0, u1, v1 in fr["notch"]:
+        assert sorted((abs(u0), abs(u1))) == [wall_in, wall_out]
+        assert v1 - v0 == pytest.approx(2.5)
+    e = g.expect(spec)
+    assert e["frame_notch_mm3"] == pytest.approx(20 * 3.0 * 2.5 * 4.0)
+    assert spec["frame_d"] - spec["notch_w"] >= 8.0    # wall left under each notch
+    assert any("notch" in m for m in g.check(g.load_spec(overrides={"notch_w": 7.0})))

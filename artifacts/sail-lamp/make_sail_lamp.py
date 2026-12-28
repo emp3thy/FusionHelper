@@ -26,7 +26,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import sail_geom as g  # noqa: E402
 
-PARTS = ("frame",)
+PARTS = ("frame", "hat")
 LAP = "1 mm"          # how far rectangles overlap, so no two edges coincide
 
 
@@ -46,6 +46,7 @@ def frame_tables(spec):
         ("mast_w", mm(spec["mast_w"]), "mm", "mast width"),
         ("chan_w", mm(spec["chan_w"]), "mm", "wire channel width"),
         ("step_w", mm(spec["step_w"]), "mm", "depth of channel and strip steps from the open side"),
+        ("notch_w", mm(spec["notch_w"]), "mm", "depth of the wire notches through the mast wall"),
         ("arm_h", mm(spec["arm_h"]), "mm", "arm height, side A"),
         ("arm_h_b", mm(spec["arm_h_b"]), "mm", "arm height, side B"),
         ("step_d", mm(spec["step_d"]), "mm", "strip step depth into the arm's top, side A"),
@@ -85,7 +86,11 @@ def frame_tables(spec):
         ("0 mm", "tenon_w / 2",
          "0 mm - ( frame_l - ( tenon_l + %s ) / 2 )" % LAP, "( tenon_l + %s ) / 2" % LAP),
     ]
-    arms_a, arms_b, cut_a, cut_b = [], [], [], []
+    arms_a, arms_b, cut_a, cut_b, notch_a, notch_b = [], [], [], [], [], []
+    # a strip step runs from the arm's tip to the mast's side; a notch crosses the mast wall
+    scx, shx = "mast_w / 2 + %s / 2", "%s / 2"
+    ncx = "( mast_w / 2 + chan_w / 2 ) / 2"
+    nhx = "( mast_w / 2 - chan_w / 2 ) / 2 + %s" % LAP
     for r in rows:
         ln, d = "len_%02d" % r["i"], down(r["i"])
         cx = "( mast_w / 2 + %s + %s ) / 2" % (ln, LAP)
@@ -93,10 +98,12 @@ def frame_tables(spec):
         arms_a.append(("0 mm - " + cx, hx, "0 mm - ( %s - arm_h / 2 )" % d, "arm_h / 2"))
         arms_b.append((cx, hx, "0 mm - ( %s - arm_h_b / 2 )" % d, "arm_h_b / 2"))
         if r["stepped"]:
-            cut_a.append(("0 mm - " + cx, hx,
-                          "0 mm - ( %s - arm_h + step_d / 2 )" % d, "step_d / 2"))
-            cut_b.append((cx, hx,
-                          "0 mm - ( %s - arm_h_b + step_d_b / 2 )" % d, "step_d_b / 2"))
+            ya = ("0 mm - ( %s - arm_h + step_d / 2 )" % d, "step_d / 2")
+            yb = ("0 mm - ( %s - arm_h_b + step_d_b / 2 )" % d, "step_d_b / 2")
+            cut_a.append(("0 mm - ( %s )" % (scx % ln), shx % ln) + ya)
+            cut_b.append((scx % ln, shx % ln) + yb)
+            notch_a.append(("0 mm - " + ncx, nhx) + ya)
+            notch_b.append((ncx, nhx) + yb)
     # the channel runs from the tenon's foot to LAP above the top edge of the first stepped crossbar
     chan_top = "( %s - %s - %s )" % (down(max(first, 2)), tall, LAP)
     cut_spine = [("0 mm", "chan_w / 2",
@@ -105,30 +112,77 @@ def frame_tables(spec):
     e = g.expect(spec)
     expect = {"frame_body_mm3": round(e["frame_body_mm3"], 3),
               "frame_cut_mm3": round(e["frame_cut_mm3"], 3),
+              "frame_notch_mm3": round(e["frame_notch_mm3"], 3),
               "bbox_mm": g.frame_bbox(spec)}
     if spec["mast_bolt"]:
         pilot = {"u": "bolt_u", "z": "frame_d / 2", "dia": "pilot_d", "depth": "pilot_l"}
         expect["pilot_mm3"] = round(math.pi * (spec["pilot_d"] / 2) ** 2 * spec["pilot_l"], 3)
     tables = [("SPINE_RECTS", tuple(spine)), ("ARMS_A_RECTS", tuple(arms_a)),
               ("ARMS_B_RECTS", tuple(arms_b)), ("CUT_SPINE_RECTS", tuple(cut_spine)),
-              ("CUT_A_RECTS", tuple(cut_a)), ("CUT_B_RECTS", tuple(cut_b)), ("PILOT", pilot)]
+              ("CUT_A_RECTS", tuple(cut_a)), ("CUT_B_RECTS", tuple(cut_b)),
+              ("NOTCH_A_RECTS", tuple(notch_a)), ("NOTCH_B_RECTS", tuple(notch_b)),
+              ("PILOT", pilot)]
     opts = {"max_bodies": 4, "liveness_budget_s": 300}
     return params, tables, expect, opts
 
 
-TABLES = {"frame": frame_tables}
+# ---- hat -----------------------------------------------------------------
+
+def hat_tables(spec):
+    sliced = spec.get("slice_v") is not None
+    params = [
+        ("hat_d", mm(spec["hat_d"]), "mm", "face to face"),
+        ("edge_r", mm(spec["edge_r"]), "mm", "round on the edge of each face"),
+        ("skin", mm(spec["skin"]), "mm", "shell thickness, measured inward"),
+    ]
+    if sliced:
+        params.append(("slice_z", mm(spec["skirt"] + spec["slice_v"]), "mm",
+                       "top of the test slice above the bed"))
+    e = g.expect(spec)
+    w, d, h = g.hat_bbox(spec)
+    full_top = spec["skirt"] + g.sail_h(spec)
+    expect = {"hat_solid_mm3": round(e["hat_solid_mm3"], 3),
+              "hat_shell_mm3": round(e["hat_shell_mm3"], 3),
+              "bbox_mm": (w, d, h),
+              "no_overhang_below_mm": h if sliced else full_top - spec["head_h"]}
+    outline = tuple((round(u, 4), round(z, 4)) for u, z in g.outline_pts(spec))
+    tables = [("OUTLINE", outline), ("SLICED", sliced)]
+    opts = {"max_bodies": 4, "liveness_budget_s": 120}
+    return params, tables, expect, opts
+
+
+def hat_layers(spec, layer_h=0.2):
+    """Where the slicer changes filament: heights above the bed. The print
+    starts in the dark filament."""
+    table = g.band_table(spec, layer_h)
+    return {"layer_h": layer_h, "start": table[0][2], "height": table[-1][1],
+            "changes": [{"z": z0, "to": kind} for z0, _z1, kind in table[1:]]}
+
+
+TABLES = {"frame": frame_tables, "hat": hat_tables}
 
 
 # ---- rendering -----------------------------------------------------------
 
+def _py(v):
+    """A Python literal, strings in double quotes."""
+    if isinstance(v, str):
+        return json.dumps(v)
+    if isinstance(v, (tuple, list)):
+        inner = ", ".join(_py(x) for x in v)
+        return "(%s%s)" % (inner, "," if len(v) == 1 else "")
+    if isinstance(v, dict):
+        return "{%s}" % ", ".join("%s: %s" % (_py(k), _py(x)) for k, x in v.items())
+    return repr(v)
+
+
 def _literal(name, value):
     if isinstance(value, (tuple, list)) and value and isinstance(value[0], (tuple, list)):
-        body = "".join("    %r,\n" % (tuple(v),) for v in value)
-        return "%s = (\n%s)\n" % (name, body)
+        return "%s = (\n%s)\n" % (name, "".join("    %s,\n" % _py(v) for v in value))
     if isinstance(value, dict):
-        body = "".join("    %r: %r,\n" % kv for kv in value.items())
-        return "%s = {\n%s}\n" % (name, body)
-    return "%s = %r\n" % (name, value)
+        return "%s = {\n%s}\n" % (name, "".join(
+            "    %s: %s,\n" % (_py(k), _py(v)) for k, v in value.items()))
+    return "%s = %s\n" % (name, _py(value))
 
 
 def render(part, spec, name):
@@ -140,11 +194,11 @@ def render(part, spec, name):
            'sail_geom.py; the build logic after them is parts/common_part.py and\n'
            'parts/%s_part.py, pasted in.\n"""\n' % (part, name, part, part),
            "FH_ATTEMPT = 1\n",
-           "FH_OPTS = %r\n" % (opts,),
+           "FH_OPTS = %s\n" % _py(opts),
            "INTERFERENCE_ALLOWED = []\n",
            "CLEARANCES = []\n",
            "EXPECT_DEAD = []\n",
-           "NAME = %r\n" % name,
+           "NAME = %s\n" % _py(name),
            _literal("SPEC", spec),
            "# (name, expression, unit, note)\n",
            _literal("PARAMS", tuple(params))]
@@ -189,6 +243,11 @@ def main(argv=None):
         path = out_dir / ("%s_author.py" % name)
         path.write_text(render(a.part, spec, name), encoding="utf-8", newline="\n")
         print("wrote", path)
+    if a.part == "hat":
+        layers = out_dir / "out" / ("%s_layers.json" % name)
+        layers.parent.mkdir(parents=True, exist_ok=True)
+        layers.write_text(json.dumps(hat_layers(spec), indent=1) + "\n", encoding="utf-8", newline="\n")
+        print("wrote", layers)
     return 0
 
 

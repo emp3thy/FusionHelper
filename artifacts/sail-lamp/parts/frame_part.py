@@ -35,7 +35,8 @@ def run(_context: str):
         f.name = name + "_join"
     expect_close("frame_body", mm3(body), EXPECT["frame_body_mm3"], 0.002)
 
-    # ---- wire channel and strip steps: one depth, from the open side -----
+    # ---- wire channel and strip steps: one depth, from the open side. A
+    # step stops at the mast's side, so the mast keeps its walls -----------
     open_side = ctx.plane_at_z("frame_d", "open_side")
     solid = mm3(body)
     for name, rects in (("frame_cut_spine", CUT_SPINE_RECTS),
@@ -45,6 +46,15 @@ def run(_context: str):
         f = ctx.blind_cut(ctx.all_profiles(sk), "step_w", [body], "open_cut")
         f.name = name
     expect_close("frame_cut", solid - mm3(body), EXPECT["frame_cut_mm3"], 0.002)
+
+    # ---- wire notches: shallow, through the mast wall from step to channel
+    solid = mm3(body)
+    for name, rects in (("frame_notch_a", NOTCH_A_RECTS), ("frame_notch_b", NOTCH_B_RECTS)):
+        adsk.doEvents()
+        sk = rect_sketch(ctx, open_side, name, depth_cm, rects)
+        f = ctx.blind_cut(ctx.all_profiles(sk), "notch_w", [body], "open_cut")
+        f.name = name
+    expect_close("frame_notch", solid - mm3(body), EXPECT["frame_notch_mm3"], 0.002)
 
     # ---- pilot hole for the mast bolt, up from the tenon's foot ----------
     if PILOT is not None:

@@ -6,104 +6,117 @@ sail_geom.py; the build logic after them is parts/common_part.py and
 parts/frame_part.py, pasted in.
 """
 FH_ATTEMPT = 1
-FH_OPTS = {'max_bodies': 4, 'liveness_budget_s': 300}
+FH_OPTS = {"max_bodies": 4, "liveness_budget_s": 300}
 INTERFERENCE_ALLOWED = []
 CLEARANCES = []
 EXPECT_DEAD = []
-NAME = 't1_frame'
+NAME = "t1_frame"
 SPEC = {
-    'pitch': 16.67,
-    'tiers': 10,
-    'tier_pitch': 27.0,
-    'tip_l': 20.0,
-    'foot_w': 112.0,
-    'curve_exp': 0.6,
-    'margin': 4.0,
-    'frame_d': 12.0,
-    'mast_w': 14.0,
-    'chan_w': 8.0,
-    'arm_h': 6.0,
-    'arm_h_b': 7.5,
-    'step_d': 2.5,
-    'step_d_b': 4.0,
-    'step_w': 9.5,
-    'tip_gap': 3.5,
-    'tenon_l': 8.0,
-    'tenon_w': 30.0,
-    'first_row': 9,
-    'mast_bolt': False,
-    'bolt_u': 10.0,
-    'pilot_d': 2.6,
-    'pilot_l': 11.0,
-    'skin': 0.8,
-    'hat_d': 16.0,
-    'edge_r': 4.0,
-    'skirt': 5.0,
-    'band_h': 6.0,
-    'head_h': 20.0,
-    'slice_v': 62.0,
-    'boom_l': 243.0,
-    'boom_w': 21.0,
-    'boom_h': 8.0,
-    'boom_r': 6.5,
-    'groove_c': 0.3,
-    'groove_d': 5.0,
-    'slot_c': 0.2,
-    'boom_bolt_off': 60.0,
-    'boom_pilot_l': 6.0,
-    'bed': [305.0, 320.0, 325.0],
+    "pitch": 16.67,
+    "tiers": 10,
+    "tier_pitch": 27.0,
+    "tip_l": 20.0,
+    "foot_w": 112.0,
+    "curve_exp": 0.6,
+    "margin": 4.0,
+    "frame_d": 12.0,
+    "mast_w": 14.0,
+    "chan_w": 8.0,
+    "arm_h": 6.0,
+    "arm_h_b": 7.5,
+    "step_d": 2.5,
+    "step_d_b": 4.0,
+    "step_w": 9.5,
+    "notch_w": 4.0,
+    "tip_gap": 3.5,
+    "tenon_l": 8.0,
+    "tenon_w": 30.0,
+    "first_row": 9,
+    "mast_bolt": False,
+    "bolt_u": 10.0,
+    "pilot_d": 2.6,
+    "pilot_l": 11.0,
+    "skin": 0.8,
+    "hat_d": 16.0,
+    "edge_r": 4.0,
+    "skirt": 5.0,
+    "band_h": 6.0,
+    "head_h": 20.0,
+    "slice_v": 62.0,
+    "boom_l": 243.0,
+    "boom_w": 21.0,
+    "boom_h": 8.0,
+    "boom_r": 6.5,
+    "groove_c": 0.3,
+    "groove_d": 5.0,
+    "slot_c": 0.2,
+    "boom_bolt_off": 60.0,
+    "boom_pilot_l": 6.0,
+    "bed": (305.0, 320.0, 325.0),
 }
 # (name, expression, unit, note)
 PARAMS = (
-    ('frame_d', '12 mm', 'mm', "depth of mast and arms; the print's height"),
-    ('mast_w', '14 mm', 'mm', 'mast width'),
-    ('chan_w', '8 mm', 'mm', 'wire channel width'),
-    ('step_w', '9.5 mm', 'mm', 'depth of channel and strip steps from the open side'),
-    ('arm_h', '6 mm', 'mm', 'arm height, side A'),
-    ('arm_h_b', '7.5 mm', 'mm', 'arm height, side B'),
-    ('step_d', '2.5 mm', 'mm', "strip step depth into the arm's top, side A"),
-    ('step_d_b', '4 mm', 'mm', 'strip step depth, side B'),
-    ('tier_pitch', '27 mm', 'mm', 'arm to arm'),
-    ('tenon_l', '8 mm', 'mm', "tenon length below the sail's foot"),
-    ('tenon_w', '30 mm', 'mm', 'tenon width'),
-    ('len_09', '105.4587 mm', 'mm', "arm 9 length from the mast's side; generated from the outline"),
-    ('len_10', '107.6990 mm', 'mm', "arm 10 length from the mast's side; generated from the outline"),
-    ('len_11', '108.4978 mm', 'mm', "arm 11 length from the mast's side; generated from the outline"),
-    ('head_l', 'arm_h_b', 'mm', "mast top down to the first crossbar's bottom edge"),
-    ('frame_l', 'head_l + 2 * tier_pitch + tenon_l', 'mm', "mast top down to the tenon's foot"),
+    ("frame_d", "12 mm", "mm", "depth of mast and arms; the print's height"),
+    ("mast_w", "14 mm", "mm", "mast width"),
+    ("chan_w", "8 mm", "mm", "wire channel width"),
+    ("step_w", "9.5 mm", "mm", "depth of channel and strip steps from the open side"),
+    ("notch_w", "4 mm", "mm", "depth of the wire notches through the mast wall"),
+    ("arm_h", "6 mm", "mm", "arm height, side A"),
+    ("arm_h_b", "7.5 mm", "mm", "arm height, side B"),
+    ("step_d", "2.5 mm", "mm", "strip step depth into the arm's top, side A"),
+    ("step_d_b", "4 mm", "mm", "strip step depth, side B"),
+    ("tier_pitch", "27 mm", "mm", "arm to arm"),
+    ("tenon_l", "8 mm", "mm", "tenon length below the sail's foot"),
+    ("tenon_w", "30 mm", "mm", "tenon width"),
+    ("len_09", "105.4587 mm", "mm", "arm 9 length from the mast's side; generated from the outline"),
+    ("len_10", "107.6990 mm", "mm", "arm 10 length from the mast's side; generated from the outline"),
+    ("len_11", "108.4978 mm", "mm", "arm 11 length from the mast's side; generated from the outline"),
+    ("head_l", "arm_h_b", "mm", "mast top down to the first crossbar's bottom edge"),
+    ("frame_l", "head_l + 2 * tier_pitch + tenon_l", "mm", "mast top down to the tenon's foot"),
 )
 SPINE_RECTS = (
-    ('0 mm', 'mast_w / 2', '0 mm - ( frame_l - tenon_l + 1 mm ) / 2', '( frame_l - tenon_l + 1 mm ) / 2'),
-    ('0 mm', 'tenon_w / 2', '0 mm - ( frame_l - ( tenon_l + 1 mm ) / 2 )', '( tenon_l + 1 mm ) / 2'),
+    ("0 mm", "mast_w / 2", "0 mm - ( frame_l - tenon_l + 1 mm ) / 2", "( frame_l - tenon_l + 1 mm ) / 2"),
+    ("0 mm", "tenon_w / 2", "0 mm - ( frame_l - ( tenon_l + 1 mm ) / 2 )", "( tenon_l + 1 mm ) / 2"),
 )
 ARMS_A_RECTS = (
-    ('0 mm - ( mast_w / 2 + len_09 + 1 mm ) / 2', '( mast_w / 2 + len_09 - 1 mm ) / 2', '0 mm - ( head_l - arm_h / 2 )', 'arm_h / 2'),
-    ('0 mm - ( mast_w / 2 + len_10 + 1 mm ) / 2', '( mast_w / 2 + len_10 - 1 mm ) / 2', '0 mm - ( head_l + 1 * tier_pitch - arm_h / 2 )', 'arm_h / 2'),
-    ('0 mm - ( mast_w / 2 + len_11 + 1 mm ) / 2', '( mast_w / 2 + len_11 - 1 mm ) / 2', '0 mm - ( head_l + 2 * tier_pitch - arm_h / 2 )', 'arm_h / 2'),
+    ("0 mm - ( mast_w / 2 + len_09 + 1 mm ) / 2", "( mast_w / 2 + len_09 - 1 mm ) / 2", "0 mm - ( head_l - arm_h / 2 )", "arm_h / 2"),
+    ("0 mm - ( mast_w / 2 + len_10 + 1 mm ) / 2", "( mast_w / 2 + len_10 - 1 mm ) / 2", "0 mm - ( head_l + 1 * tier_pitch - arm_h / 2 )", "arm_h / 2"),
+    ("0 mm - ( mast_w / 2 + len_11 + 1 mm ) / 2", "( mast_w / 2 + len_11 - 1 mm ) / 2", "0 mm - ( head_l + 2 * tier_pitch - arm_h / 2 )", "arm_h / 2"),
 )
 ARMS_B_RECTS = (
-    ('( mast_w / 2 + len_09 + 1 mm ) / 2', '( mast_w / 2 + len_09 - 1 mm ) / 2', '0 mm - ( head_l - arm_h_b / 2 )', 'arm_h_b / 2'),
-    ('( mast_w / 2 + len_10 + 1 mm ) / 2', '( mast_w / 2 + len_10 - 1 mm ) / 2', '0 mm - ( head_l + 1 * tier_pitch - arm_h_b / 2 )', 'arm_h_b / 2'),
-    ('( mast_w / 2 + len_11 + 1 mm ) / 2', '( mast_w / 2 + len_11 - 1 mm ) / 2', '0 mm - ( head_l + 2 * tier_pitch - arm_h_b / 2 )', 'arm_h_b / 2'),
+    ("( mast_w / 2 + len_09 + 1 mm ) / 2", "( mast_w / 2 + len_09 - 1 mm ) / 2", "0 mm - ( head_l - arm_h_b / 2 )", "arm_h_b / 2"),
+    ("( mast_w / 2 + len_10 + 1 mm ) / 2", "( mast_w / 2 + len_10 - 1 mm ) / 2", "0 mm - ( head_l + 1 * tier_pitch - arm_h_b / 2 )", "arm_h_b / 2"),
+    ("( mast_w / 2 + len_11 + 1 mm ) / 2", "( mast_w / 2 + len_11 - 1 mm ) / 2", "0 mm - ( head_l + 2 * tier_pitch - arm_h_b / 2 )", "arm_h_b / 2"),
 )
 CUT_SPINE_RECTS = (
-    ('0 mm', 'chan_w / 2', '0 mm - ( frame_l + ( head_l - arm_h_b - 1 mm ) ) / 2', '( frame_l - ( head_l - arm_h_b - 1 mm ) ) / 2'),
+    ("0 mm", "chan_w / 2", "0 mm - ( frame_l + ( head_l - arm_h_b - 1 mm ) ) / 2", "( frame_l - ( head_l - arm_h_b - 1 mm ) ) / 2"),
 )
 CUT_A_RECTS = (
-    ('0 mm - ( mast_w / 2 + len_09 + 1 mm ) / 2', '( mast_w / 2 + len_09 - 1 mm ) / 2', '0 mm - ( head_l - arm_h + step_d / 2 )', 'step_d / 2'),
-    ('0 mm - ( mast_w / 2 + len_10 + 1 mm ) / 2', '( mast_w / 2 + len_10 - 1 mm ) / 2', '0 mm - ( head_l + 1 * tier_pitch - arm_h + step_d / 2 )', 'step_d / 2'),
-    ('0 mm - ( mast_w / 2 + len_11 + 1 mm ) / 2', '( mast_w / 2 + len_11 - 1 mm ) / 2', '0 mm - ( head_l + 2 * tier_pitch - arm_h + step_d / 2 )', 'step_d / 2'),
+    ("0 mm - ( mast_w / 2 + len_09 / 2 )", "len_09 / 2", "0 mm - ( head_l - arm_h + step_d / 2 )", "step_d / 2"),
+    ("0 mm - ( mast_w / 2 + len_10 / 2 )", "len_10 / 2", "0 mm - ( head_l + 1 * tier_pitch - arm_h + step_d / 2 )", "step_d / 2"),
+    ("0 mm - ( mast_w / 2 + len_11 / 2 )", "len_11 / 2", "0 mm - ( head_l + 2 * tier_pitch - arm_h + step_d / 2 )", "step_d / 2"),
 )
 CUT_B_RECTS = (
-    ('( mast_w / 2 + len_09 + 1 mm ) / 2', '( mast_w / 2 + len_09 - 1 mm ) / 2', '0 mm - ( head_l - arm_h_b + step_d_b / 2 )', 'step_d_b / 2'),
-    ('( mast_w / 2 + len_10 + 1 mm ) / 2', '( mast_w / 2 + len_10 - 1 mm ) / 2', '0 mm - ( head_l + 1 * tier_pitch - arm_h_b + step_d_b / 2 )', 'step_d_b / 2'),
-    ('( mast_w / 2 + len_11 + 1 mm ) / 2', '( mast_w / 2 + len_11 - 1 mm ) / 2', '0 mm - ( head_l + 2 * tier_pitch - arm_h_b + step_d_b / 2 )', 'step_d_b / 2'),
+    ("mast_w / 2 + len_09 / 2", "len_09 / 2", "0 mm - ( head_l - arm_h_b + step_d_b / 2 )", "step_d_b / 2"),
+    ("mast_w / 2 + len_10 / 2", "len_10 / 2", "0 mm - ( head_l + 1 * tier_pitch - arm_h_b + step_d_b / 2 )", "step_d_b / 2"),
+    ("mast_w / 2 + len_11 / 2", "len_11 / 2", "0 mm - ( head_l + 2 * tier_pitch - arm_h_b + step_d_b / 2 )", "step_d_b / 2"),
+)
+NOTCH_A_RECTS = (
+    ("0 mm - ( mast_w / 2 + chan_w / 2 ) / 2", "( mast_w / 2 - chan_w / 2 ) / 2 + 1 mm", "0 mm - ( head_l - arm_h + step_d / 2 )", "step_d / 2"),
+    ("0 mm - ( mast_w / 2 + chan_w / 2 ) / 2", "( mast_w / 2 - chan_w / 2 ) / 2 + 1 mm", "0 mm - ( head_l + 1 * tier_pitch - arm_h + step_d / 2 )", "step_d / 2"),
+    ("0 mm - ( mast_w / 2 + chan_w / 2 ) / 2", "( mast_w / 2 - chan_w / 2 ) / 2 + 1 mm", "0 mm - ( head_l + 2 * tier_pitch - arm_h + step_d / 2 )", "step_d / 2"),
+)
+NOTCH_B_RECTS = (
+    ("( mast_w / 2 + chan_w / 2 ) / 2", "( mast_w / 2 - chan_w / 2 ) / 2 + 1 mm", "0 mm - ( head_l - arm_h_b + step_d_b / 2 )", "step_d_b / 2"),
+    ("( mast_w / 2 + chan_w / 2 ) / 2", "( mast_w / 2 - chan_w / 2 ) / 2 + 1 mm", "0 mm - ( head_l + 1 * tier_pitch - arm_h_b + step_d_b / 2 )", "step_d_b / 2"),
+    ("( mast_w / 2 + chan_w / 2 ) / 2", "( mast_w / 2 - chan_w / 2 ) / 2 + 1 mm", "0 mm - ( head_l + 2 * tier_pitch - arm_h_b + step_d_b / 2 )", "step_d_b / 2"),
 )
 PILOT = None
 EXPECT = {
-    'frame_body_mm3': 65320.186,
-    'frame_cut_mm3': 25699.975,
-    'bbox_mm': (231.0, 69.5, 12.0),
+    "frame_body_mm3": 65320.186,
+    "frame_cut_mm3": 25144.225,
+    "frame_notch_mm3": 234.0,
+    "bbox_mm": (231.0, 69.5, 12.0),
 }
 
 import adsk.core
@@ -216,24 +229,27 @@ def fix_all(sk):
             adsk.doEvents()
 
 
-def face_normals(face):
-    """Nine sampled normals of a face."""
+def face_samples(face, nu=3, nv=3):
+    """(point, normal) pairs sampled over a face's parametric range."""
     evl = face.evaluator
     pr = evl.parametricRange()
     lo, hi = pr.minPoint, pr.maxPoint  # pyright: ignore[reportAttributeAccessIssue]  -- runtime returns the range itself, measured (api-recipes)
     pts = []
-    for tu in (0.15, 0.5, 0.85):
-        for tv in (0.15, 0.5, 0.85):
-            pts.append(adsk.core.Point2D.create(lo.x + (hi.x - lo.x) * tu,
-                                                lo.y + (hi.y - lo.y) * tv))
-    res = evl.getNormalsAtParameters(pts)
-    return res[1] or []
+    for i in range(nu):
+        for j in range(nv):
+            pts.append(adsk.core.Point2D.create(
+                lo.x + (hi.x - lo.x) * (i + 0.5) / nu,
+                lo.y + (hi.y - lo.y) * (j + 0.5) / nv))
+    normals = evl.getNormalsAtParameters(pts)[1] or []
+    points = evl.getPointsAtParameters(pts)[1] or []
+    return list(zip(points, normals))
 
 
-def downward_faces(body, z_min_mm, z_max_mm):
-    """Faces that would print as an overhang past 45 degrees: a sampled
-    normal below OVERHANG_LIMIT in z, the face lying between the two
-    heights. Faces on the bed and small bores are left out."""
+def downward_faces(body, z_min_mm, z_max_mm, nu=3, nv=3):
+    """Where the part would print as an overhang past 45 degrees: sampled
+    points between the two heights whose normal is below OVERHANG_LIMIT in
+    z. Returns (normal z, height mm) for the lowest such point of each
+    face. Faces on the bed and small bores are left out."""
     bad = []
     for f in body.faces:
         bb = f.boundingBox
@@ -242,11 +258,14 @@ def downward_faces(body, z_min_mm, z_max_mm):
         g = f.geometry
         if isinstance(g, adsk.core.Cylinder) and g.radius <= SMALL_BORE_CM:
             continue
-        for nrm in face_normals(f):
-            if nrm.z < OVERHANG_LIMIT:
-                bad.append((round(nrm.z, 3), round(bb.minPoint.z * 10, 2),
-                            round(bb.maxPoint.z * 10, 2)))
-                break
+        worst = None
+        for pt, nrm in face_samples(f, nu, nv):
+            z = pt.z * 10
+            if z_min_mm <= z <= z_max_mm and nrm.z < OVERHANG_LIMIT:
+                if worst is None or z < worst[1]:
+                    worst = (round(nrm.z, 3), round(z, 2))
+        if worst is not None:
+            bad.append(worst)
     return bad
 
 
@@ -289,7 +308,8 @@ def run(_context: str):
         f.name = name + "_join"
     expect_close("frame_body", mm3(body), EXPECT["frame_body_mm3"], 0.002)
 
-    # ---- wire channel and strip steps: one depth, from the open side -----
+    # ---- wire channel and strip steps: one depth, from the open side. A
+    # step stops at the mast's side, so the mast keeps its walls -----------
     open_side = ctx.plane_at_z("frame_d", "open_side")
     solid = mm3(body)
     for name, rects in (("frame_cut_spine", CUT_SPINE_RECTS),
@@ -299,6 +319,15 @@ def run(_context: str):
         f = ctx.blind_cut(ctx.all_profiles(sk), "step_w", [body], "open_cut")
         f.name = name
     expect_close("frame_cut", solid - mm3(body), EXPECT["frame_cut_mm3"], 0.002)
+
+    # ---- wire notches: shallow, through the mast wall from step to channel
+    solid = mm3(body)
+    for name, rects in (("frame_notch_a", NOTCH_A_RECTS), ("frame_notch_b", NOTCH_B_RECTS)):
+        adsk.doEvents()
+        sk = rect_sketch(ctx, open_side, name, depth_cm, rects)
+        f = ctx.blind_cut(ctx.all_profiles(sk), "notch_w", [body], "open_cut")
+        f.name = name
+    expect_close("frame_notch", solid - mm3(body), EXPECT["frame_notch_mm3"], 0.002)
 
     # ---- pilot hole for the mast bolt, up from the tenon's foot ----------
     if PILOT is not None:

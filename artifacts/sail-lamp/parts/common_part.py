@@ -108,24 +108,27 @@ def fix_all(sk):
             adsk.doEvents()
 
 
-def face_normals(face):
-    """Nine sampled normals of a face."""
+def face_samples(face, nu=3, nv=3):
+    """(point, normal) pairs sampled over a face's parametric range."""
     evl = face.evaluator
     pr = evl.parametricRange()
     lo, hi = pr.minPoint, pr.maxPoint  # pyright: ignore[reportAttributeAccessIssue]  -- runtime returns the range itself, measured (api-recipes)
     pts = []
-    for tu in (0.15, 0.5, 0.85):
-        for tv in (0.15, 0.5, 0.85):
-            pts.append(adsk.core.Point2D.create(lo.x + (hi.x - lo.x) * tu,
-                                                lo.y + (hi.y - lo.y) * tv))
-    res = evl.getNormalsAtParameters(pts)
-    return res[1] or []
+    for i in range(nu):
+        for j in range(nv):
+            pts.append(adsk.core.Point2D.create(
+                lo.x + (hi.x - lo.x) * (i + 0.5) / nu,
+                lo.y + (hi.y - lo.y) * (j + 0.5) / nv))
+    normals = evl.getNormalsAtParameters(pts)[1] or []
+    points = evl.getPointsAtParameters(pts)[1] or []
+    return list(zip(points, normals))
 
 
-def downward_faces(body, z_min_mm, z_max_mm):
-    """Faces that would print as an overhang past 45 degrees: a sampled
-    normal below OVERHANG_LIMIT in z, the face lying between the two
-    heights. Faces on the bed and small bores are left out."""
+def downward_faces(body, z_min_mm, z_max_mm, nu=3, nv=3):
+    """Where the part would print as an overhang past 45 degrees: sampled
+    points between the two heights whose normal is below OVERHANG_LIMIT in
+    z. Returns (normal z, height mm) for the lowest such point of each
+    face. Faces on the bed and small bores are left out."""
     bad = []
     for f in body.faces:
         bb = f.boundingBox
@@ -134,11 +137,14 @@ def downward_faces(body, z_min_mm, z_max_mm):
         g = f.geometry
         if isinstance(g, adsk.core.Cylinder) and g.radius <= SMALL_BORE_CM:
             continue
-        for nrm in face_normals(f):
-            if nrm.z < OVERHANG_LIMIT:
-                bad.append((round(nrm.z, 3), round(bb.minPoint.z * 10, 2),
-                            round(bb.maxPoint.z * 10, 2)))
-                break
+        worst = None
+        for pt, nrm in face_samples(f, nu, nv):
+            z = pt.z * 10
+            if z_min_mm <= z <= z_max_mm and nrm.z < OVERHANG_LIMIT:
+                if worst is None or z < worst[1]:
+                    worst = (round(nrm.z, 3), round(z, 2))
+        if worst is not None:
+            bad.append(worst)
     return bad
 
 
