@@ -1,0 +1,662 @@
+# Sail Lamp — design
+
+**Date:** 2026-12-25
+**Status:** Approved by the owner on 2026-12-28 ("I'm happy with the design"). Nothing built. Revised 2026-12-27 and 28: the sail is one piece, a "hat" that lowers over the wired frame, in place of two shells and loose panels. Section 8 lists the designer's calls, including two proposals the owner did not answer separately, which stand as written.
+**Scope:** CAD (this repo), electronics, firmware mapping (`pixelatedleds` repo)
+
+## 1. Intent
+
+A desk lamp in the shape of a ship's sail made of tiers, taken from Portsmouth's
+Sails of the South sculpture (BBC, <https://www.bbc.co.uk/news/articles/cqjp2v5nlw1o>).
+An LED strip lies along the foot of every tier, on the batten ("arm") beneath
+it, and shines up inside a one-piece translucent sail, so the sail becomes a
+small sail-shaped screen of soft cells lit from below that can be seen from
+either side. The effects already written in the `pixelatedleds` repo run on
+it.
+
+Why: a first LED-strip lamp that is recognisably the Portsmouth sail, has no
+moving parts, and reuses firmware that already exists.
+
+The sculpture is an example, not a model to copy. Proportions are chosen to
+suit the strip and the printer.
+
+## 2. Goals, non-goals, anti-goals
+
+**Goals**
+- Reads as a tiered sail on a mast, lit and unlit.
+- Can be looked at from either side (owner's requirement).
+- Runs the `pixelatedleds` effects through a new coordinate mapping only; the
+  effects themselves are not edited.
+- The structure (mast and arms) can be wired and tested bare, before the sail
+  goes on, and the sail can be taken off again whenever the wiring needs
+  attention.
+- Every printed part prints without supports on the Bambu Lab H2C.
+
+**Non-goals**
+- Dimensional accuracy to the sculpture; the third sail; lattice masts; rigging.
+- Wi-Fi, app control, sensors, motion.
+- RGBW strip or tunable white.
+
+**Anti-goals** (failures even if it works)
+- Individual diodes visible from the front.
+- Putting the sail on or taking it off puts the mast or the wiring at risk.
+- Effects need rewriting one by one to run on the sail.
+
+## 3. Constraints
+
+- Printer: Bambu Lab H2C, FDM, 0.4 mm nozzle, build volume 305 x 320 x 325 mm.
+- Strips bend only across their flat face, never sideways.
+- PLA softens at 55-60 C; parts that touch a strip are PETG (Bambu PETG HF).
+- Teensy 4.0 is 3.3 V logic and not 5 V tolerant.
+- CAD follows this repo's `fusion-design` skill: named parameters, no raw
+  coordinates, offline preflight before Fusion, numeric verification after.
+- Fusion scripts are committed in the session that writes them.
+
+## 4. Approaches considered
+
+**Data wiring**
+
+| | Approach | Trade-off |
+|---|---|---|
+| A | One data wire per arm, 20 controller pins | Any strip can fail alone; 22 wires in the mast, five quad level-shifter chips |
+| **B** | **Daisy chain; each strip's return wire doubles back along its arm to the mast** | **One pin, one level-shifter channel; a bad joint stops every strip after it** |
+| C | One strip per tier running through the mast across both sails | Fewest joints; forces a fixed layout and puts data wires at the sail tips |
+
+Chosen by the owner: **B**. Data has to link every strip in turn, and the
+return wire is hidden inside the arm, which is made deeper to hold it.
+
+**Layout**
+
+| | Approach | Trade-off |
+|---|---|---|
+| 1 | Three sails at 120 degrees | True to "Tri-Sail"; 30 arms; only two sails seen at once |
+| **2** | **Two sails in one plane, either side of the mast** | **One picture with the mast as a gap in it; the structure prints flat** |
+| 3 | Two sails at an angle | Depth and shadow; structure must print in pieces or with supports |
+
+Chosen (designer's call, not objected to): **2**.
+
+**Structure and sails** — owner's decision: printed separately. The structure
+is wired and tested first; the sail goes on afterwards. How the sail is made
+changed on 2026-12-27; see "Sail construction" below.
+
+**Strip position**
+
+| | Approach | Trade-off |
+|---|---|---|
+| 1 | Strip under the arm above each tier, shining down | Diodes hidden from anyone looking down at the lamp; each band is brightest at its top, so fire and other rising effects read upside down within a band |
+| **2** | **Strip in the top of the arm below each tier, shining up** | **Each band is brightest at its foot, so fire lights from below; the strip lies on the tier's longer edge; diodes are in line of sight from well above** |
+
+Chosen by the owner: **2**, because effects such as fire make more sense lit
+from the bottom.
+
+**Faces** (added 2026-12-27, when the owner said the lamp can be seen from
+either side)
+
+| | Approach | Trade-off |
+|---|---|---|
+| 1 | Lit on the front only, with a closed back | Brightest face, simplest frame; from behind the lamp is a dark sail with a glowing edge |
+| **2** | **Lit on both faces by the same strips** | **The same lamp from either side; each face dimmer, and one face shows the picture mirrored** |
+
+Chosen by the owner: **2**.
+
+**Sail construction** (settled 2026-12-27)
+
+| | Approach | Trade-off |
+|---|---|---|
+| A | Loose panels: 40 flat-printed panels held in grooves in a frame of two shells, with the sail's edge closed by a printed rim, by wrap-round panels or by a pegged edge strip | Flat-on-the-bed finish on every face. Many parts and tight features; every way of closing the edge cost something: the rim stopped the panels sliding in, a folded panel had no precedent, and a pegged strip was one more part |
+| B | Faces printed into two half-shells, as LED matrix makers print a diffuser into its grid | No loose panels, bed finish; the sail cannot come off, and the shells need a seam down the edge |
+| **C** | **One-piece hat: the whole sail is a single translucent shell, printed standing up, lowered over the wired frame** | **Two printed parts in place of forty-two; no seam, no edge piece; the frame is tested bare and the sail lifts off. The faces show layer lines in place of the bed finish, and the print is tall and slim** |
+
+Chosen by the owner: **C** ("the sail as a single piece that just gets put
+onto the mast after the wiring is done like a big hat"). The owner had first
+chosen loose panels printed flat (for the bed's translucent finish) with a
+printed rim, then withdrew the rim because panels could no longer slide in,
+and after looking at what other makers do settled on the hat. On the tall,
+slim print the owner said: "the print will be fine. I'm entirely confident
+in that."
+
+What other makers do, from a web search on 2026-12-27 (model listings and
+search summaries read; no build threads): pixel displays usually print the
+diffuser into the frame; two-sided lightbox signs use a ring wall with flat
+faces dropped in from outside; straight lightboxes and lithophane frames
+slide panels in and cap the open end; curved lithophanes are printed standing
+in their curved shape and never bent; lamps with curved bodies use one thin
+shell printed upright and slipped over the LED core. No example was found of
+a flat-printed sheet folded tightly round an edge.
+
+**Seat for the hat** (2026-12-27; the owner asked for something that carries
+the hat's whole weight on the base, is stable, looks good and lets the hat
+come off easily)
+
+Designer's proposal, drawn on the design page: a boom, the spar a real sail's
+foot runs along. The hat's bottom rim stands in a groove round the top of a
+dark rail fixed to the deck. Nothing holds the hat down but its weight; the
+owner agreed to that (2026-12-27).
+
+## 5. The design
+
+Front view (not to scale):
+
+```
+            ^            <- headboard, closing the curve at the mast top
+           -+-           top arm (no strip)
+          --+--          lights tier 1 (2 pixels each side)
+         ---+---
+        ----+----
+        ----+----
+       -----+-----
+       -----+-----
+      ------+------
+      ------+------      lights tiers 8-9 (6 pixels each side)
+      ------+------
+      ------+------      foot rail, lights tier 10 (6 pixels)
+      \___ hull ___>
+```
+
+Outline (owner's decision): one elegant curve, not straight or slanted runs.
+The curve itself is the designer's call: it springs from the mast tip, swells
+out quickly and comes down almost vertical at the foot, where the sail is
+widest. Reach from the mast at a distance Y below the mast tip:
+`reach(Y) = 112 mm x sin(90 deg x Y / 290 mm) ^ 0.6`. The hat's outer edge
+lies on this curve; the arm tips stop 3.5 mm inside it.
+
+The design page (`artifacts/sail-lamp/design/index.html` in this repo) draws
+all of this to scale and is kept in step with this document; where they
+differ, this document rules. The page's parameter table `P` and its
+`hullSec()` and `sheer()` functions hold the hull's lines, which this
+document gives only as proportions. Those lines are illustrative: the
+builder may refine them, provided the supply fits, the ends rise no
+shallower than 45 degrees and the proportions in 5.2 hold.
+
+### 5.1 Parameters (defaults; all named parameters in CAD)
+
+| Parameter | Default | Note |
+|---|---|---|
+| Pixel pitch | 16.67 mm (60 LEDs/m) | Decided by test T1; alternative 6.94 mm (144/m) |
+| Tiers | 10 | |
+| Foot width of each sail | 112 mm | The curve's widest reach, at the foot rail |
+| Curve exponent | 0.6 | Smaller is fuller at the top |
+| Arm length, top to bottom | 29.5, 49.0, 63.7, 75.7, 85.6, 93.8, 100.4, 105.5, 109.1, 111.3 mm | reach(Y) at each arm's top edge. These are the outline; each arm stops 3.5 mm short of it, inside the hat, with a square tip that clears the hat's rounded edge (builder's call in the plan: at 2 mm the tip's corner cleared the edge by only 0.23 mm) |
+| Strip position | Foot of each tier, facing up | Owner's decision. Tier k's strip lies in the top of the arm below it; tier 10's lies in the foot rail; the top arm carries none |
+| Pixels per tier, top to bottom | 2, 3, 4, 4, 5, 5, 5, 6, 6, 6 | Whole pixels that fit in the length of the arm below the tier, less 8 mm; 46 per sail, 92 in total (144/m: 5, 8, 9, 11, 12, 13, 14, 14, 14, 14; 114 per sail, 228) |
+| Unlit length at each strip's outer end | 1 to 14 mm at 60/m | The price of a true curve; under 7 mm at 144/m |
+| Foot rail length | 112 mm | Closes the bottom tier and carries its strip; same section as an arm |
+| Tier pitch | 27 mm | Arm centre to arm centre |
+| Frame depth | 12 mm | Mast and arms. Designer's call |
+| Arm section | 6 mm tall x 12 mm deep | Hidden behind a dark band of the hat |
+| Strip step in arm top face | About 2.5 mm deep, 9.5 mm wide | Open towards the frame's open side, so nothing overhangs in the flat print; a lip 2.5 mm wide stands along the closed side. The strip lies about in the middle of the lamp's depth. Test T1 compares 2.5 mm with 4 mm, which needs a taller arm |
+| Return wire | Beside the strip, on the step | Towards the open side. Designer's call |
+| Mast section | 14 mm wide x 12 mm deep | A wire channel open on the frame's open side |
+| Mast tip above tier 1 | 20 mm | Inside the hat's headboard |
+| Mast tenon | 14 mm long, 30 mm wide | Wider than the mast, to make room for the bolt beside the wire channel; hidden in the boom. Fills a slot through the boom and plinth and stands on the deck lid; held by one M3 bolt from under the deck |
+| Fixings | M3 bolts, none visible | Owner's decision. Mast to deck and boom to plinth: up through the deck lid from underneath. Deck to hull: up from the underside of the hull |
+| Hat skin | 0.8 mm | Two passes of a 0.4 mm nozzle. Designer's call; test T1 compares thicknesses |
+| Hat depth | 16 mm face to face | Clears the frame by 1.2 mm each side so that it slides on. Designer's call |
+| Hat edge | Rounded, about 4 mm radius | Designer's call; any section prints, because the hat is printed standing |
+| Hat height | 301 mm | The 296 mm sail plus a 5 mm skirt that stands in the boom's groove |
+| Batten bands | 11 each side of the mast line, 6 mm tall | Dark layers of the hat in front of each arm and foot rail, running round the edge. Test T1 tries a taller band |
+| Headboard | The top 20 mm of the hat, printed dark | Owner's decision (option D of four drawn on the design page): the sail's outline is one curve from foot to peak, as a yacht's mainsail reaches its masthead. It is now part of the hat, hollow, with the mast tip inside it; not lit |
+| Boom | 243 x 21 mm, 8 mm tall | Dark. A groove about 1.4 mm wide and 5 mm deep runs round its top for the hat's skirt. Designer's proposal |
+| Plinth | 180 x 21 mm, 6 mm tall | Under the boom, from 100 mm aft of the mast to 80 mm forward of it; printed onto the deck lid. It lifts the boom clear of the bulwark |
+| Sail angle on the hull | 12 degrees about the mast | Owner asked for the sail to be rotated slightly. The designer has read that as a turn about the mast, off the hull's centreline, and picked the amount; see assumption 14 |
+| Hat mass | About 115 g | Designer's estimate: about 112,000 square mm of skin at 0.8 mm, PETG at 1.27 g per cubic cm |
+
+Derived: overall width 2 x 112 + 14 = 238 mm. Frame length including tenon
+20 + 10 x 27 + 6 + 14 = 310 mm, and its width 2 x (112 - 3.5) + 14 = 231 mm;
+it lies flat on the bed (231 x 310 mm inside 305 x 320 mm, 5 mm spare each
+end). The hat stands on
+the bed: 238 x 16 mm, 301 mm tall, inside the printer's 325 mm height. Lit
+band height 27 - 6 = 21 mm. Depth budget: 0.8 skin + 1.2 clearance + 12 frame
++ 1.2 clearance + 0.8 skin = 16 mm. Lamp height above the deck: 6 plinth +
+8 boom + 296 sail = 310 mm.
+
+### 5.2 Parts
+
+1. **Frame** — the mast with its wire channel, 20 arms and two foot rails
+   with their strip steps, and the tenon, in one piece. White PETG, printed
+   lying on its back with its open side up, so the wire channel and every
+   strip step are open pockets and nothing overhangs. It carries all the
+   wiring and is tested bare. Nothing on it is seen once the hat is on, so
+   it needs no dark skin and no fine finish. The top arm carries no strip.
+   The tenon is a close fit in a slot through the boom and the plinth and
+   stands on the deck lid. One M3 bolt comes up through the lid into the foot
+   of the mast, beside the wires, and pulls the foot rails down onto the
+   top of the boom (designer's call). The foot rails, 231 mm from end to
+   end and seated on the boom, are what steady the frame; the slot stops it
+   turning and the bolt holds it down. The bolt is reached with the deck
+   off the hull, so the frame can come out again.
+2. **Hat** — the sail (owner's decision): both faces, both curved edges and
+   the headboard as one translucent white shell 0.8 mm thick, open at the
+   bottom. PETG, printed standing up in the shape it will have, so the
+   curved edge needs no forming: below the headboard the outline leans at
+   most 41 degrees from upright. Inside the headboard the outline leans
+   further, and it ends at the mast top in a small flat cap; see assumption
+   25. The battens and the headboard are colour changes by layer: a dark
+   band 6 mm tall in front of every arm and foot rail, and the top 20 mm
+   dark. A dark stripe over the mast would need a colour change within
+   every layer, so the mast is left to show through the skin as a pale
+   stripe (designer's call). The sail is widest at its foot, so the hat
+   passes over every arm as it is lowered, and lifts off the same way with
+   no tools. Whether the faces are flat or have a slight belly to stiffen
+   them is left to the builder.
+3. **Boom and plinth** — the hat's seat (designer's proposal, in answer to
+   the owner's request for something that carries the hat's whole weight on
+   the base, is stable, looks good and lets the hat come off easily). The
+   boom is a dark rail the length of the sail's foot with a groove round
+   its top. The hat's skirt stands in the groove, so the boom carries the
+   hat all the way round its rim and stops it shifting sideways; the frame
+   inside keeps it upright. Nothing holds the hat down but its weight
+   (agreed by the owner). The plinth under the boom is printed onto the
+   deck lid and lifts the boom clear of the bulwark. A slot through both takes the
+   mast's tenon, and the mast wires pass down through it into the hull. The
+   boom is printed the way it stands, so the groove needs no supports. The
+   boom is held to the plinth by M3 bolts that also come up through the deck
+   lid, so no fixing shows anywhere above the deck (owner's decision: M3
+   bolts, out of sight under the deck).
+   The owner asked whether the mast could be printed onto the deck. It
+   cannot be one print: the frame has to lie flat for its arms to print,
+   the deck is at right angles to it, and together they are larger than the
+   bed. The deck lid with its plinth, the boom and the frame are instead
+   fixed together into one assembly, which lifts off the hull when the
+   deck bolts are taken out.
+4. **Base** — a slightly stylised hull (owner's decision), curved and sleek
+   and not blocky (owner's request), based on the shapes of real sailing
+   yachts (owner's request) and sized round the supply (designer's call):
+   about 290 mm long and 80 mm across at its widest, 46 mm high at its
+   lowest and 53 mm at the bow.
+
+   What the yachts showed (sailboatdata.com figures and line drawings, read
+   2026-12-27):
+
+   | Boat | Length overall / beam | Waterline / length overall |
+   |---|---|---|
+   | Dragon | 4.5 | 0.65 |
+   | Knarr | 4.4 | 0.67 |
+   | Soling | 4.3 | 0.76 |
+   | Swan 36 | 3.7 | 0.73 |
+   | Nordic Folkboat | 3.5 | 0.78 |
+   | Etchells | 3.5 | 0.83 |
+   | Contessa 32 | 3.4 | 0.75 |
+   | X-99 | 3.3 | 0.85 |
+   | Hallberg-Rassy 342 | 3.0 | 0.88 |
+   | J/99 | 2.9 | 0.88 |
+   | J/24 | 2.7 | 0.83 |
+   | Pogo 30 | 2.5 | 1.0 |
+
+   The drawings of the Dragon, the Knarr and the Swan 36 share one look: a
+   leaf-shaped deck widest near or a little aft of the middle, the stern
+   drawn in to a small transom, a raked or spoon bow, a counter stern (on
+   the Swan the transom leans forward), low sides, and a sheer line that
+   dips towards the stern and rises to the bow. The bow rises about twice as
+   much as the stern.
+
+   What the base takes from them (all the designer's calls):
+   - Proportions of the cruiser-racers: length over beam 3.6 (Swan 36 3.7,
+     Contessa 32 3.4) and a flat bottom 78% of the length (their waterlines
+     are 73-75%). The Dragon's 4.5 would make a 360 mm hull, which does not
+     fit the bed.
+   - Deck outline widest 55% of the way aft from the bow, drawn in to a
+     transom 63% of the full beam.
+   - A raked stem and a short counter under a transom that leans forward,
+     as on the Swan 36.
+   - A sheer line lowest a third of the way from the stern, rising 7 mm to
+     the bow and 3.5 mm to the stern.
+   - A painted waterline 15 mm up: dark below, light above. A real yacht
+     shows about a tenth of its length as side above the water; the supply
+     makes this hull 46 mm tall, 16% of its length, and the dark lower band
+     brings the light part down to about 11%.
+
+   Where the lamp departs from a yacht, and why:
+   - The ends rise at 45 degrees and no shallower, so the hull prints
+     upright with no supports. The long, low overhangs of a Dragon or a
+     Knarr would need them.
+   - The supply needs 55 mm of clear width over 167 mm of the length, so the
+     ends are fuller than a yacht's. The drawn lines leave about 1 mm each
+     side at the supply's two ends, 3 mm above the bottom.
+   - There is no keel or rudder; the bottom is flat and the hull sits on it.
+   - The deck is flat, set inside the hull, with the sides standing up to
+     7 mm above it as a low bulwark. It is a separate lid that lifts off to
+     reach the electronics and is bolted to the hull with M3 bolts that do
+     not show (owner's decisions, 2026-12-27 and 28). The designer's reading
+     of "under the deck so are invisible": the bolts come up from the
+     underside of the hull, through posts inside it, into threaded inserts
+     in the underside of the lid, which is about 4 mm thick to take them.
+     The lamp is turned over, with the hat off, to undo them. The seam is
+     hidden behind the bulwark. The boom stands on a plinth 6 mm tall so
+     that it clears the bulwark: where the turned sail's forward end crosses
+     the side of the bow, the bulwark stands 5.2 mm above the deck. With the
+     8 mm boom this puts the sail's foot 14 mm above the deck and the top of
+     the lamp 310 mm above it.
+
+   The hull fits the bed (290 mm on the 305 mm axis). Because the sides
+   round in, the aluminium plate sits inside the walls. Vented. Along its
+   length: 42 mm in the stern for the mains lead, its fuse and the pattern
+   knob, then the 167 mm supply on an aluminium plate that forms the floor,
+   then the bow, which holds the controller, level shifter and capacitor.
+   The mast stands amidships, plugged into the boom and plinth; nothing but
+   the mast wires goes below the deck, through a hole under the tenon. A
+   plug and socket in those wires, just under the deck, lets the deck come
+   away with the mast on it. The
+   boom and plinth are turned 12 degrees, so the sail sits at an angle to
+   the keel and its forward end hangs over the side of the bow. The supply (0.42 kg) and its plate are the ballast (owner likes
+   the supply as ballast).
+
+   Inside the base (layout is the designer's call; the owner asked for it to
+   be drawn):
+   - Stern: the transom is about 48 mm wide and 34 mm tall, too small for a
+     plug-in mains inlet beside the knob. The mains lead is fixed: it comes
+     in through a strain-relief gland on one side of the transom and passes
+     a fuse inside; the pattern knob is on the other side. The transom leans
+     forward, so the knob faces up and back. Three short mains wires go to
+     the supply's input terminals, which face the stern. Mains wiring stays
+     in the stern.
+   - Middle: the supply, input terminals aft, 5 V terminals forward (the
+     datasheet's drawing puts them at opposite ends).
+   - Bow: one controller board carrying the Teensy, the level shifter with
+     its resistor, and the capacitor. The hull narrows towards the keel in
+     the bow, so the board sits on a shelf near deck level.
+   - 5 V and ground: a short pair from the supply's forward terminals to the
+     board, and a heavier pair back over the top of the supply (14 mm of
+     room under the deck) to the foot of the mast and up it.
+   - Data: from the level shifter, beside that pair, up the mast.
+   - Knob lead: three thin wires from the stern along the side of the supply
+     away from the mains lead, to the board.
+   - There is no battery; the lamp runs from the mains.
+
+### 5.3 Light path
+
+Each tier is a shallow box: a white arm above, a white arm below, the mast
+at one end, and the hat's translucent skin on both faces and round the outer
+end. The strip lies on a step in the top face of the lower arm, about in the
+middle of the lamp's depth, facing up (owner's decision). Its light bounces
+off the arm above and the inside of the skin, and both faces and the edge
+glow, brightest at the foot, so effects such as fire light from below. The
+hat's dark band stands in front of each arm.
+
+Both faces are lit by the same pixels, so one face shows the picture
+mirrored. Which face reads the right way round is one flag in the mapping.
+Each face is dimmer than a one-sided lamp's would be, because the light
+leaves through two faces and the edge and no white back wall sends it
+forward. How much dimmer is not known; test T1 compares a face with and
+without a white card held against the other one.
+
+Nothing divides the pixels within a tier, so neighbouring pixels blend into
+each other along it. The arms divide the tiers, but the hat clears them by
+1.2 mm each side so that it can slide, and some light passes through that
+gap from tier to tier. The sail should still read as ten horizontal bands,
+each a soft row of light, a little softer than a sealed box would give. How
+far neighbours and tiers blend is settled by test T1.
+
+Known limits:
+- Up to 14 mm at the outer end of a strip carries no pixel, so the outer
+  end of a band may be dimmer than its middle. The strip lies on the tier's
+  longer, lower edge, so the unlit stretch is at the band's widest corner.
+- The dark band hides the diodes only from about eye level. On the frame's
+  open side nothing else stands in front of them: the top of each diode
+  starts to come into view over the band from about 8 degrees above level,
+  and all of it is in view from about 13 (designer's arithmetic, assuming a
+  diode 3.5 mm wide whose top is 1.25 mm below the top of the band, 5.5 to
+  9 mm behind the skin). On the closed side the arm's lip hides them up to
+  about 35 degrees. The diodes may show through the skin as bright spots.
+  Test T1 checks this. The cheapest cure is a taller dark band, which is
+  only a change of the layer at which the colour changes: 2 mm more hides
+  the diodes up to about 20 degrees and leaves a 19 mm lit band. The other
+  is a 4 mm step in an arm 7.5 mm tall, which makes the frame 1.5 mm longer
+  and still fits the bed.
+- The mast is a dim stripe about 39 mm wide between the nearest pixels of
+  the two sails (14 mm mast, two 4 mm end margins, two half pitches). The
+  skin over it is lit only faintly, from the side.
+
+
+### 5.4 Wiring
+
+- Two power wires run up the mast as a bus. Each strip has its own short feed
+  to the bus at the mast end (soldered or a small connector: builder's choice).
+- Data enters each strip at the mast end. A thin return wire runs from the far
+  end of the strip back along the arm to the mast, then on to the next strip.
+- Chain order: tier 1 left, tier 1 right, tier 2 left, and so on down.
+- About six solder joints per strip: four strip pads and two bus taps, about
+  120 in total.
+- The strips lie in arms 2 to 10 and the foot rail. The top arm is a plain
+  cap, so the power bus stops at the second arm.
+- Each return wire lies beside its strip on the arm's step, towards the
+  frame's open side (designer's call).
+- Everything is laid onto the bare frame while it lies on its back. The
+  frame then stands in the boom and is tested; the hat goes on last and
+  comes off again whenever the wiring needs attention.
+- The mast wires end in a connector just under the deck: a power pair rated
+  for the full-white current, and data. The deck, with the mast on it,
+  unplugs from the hull there.
+
+### 5.5 Electronics
+
+- Teensy 4.0 in the base, as in `pixelatedleds`.
+- One data pin through a 74AHCT125 level shifter, with a 300-500 ohm series
+  resistor on the controller board at the level shifter's output, so that
+  no component sits in the mast (designer's call).
+- No current cap (owner's decision). The supply and the mast power wires are
+  sized for the worst case at the chosen pitch instead: 92 x 60 mA = 5.5 A at
+  60/m, about 13.7 A at 144/m (228 pixels). The builder picks the wire gauge
+  for that current and sizes the mast channel to hold it.
+- Supply (owner's requirement): 5 V, at least 12 A, preferably 18 A or more,
+  and nowhere near its limit with every pixel at full white; the owner has
+  since suggested 60% as the most it should run at, and wants a slim unit so
+  the base can be small. Chosen by the owner, to be bought from TME (183 in
+  stock at 42.63 GBP ex VAT on 2026-12-26): Mean Well UHP-200A-5
+  (5 V, 40 A, 200 W, fanless, 167 x 55 x 26 mm, 0.42 kg, output adjustable
+  4.7-5.3 V). Full white loads it to 14% at 60/m and 34% at 144/m. It also
+  powers the Teensy. The LSP-160-5T proposed first (32 A, 194 x 55 x 20 mm)
+  was not available to the owner.
+- Mean Well rates both slim families only when screwed to a 380 x 380 x 3 mm
+  aluminium plate. This lamp uses about a third of the rating at most, on a plate the
+  size of the base. That is the designer's judgement, not a datasheet figure:
+  test T3 (section 6) measures the case temperature at full white before the
+  base is finalised. If it fails, the fallback is the LRS-100-5, which is
+  rated in free air.
+- Alternatives checked: LRS-100-5 (18 A, 129 x 97 x 30 mm, no plate needed;
+  31% at 60/m, 76% at 144/m), LRS-75-5 (14 A, 99 x 97 x 30 mm; 39% at 60/m,
+  98% at 144/m), UHP-200-5 (40 A, 194 x 55 x 26 mm).
+- The supply is an open-terminal mains unit. It sits in the base (designer's
+  call) so the 5 V leads stay short: the base is vented and has a fixed, fused
+  mains lead held by a strain-relief gland, an earth bond to the supply case
+  and covered terminals.
+- 1000 uF capacitor across the supply in the base.
+- Narrow 5 V RGB addressable strip (6 mm wide or less), bought for this build.
+  A web search on 2026-12-27 (listings read, nothing bought) found 60 LEDs/m
+  strip at 4 mm (SK6812 in the 3535 package, about 30 mA a pixel), 5 mm
+  (Adafruit Mini Skinny NeoPixel) and 6 mm (SK6812 in the 5050 package). At
+  144 LEDs/m the narrowest found was 7 mm, which still fits the 9.5 mm step. The smaller packages draw less than the 60 mA budgeted and are
+  dimmer. Both offcuts in test T1 should use the same package, so that the
+  test compares pitch and not brightness.
+- No heat limit in firmware (owner's decision, from experience: their
+  400-LED wall lamp in Bambu PETG HF does not get warm). Brightness is set
+  for looks, starting from the repo's value of 64 out of 255.
+- Pattern selection by a potentiometer on the transom of the base. Its
+  first position is off: the lights go dark and the supply stays powered.
+
+### 5.6 Firmware (in `pixelatedleds`)
+
+What is there today (`AllEffects_FastLED/AllEffects_FastLED.ino` on `main`):
+effects draw through `XY(x, y)` into one `leds[]` array; output is already a
+single pin (`WS2811`, `GRB`, pin 5); the pattern number comes only from the
+simulator's on-screen slider. The potentiometer read was removed when the
+simulator was added, and CI compiles the sketch for Teensy 4.0.
+
+Changes for the sail:
+- The sail is a second build target beside the 60 x 60 frame, selected at
+  compile time, so both keep compiling in CI (designer's call).
+- Logical grid: columns = 2 x widest arm + mast columns, rows = tiers. The
+  mast columns stand for the gap at the mast and are never shown, so motion
+  crosses the mast at about the right speed. The nearest pixels of the two
+  sails are 39 mm apart at 60/m, which is 2.3 pitches, so one hidden column
+  between them is the closest fit; at 144/m they are 29 mm apart, 4.2
+  pitches, so three. The grid is 13 x 10 at 60/m and 31 x 10 at 144/m.
+- Effects draw into the logical grid unchanged. Before each frame is sent, the
+  cells that exist are copied to the physical chain of 92 pixels. Cells outside
+  the sail are simply not copied, so effects that read neighbours back still
+  work.
+- The grid, the mapping and the pixel count are all generated from the
+  "pixels per tier" table, so changing pitch after test T1 changes one table.
+- Hardware builds read the pattern from a potentiometer on an analogue pin,
+  with hysteresis; the simulator keeps its slider. The lowest position of
+  the knob turns the lights off.
+- One flag mirrors the columns, to choose which face of the lamp shows the
+  picture the right way round (designer's call).
+- A short allow-list of effects that read at this size; chosen in the simulator
+  (test T2).
+- One new static effect: white at the foot fading to blue at the top, after
+  the sculpture's night lighting (designer's call; drop if unwanted).
+
+## 6. Tests before the full build
+
+- **T1 — two-tier test piece.** A stub of the frame (a length of mast with
+  three arms each side, so two tiers) and a slice of the hat two tiers tall
+  to drop over it, printed standing up with its dark bands, plus the boom
+  with its groove (the slice is as wide as the sail's foot, so the test
+  uses the whole boom, and the stub's tenon is cut to the boom's 8 mm). One side of the frame has the 2.5 mm
+  strip step, the other a 4 mm step in an arm made 1.5 mm taller. Try a
+  60/m and a 144/m offcut, and slices with a 0.6, 0.8 and 1.0 mm skin and
+  with a 6 mm and an 8 mm band. The owner judges it by eye, seated at a
+  desk with the piece at arm's length. Settles: step depth, pixel pitch,
+  skin thickness, band height, whether the dark bands are dark enough with
+  light behind them, how the layer lines look on a lit face, how far
+  neighbouring pixels blend, how much light passes between tiers, how much
+  brighter the foot of a band is than its top, how bright a face is with
+  and without a white card held against the other face, whether the diodes
+  show through the skin from above, whether the frame prints cleanly
+  without supports, whether the slice slides on and off easily, and
+  whether it stands in the groove without rocking. It does not test the
+  full-height print, which the owner is confident of.
+- **T2 — simulator.** Build the repo's browser simulator with the sail
+  mapping and look at every effect at both candidate grids (13 x 10 for 60/m,
+  31 x 10 for 144/m). It does not wait for T1.
+- **T3 — supply on a small plate.** Screw the supply to an aluminium plate the
+  size of the base, load it with the full-white current of the chosen strip
+  for an hour inside a rough stand-in for the base, and measure the case
+  temperature. Settles: whether the slim supply can be used on a base-sized
+  plate, or the lamp falls back to the LRS-100-5 and a squarer base.
+
+## 7. Left to the builder
+
+- Exact wire channel, strip step and arm-tip geometry, within "no supports".
+- The hat's section: flat faces or a slight belly, the edge radius, and how
+  the peak is closed.
+- The boom's groove and its fit to the hat's skirt; how many
+  bolts hold the boom to the plinth.
+- The length of each M3 bolt, and whether it cuts its own thread or goes
+  into an insert.
+- Wall thickness and vents of the hull; the number and position of the deck
+  bolts and their posts; the connector in the mast wires; the fuse holder; the exact knob
+  position on the transom.
+- How the waterline is made: two filament colours changed by layer, or
+  paint.
+- Whether a small USB socket in the hull is worth adding, so that new
+  effects can be loaded without unbolting the deck.
+- Connector or solder at each strip feed; wire gauges.
+- Which row of the grid is the top, set to match the repo's effects.
+- The dark colour of the hat's bands, the boom and the base.
+
+## 8. The owner's decisions and the designer's calls
+
+Two proposals were put to the owner and not answered separately. The owner
+then approved the design as a whole, so both stand as written (assumptions
+30 and 31):
+
+- **Turning the lamp off and dimming it.** The pattern knob's first position
+  is "off": the lights go dark and the supply stays powered. There is no
+  mains switch and no brightness control; brightness is fixed when the
+  firmware is built, and the lamp is isolated at the wall. A mains switch
+  or a second knob would have to go on the transom, which is already full,
+  so either would change the stern.
+- **The deck's bolts.** The owner asked for M3 bolts under the deck so that
+  they are invisible. For the bolts that hold the deck to the hull, the
+  designer has read that as bolts put in from the underside of the hull.
+
+The owner chose the one-piece hat and agreed that nothing but its weight
+holds it down (2026-12-27). The owner also decided that the deck lifts off
+to reach the electronics and is bolted to the hull, and that the fixings are
+M3 bolts kept out of sight under the deck. These were decided by the
+designer:
+
+- The mast is not printed in one piece with the deck, which the owner
+  wondered about; it cannot be (section 5.2). The plinth is printed onto
+  the deck lid, the boom and frame are fixed to it, and a connector in the
+  mast wires lets the whole assembly unplug from the hull.
+- The mast is held to the deck by one M3 bolt from underneath into its
+  foot, with its foot rails seated along the top of the boom (section 5.2).
+- The deck's own bolts come up from the underside of the hull, because that
+  is the only place they can be reached without showing. Taking the deck
+  off means lifting the hat off and turning the lamp over.
+
+- The hat's seat is a boom with a groove round its top, on a plinth fixed
+  to the deck. The owner asked for a seat that carries the hat's weight, is
+  stable, looks good and lets the hat come off; the boom is the designer's
+  answer and has not been confirmed in so many words.
+- The lamp is 310 mm tall, 7 mm more than before, because of the boom.
+- The skin is 0.8 mm thick, the hat is 16 mm from face to face, and it
+  clears the frame by 1.2 mm each side.
+- The frame is one flat print 12 mm deep, open on one side, with the strip
+  on a step that opens to that side.
+- The battens and headboard are dark colour changes by layer. The mast
+  shows through the skin as a pale stripe.
+- One face shows the picture mirrored (assumption 22).
+
+Builder's calls made while planning the build (2026-12-28) are listed in
+`docs/superpowers/plans/2026-12-28-sail-lamp-sail-assembly.md`: square arm
+tips 3.5 mm inside the outline, the wire channel and strip steps as one
+cut, a 30 mm tenon, self-tapping M3 bolts, the fits of the groove and the
+slot, and colour changes set by layer height in the slicer. That plan
+covers the frame, the hat, the boom and the T1 pieces. The base waits for
+test T3 and has its own plan, as does the firmware.
+
+A reviewer read an earlier version of this document as a builder would, and
+three faults were corrected then. Two still apply:
+
+- The logical grid had two hidden mast columns at 60/m and four at 144/m.
+  One and three fit the real gap better, so the grids are 13 x 10 and
+  31 x 10.
+- The series resistor was placed both at the first pixel and on the
+  controller board. It is on the board.
+
+The third was a mast step too low to clear the bulwark; the plinth now does
+that job. This version, with the hat and the boom, has not been read by a
+reviewer.
+
+## 9. Assumptions
+
+Numbers 3, 4, 18, 20, 21 and 23 were about loose panels and two shells; they
+now carry the hat's equivalents.
+
+| # | Assumption | Status | Cost if wrong |
+|---|---|---|---|
+| 1 | A tier 21 mm tall, lit from a strip on its floor, makes the skin on each face glow evenly enough to read as a row of cells | Untested (T1) | A thicker skin, or a diffusing film inside the hat |
+| 2 | 60 LEDs/m gives acceptable blending | Untested (T1) | Switch to 144/m: 228 pixels, a 31 x 10 grid, more current, same joint count |
+| 3 | A 0.8 mm translucent skin diffuses well enough and lets enough light through | Untested (T1) | Change the skin thickness, which is one slicer setting |
+| 4 | The frame prints flat on its back with no supports, the wire channel and strip steps being open pockets | Untested (T1) | Chamfer whatever overhangs |
+| 5 | Narrow 5 V RGB strip is available at the chosen density | Partly checked by web search, 2026-12-27; nothing bought. Found at 60 LEDs/m in 4, 5 and 6 mm widths; at 144 LEDs/m only at 7 mm, which fits the step | A wider step in a deeper frame and hat |
+| 6 | The effects have no hard-coded 60 x 60 sizes that break at 13 x 10 | Partly checked: effects use the grid-size constants in 114 places; literals not audited | Per-effect fixes, or a shorter allow-list |
+| 7 | Enough of the effects still read at 10 rows to be worth it | Untested (T2) | Lamp falls back to simple gradients and ripples; finer rows would need a redesign |
+| 8 | Teensy 4.0 with FastLED drives 92-228 pixels from one pin through a 74AHCT125 | Standard practice, not tested here | Different pin or driver; small firmware change |
+| 9 | The bed takes a 231 x 310 mm frame lying flat, and the printer's height takes a 301 mm hat with colour changes by layer | From research notes, not tested | Shorten the tenon, close up the tier pitch a little, or split the frame at an arm |
+| 10 | Strip heat is not a problem in PETG HF | Owner's experience with a 400-LED PETG HF wall lamp; not measured on this design | Lower the brightness |
+| 11 | The lamp is lit on both faces through a one-piece hat | Decided by the owner (2026-12-27): the lamp can be seen from either side, and the sail is one piece put on like a hat | Loose panels in a two-shell frame, as first designed |
+| 12 | A slim supply rated on a 380 mm square aluminium plate stays cool on a base-sized plate at about a third of its rating or less | Designer's judgement; untested (T3) | LRS-100-5 in a squarer base of about 150 x 115 x 45 mm |
+| 13 | Diodes at the foot of each tier do not show as bright spots through the skin from a normal seated view of a desk lamp | Untested (T1); the arithmetic says they come into view over the band from about 8 degrees above level on the frame's open side | A dark band 2 mm taller (hidden up to about 20 degrees), a 4 mm step in a taller arm, or a thicker skin |
+| 14 | "Rotate the sail slightly" means a turn of about 12 degrees about the mast, relative to the hull | Confirmed by the owner (2026-12-27) | A different angle is one parameter; a lean (raked mast) instead would change the boom and the bed fit |
+| 15 | "Base the design on" sailing yachts means the hull takes their proportions and lines (deck outline, raked stem, counter and leaning transom, sheer, waterline) while the sail stays as designed | Confirmed by the owner: just the base (2026-12-27) | Reworking the sail towards a yacht rig is a separate redesign |
+| 16 | A fixed mains lead through a gland, with a fuse inside, is acceptable in place of a plug-in inlet | Confirmed by the owner: fixed cord (2026-12-27) | A wider, upright transom about 60 mm across that takes a fused inlet, which looks less like a yacht |
+| 17 | The hull prints upright with no supports when its stem and counter rise at 45 degrees | Untested | Steepen the ends, or print the hull in two halves split along the keel line |
+| 18 | The hat prints standing up, 301 mm tall on a footprint of 238 x 16 mm, with no supports | The owner is confident ("the print will be fine"); not printed | Print it in two halves flat on the bed and join them down the edge, which adds a seam and needs stiffening ribs, or thicken the skin |
+| 19 | Each face is bright enough with the light shared between two faces and the edge | Untested (T1); the designer's rough guess is about half a one-sided lamp's brightness | Raise the brightness in firmware (the supply has the headroom), or use the denser strip |
+| 20 | The hat stands in the boom's groove by its own weight, without rocking, and lifts off easily | The owner agreed that only its weight holds it (2026-12-27); the fit is untested (T1) | A deeper groove, or a light catch |
+| 21 | Dark bands printed into a 0.8 mm skin are dark enough with light behind them | Untested (T1); the white arm stands behind each band | A darker filament, or more passes in the band's layers |
+| 22 | One face showing the picture mirrored is acceptable | Not raised with the owner as a question; stated on the design page | Nothing fixes it in a lamp lit by one set of pixels; effects that depend on left and right would be left off the allow-list |
+| 23 | The return wire stays beside the strip on the arm's step | Untested (T1) | A groove for it, or a dab of glue |
+| 24 | Light passing between tiers through the 1.2 mm gap does not blur the bands too much | Untested (T1) | Less clearance, or a thin flexible fin along each arm |
+| 25 | The top of the hat closes without supports: about the top 15 mm of the outline leans past 45 degrees, closing as short bridges between the two faces, and ends in a flat cap about 14 x 8 mm | Untested | Leave a small hole closed by a printed cap, or blunt the peak |
+| 26 | Fine horizontal layer lines on the lit faces are acceptable in place of the flat-on-the-bed finish | Told to the owner as the cost of the hat before they chose it; not seen on a print | The hat in two halves printed flat on the bed |
+| 27 | A boom on a 180 mm plinth holds the frame and hat steady when the lamp is knocked or moved | Designer's judgement; untested | A longer plinth, or pegs from the boom into the deck |
+| 28 | A deck lid 290 x 80 mm with the plinth printed on it stays flat enough to seat on its ledge, and four M3 bolts from under the hull hold it and the mast firmly | Untested | Ribs under the lid, or more bolts |
+| 29 | One M3 bolt into the foot of the mast, with the foot rails seated on the boom, holds the frame steady and still lets it come out | Untested | A second bolt through the side of the plinth, or glue and a frame that stays on the deck |
+| 30 | "Off" as the pattern knob's first position is enough; the lamp needs no mains switch and no brightness control | Proposed three times and not answered separately; the owner approved the design with it written in (2026-12-28) | A switch or a second knob on the transom, which changes the stern |
+| 31 | "M3 bolts under the deck so are invisible" covers the deck-to-hull bolts, which therefore go in from the underside of the hull | Designer's reading, put to the owner and not answered separately; the owner approved the design with it written in (2026-12-28) | Screws down through the deck into bosses in the hull, which show on the deck |

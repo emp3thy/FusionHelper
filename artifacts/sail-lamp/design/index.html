@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sail lamp design</title>
+<meta name="claude:search" content="A design page for a 3D-printed desk lamp shaped like a tiered ship's sail on a small boat-hull base, lit by LED strips inside its battens. Turn a 3D model round, switch the lights on and off, lift the one-piece sail off the frame, and read drawings of one arm in section, how the sail goes on, the wiring with the sail off, the pixel order, the electronics and the base. Engineering-drawing style with a dark model stage. Also called a sail lamp, pixel lamp or LED matrix lamp.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one column of drawing sheets; each sheet is a figure on the left with its notes beside or below it. */
+:root {
+  --paper: #eef2f3;
+  --panel: #ffffff;
+  --ink: #13212c;
+  --muted: #566673;
+  --line: #c9d3d9;
+  --accent: #1c5fc4;
+  --data: #0b8a78;
+  --power: #c23a2b;
+  --gnd: #3b4a57;
+  --warm: #c98a00;
+  --stage: #27333e;
+  --display: "Barlow Condensed", "Arial Narrow", Arial, sans-serif;
+  --body: "Barlow", "Segoe UI", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0c1319; --panel: #141d25; --ink: #e4ebf0; --muted: #93a3b0; --line: #2b3945;
+    --accent: #6ea8ff; --data: #3fc7b3; --power: #ff7b6b; --gnd: #aab7c2; --warm: #ffc34d; --stage: #1b242d;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0c1319; --panel: #141d25; --ink: #e4ebf0; --muted: #93a3b0; --line: #2b3945;
+  --accent: #6ea8ff; --data: #3fc7b3; --power: #ff7b6b; --gnd: #aab7c2; --warm: #ffc34d; --stage: #1b242d;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 16px/1.5 var(--body); }
+main { max-width: 1040px; margin: 0 auto; padding: 28px 20px 64px; display: flex; flex-direction: column; gap: 36px; }
+h1, h2 { font-family: var(--display); font-weight: 600; text-wrap: balance; margin: 0; letter-spacing: 0.01em; }
+h1 { font-size: 44px; line-height: 1.05; }
+h2 { font-size: 28px; line-height: 1.15; }
+p { margin: 0; max-width: 65ch; }
+header { display: flex; flex-direction: column; gap: 10px; }
+.status { border-left: 4px solid var(--warm); background: var(--panel); padding: 10px 14px; max-width: 70ch; }
+.sheet { display: flex; flex-direction: column; gap: 14px; }
+.cols { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 24px; align-items: start; }
+@media (max-width: 760px) { .cols { grid-template-columns: minmax(0, 1fr); } h1 { font-size: 34px; } }
+figure { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 12px; min-width: 0; }
+figcaption { color: var(--muted); font-size: 14px; margin-top: 8px; max-width: 75ch; }
+.scroll { overflow-x: auto; }
+.scroll svg { display: block; min-width: 620px; width: 100%; height: auto; }
+ul.notes { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; max-width: 60ch; }
+ul.notes b { font-weight: 600; }
+
+/* 3D stage */
+.stage { background: var(--stage); border-radius: 6px; position: relative; }
+.stage canvas { display: block; width: 100%; height: 520px; touch-action: pan-y; cursor: grab; border-radius: 6px; }
+.stage canvas:active { cursor: grabbing; }
+.stage canvas:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.controls { display: flex; flex-wrap: wrap; gap: 14px 22px; margin-top: 12px; }
+.group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.group > span { font-size: 13px; color: var(--muted); margin-right: 4px; text-transform: uppercase; letter-spacing: 0.06em; }
+button { font: 500 14px/1 var(--body); color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 4px; padding: 8px 11px; cursor: pointer; }
+button:hover { border-color: var(--accent); }
+button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--panel); }
+
+/* drawings in millimetre units */
+.dw text { font-family: var(--body); fill: var(--ink); }
+.dw .t { font-size: 1.25px; }
+.dw .tm { font-size: 1.25px; fill: var(--muted); }
+.dw .part { fill: var(--line); stroke: var(--ink); stroke-width: 0.12; }
+.dw .skin { fill: var(--ink); }
+.dw .sail { fill: none; stroke: var(--accent); stroke-width: 0.5; stroke-linecap: round; }
+.dw .strip { fill: var(--gnd); }
+.dw .led { fill: var(--warm); }
+.dw .ray { stroke: var(--warm); stroke-width: 0.12; stroke-dasharray: 0.5 0.4; fill: none; }
+.dw .wire { fill: var(--data); }
+.dw .lead { stroke: var(--muted); stroke-width: 0.08; fill: none; }
+.dw .dim { stroke: var(--ink); stroke-width: 0.08; fill: none; }
+
+.wr text { font-family: var(--body); fill: var(--ink); font-size: 2.5px; }
+.wr .tm { fill: var(--muted); }
+.wr .mast, .wr .arm { fill: var(--paper); stroke: var(--ink); stroke-width: 0.2; }
+.wr .strip { fill: var(--gnd); }
+.wr .led { fill: var(--warm); }
+.wr .p5 { stroke: var(--power); stroke-width: 0.45; fill: none; }
+.wr .gnd { stroke: var(--gnd); stroke-width: 0.45; fill: none; }
+.wr .dat { stroke: var(--data); stroke-width: 0.45; fill: none; }
+.wr .dp5 { fill: var(--power); } .wr .dgnd { fill: var(--gnd); } .wr .ddat { fill: var(--data); }
+.wr .badge { fill: var(--panel); stroke: var(--data); stroke-width: 0.3; }
+.wr .bt { font-size: 2.6px; font-weight: 600; fill: var(--data); }
+
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14px; color: var(--muted); margin-top: 8px; }
+.legend i { display: inline-block; width: 22px; height: 3px; vertical-align: middle; margin-right: 6px; border-radius: 2px; }
+
+/* pixel order grid */
+.grid { display: grid; grid-template-columns: repeat(14, minmax(34px, 1fr)); gap: 3px; min-width: 520px; font-variant-numeric: tabular-nums; }
+.grid div { aspect-ratio: 1 / 1.3; display: flex; align-items: center; justify-content: center; font-size: 13px; border-radius: 3px; }
+.grid .px { background: var(--accent); color: var(--panel); font-weight: 600; }
+.grid .mast { background: repeating-linear-gradient(45deg, var(--line) 0 4px, transparent 4px 8px); }
+.grid .none { border: 1px dashed var(--line); }
+
+.bd text { font-family: var(--body); fill: var(--ink); font-size: 13px; }
+.bd .tm { fill: var(--muted); font-size: 12px; }
+.bd .box { fill: var(--paper); stroke: var(--ink); stroke-width: 1.2; }
+.bd .p5 { stroke: var(--power); stroke-width: 2; fill: none; }
+.bd .dat { stroke: var(--data); stroke-width: 2; fill: none; }
+.bd .ac { stroke: var(--ink); stroke-width: 2; fill: none; }
+
+.hl text { font-family: var(--body); fill: var(--ink); font-size: 5.6px; }
+.hl .tm { fill: var(--muted); font-size: 5px; }
+.hl .hullo { fill: var(--paper); stroke: var(--ink); stroke-width: 0.6; }
+.hl .psu { fill: var(--line); stroke: var(--ink); stroke-width: 0.4; }
+.hl .plate { fill: var(--gnd); }
+.hl .sailf { fill: none; stroke: var(--accent); stroke-width: 0.6; stroke-dasharray: 3 2; }
+.hl .mast { fill: var(--ink); }
+.hl .dim { stroke: var(--ink); stroke-width: 0.3; fill: none; }
+.hl .pan { fill: var(--accent); fill-opacity: 0.18; stroke: var(--accent); stroke-width: 0.6; }
+.hl .grv { stroke: var(--data); stroke-width: 1.4; fill: none; }
+.hl .lead { stroke: var(--muted); stroke-width: 0.3; fill: none; }
+.hl .push { stroke: var(--accent); stroke-width: 1; fill: none; }
+.hl .term { fill: var(--gnd); fill-opacity: 0.35; stroke: var(--ink); stroke-width: 0.3; }
+.hl .board { fill: var(--data); fill-opacity: 0.14; stroke: var(--data); stroke-width: 0.5; }
+.hl .sock { fill: none; stroke: var(--ink); stroke-width: 0.6; stroke-dasharray: 2 1.4; }
+.hl .wm { stroke: var(--ink); stroke-width: 2; fill: none; }
+.hl .wp { stroke: var(--power); stroke-width: 1.1; fill: none; }
+.hl .wg { stroke: var(--gnd); stroke-width: 1.1; fill: none; }
+.hl .wd { stroke: var(--data); stroke-width: 1.1; fill: none; }
+.hl .wk { stroke: var(--warm); stroke-width: 1.1; fill: none; }
+.hl .under { fill: var(--gnd); fill-opacity: 0.28; }
+.hl .wl { stroke: var(--accent); stroke-width: 0.9; fill: none; }
+
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 600; width: 44%; }
+.tablewrap { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; }
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <h1>Sail lamp design</h1>
+  <p>A desk lamp shaped like a tiered sail, after Portsmouth's Sails of the South. An LED strip along the foot of every tier shines up inside a one-piece translucent sail that lowers over the wired frame like a hat. The sail works as a small screen for the effects in the pixelatedleds repo and can be seen from either side.</p>
+  <p class="status"><b>Design approved by the owner, 28 December 2026.</b> Nothing has been built or tested. The colours and the exact lines of the hull shown here are illustrative; the design leaves them to the build.</p>
+</header>
+
+<section class="sheet" aria-labelledby="h-model">
+  <h2 id="h-model">Turn it round</h2>
+  <figure>
+    <div class="stage"><canvas id="model" tabindex="0" role="img" aria-label="Three-dimensional model of the sail lamp: a mast on a small boat-hull base with ten arms each side, under a one-piece translucent sail with dark bands for the battens. Drag or use the arrow keys to turn it."></canvas></div>
+    <div class="controls">
+      <div class="group" id="views"><span>View</span>
+        <button data-view="front" aria-pressed="true">Front</button>
+        <button data-view="threeq" aria-pressed="false">Three-quarter</button>
+        <button data-view="side" aria-pressed="false">Side</button>
+        <button data-view="back" aria-pressed="false">Other face</button>
+        <button data-view="wiring" aria-pressed="false">Hat off</button>
+        <button data-view="top" aria-pressed="false">Top</button>
+      </div>
+      <div class="group" id="lights"><span>Lights</span>
+        <button data-mode="off" aria-pressed="false">Off</button>
+        <button data-mode="sails" aria-pressed="true">White to blue</button>
+        <button data-mode="swell" aria-pressed="false">Swell</button>
+        <button data-mode="fire" aria-pressed="false">Fire</button>
+      </div>
+      <div class="group"><span>Parts</span>
+        <button id="tHat" aria-pressed="true">The hat</button>
+      </div>
+    </div>
+    <figcaption>Drag sideways to turn the lamp; with a mouse, drag up and down to tilt it. The sail is one translucent piece, the hat, that stands in the dark boom at its foot. Each translucent band runs across one face, round the edge and back along the other face; the dark bands are the battens, printed into the hat. Both faces are lit by the same strips, so the other face shows the same picture mirrored. Each lit cell is one pixel, drawn brighter at its foot because the strip lies along the bottom of every tier and shines up; how much brighter it really is has not been tested. The pale stripe down the middle is the mast behind the skin. "Hat off" turns the lamp round and lifts the hat away: that is the stage at which it is wired and tested, with the strips on the arms and the wires in the mast. The return wires are drawn on the arms so they can be seen. Swell and Fire are stand-ins drawn for this page, not the repo's effects.</figcaption>
+  </figure>
+</section>
+
+<section class="sheet" aria-labelledby="h-arm">
+  <h2 id="h-arm">Inside one arm</h2>
+  <div class="cols">
+    <figure>
+      <div class="scroll">
+      <svg class="dw" viewBox="-27 -7 77 49" role="img" aria-label="Section through two arms and the tier between them. Each arm is one piece, 12 millimetres deep, with a step in its top that holds the strip facing up and the return wire beside it. The hat is a thin skin on each face, 16 millimetres apart, clear of the arms, with a dark band in front of each arm.">
+        <!-- one frame arm; the second is the same, 27 mm lower -->
+        <g>
+          <polygon class="part" points="2,2.5 11.5,2.5 11.5,0 14,0 14,6 2,6"/>
+          <rect class="strip" x="5" y="2.15" width="6" height="0.35"/>
+          <rect class="led" x="6.25" y="1.25" width="3.5" height="0.9"/>
+          <circle class="wire" cx="3.4" cy="1.9" r="0.6"/>
+          <rect class="skin" x="0" y="0" width="0.8" height="6"/>
+          <rect class="skin" x="15.2" y="0" width="0.8" height="6"/>
+        </g>
+        <g transform="translate(0 27)">
+          <polygon class="part" points="2,2.5 11.5,2.5 11.5,0 14,0 14,6 2,6"/>
+          <rect class="strip" x="5" y="2.15" width="6" height="0.35"/>
+          <rect class="led" x="6.25" y="1.25" width="3.5" height="0.9"/>
+          <circle class="wire" cx="3.4" cy="1.9" r="0.6"/>
+          <rect class="skin" x="0" y="0" width="0.8" height="6"/>
+          <rect class="skin" x="15.2" y="0" width="0.8" height="6"/>
+        </g>
+        <!-- light paths -->
+        <path class="ray" d="M8 28.1 L0.9 22"/>
+        <path class="ray" d="M8 28.1 L0.9 13"/>
+        <path class="ray" d="M8 28.1 L15.1 22"/>
+        <path class="ray" d="M8 28.1 L15.1 13"/>
+        <path class="ray" d="M8 28.1 L8.8 6 L15.1 19"/>
+        <!-- the hat's translucent skin on both faces, between the dark bands -->
+        <path class="sail" style="stroke-width:0.8;stroke-linecap:butt" d="M0.4 -6 V0 M0.4 6 V27 M0.4 33 V40 M15.6 -6 V0 M15.6 6 V27 M15.6 33 V40"/>
+        <!-- dimensions -->
+        <path class="dim" d="M0 41.3 H16 M0 40.6 V42 M16 40.6 V42"/>
+        <text class="t" x="8" y="41" text-anchor="middle" style="font-size:1.1px">16 mm</text>
+        <path class="dim" d="M20 0 V6 M19.3 0 H20.7 M19.3 6 H20.7"/>
+        <text class="t" x="21.6" y="3.4">arm and band 6 mm</text>
+        <path class="dim" d="M20 6 V27 M19.3 27 H20.7"/>
+        <text class="t" x="21.6" y="17">lit band: 21 mm</text>
+        <!-- labels -->
+        <path class="lead" d="M-4.1 -2.6 L0.4 1.5"/>
+        <text class="t" x="-4.5" y="-2.2" text-anchor="end">dark band, printed into the hat</text>
+        <path class="lead" d="M-4.1 13 L0.2 13.5"/>
+        <text class="t" x="-4.5" y="13.4" text-anchor="end">the hat, one translucent skin</text>
+        <path class="lead" d="M-4.1 24 L1.4 30"/>
+        <text class="t" x="-4.5" y="24.4" text-anchor="end">gap, so the hat slides on</text>
+        <path class="lead" d="M-4.1 36 L3 29.4"/>
+        <text class="t" x="-4.5" y="36.4" text-anchor="end">return wire beside the strip</text>
+        <path class="lead" d="M21.2 -3.8 L9.4 1.5"/>
+        <text class="t" x="21.6" y="-3.4">strip, LEDs face up</text>
+        <path class="lead" d="M21.2 31 L14 31"/>
+        <text class="t" x="21.6" y="31.4">frame arm, one piece</text>
+      </svg>
+      </div>
+      <figcaption>Section through two arms, looking along the sail from its outer edge. To scale; the arms are 27 mm apart. The frame's open side, where the wiring goes in, is on the left. The dashed lines are light paths, drawn to show the idea, not calculated.</figcaption>
+    </figure>
+    <ul class="notes">
+      <li><b>The frame is one printed piece:</b> the mast and every arm, white, lying on its back to print and open on the other side. Nothing on it needs to look good, because the hat hides it.</li>
+      <li><b>The strip lies in a step in the top of each arm,</b> in the middle of the lamp's depth, facing up, so it lights both faces equally. The step is open towards the frame's open side, so nothing overhangs when it prints. The return wire lies beside the strip.</li>
+      <li><b>The hat is a skin 0.8 mm thick,</b> 16 mm from face to face. It clears the arms by about 1 mm each side so that it slides on.</li>
+      <li><b>The battens are part of the hat.</b> It prints standing up, so a batten is a few layers printed dark. The band stands in front of the arm and hides the diodes at eye level.</li>
+      <li><b>Each tier is a white-floored box.</b> Light from the strip bounces off the arm above and the inside of the skin, and both faces glow, brightest at the foot.</li>
+      <li><b>Some light passes between tiers,</b> through the gap that lets the hat slide. The bands will be a little softer than with a sealed box.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="sheet" aria-labelledby="h-fit">
+  <h2 id="h-fit">How the sail goes on</h2>
+  <div class="cols">
+    <figure>
+      <div class="scroll" id="fitfig"></div>
+      <figcaption>Three stages, seen from the front and drawn to the same scale. The frame is wired and tested bare; the hat is lowered over it; the hat then stands in the boom. None of this has been printed.</figcaption>
+    </figure>
+    <ul class="notes">
+      <li><b>The sail is one piece.</b> Both faces, the curved edges and the headboard are a single translucent shell, open at the bottom. The owner's idea: a hat that goes on after the wiring is done.</li>
+      <li><b>It goes on from above.</b> The sail is widest at its foot, so the hat passes over every arm on its way down. It lifts off the same way, with no tools.</li>
+      <li><b>The boom carries it.</b> The hat's bottom rim stands in a groove 5 mm deep that runs round the top of the boom, so the boom takes the hat's whole weight (about 115 g) all the way round and stops it shifting sideways. The frame inside keeps it upright.</li>
+      <li><b>The boom is a separate dark piece,</b> 243 × 21 mm and 8 mm tall, printed the way it stands, so the groove needs no supports. A plinth 6 mm tall under it is printed onto the deck. The mast's foot fills a slot through the two of them.</li>
+      <li><b>It prints standing up,</b> 301 mm tall, in the shape it will have. The edge leans at most 41 degrees below the headboard, so it needs no supports there. The owner is confident of this print.</li>
+      <li><b>The battens and the headboard are colour changes by layer.</b> A dark vertical stripe over the mast would need a colour change within every layer, so the mast is left to show as a pale stripe.</li>
+      <li><b>What was given up:</b> the flat-on-the-bed finish of loose panels. Printed standing, the faces will show fine horizontal layer lines.</li>
+      <li><b>What it replaces:</b> two frame shells, 40 loose panels in grooves, and a separate piece to close the edge. A printed rim, wrap-round panels and a pegged edge strip were each considered and set aside.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="sheet" aria-labelledby="h-top">
+  <h2 id="h-top">The top of the mast</h2>
+  <figure>
+    <div class="scroll" id="topfig"></div>
+    <figcaption>The top two tiers from the front, to scale, with the four ways of finishing the mast that were considered. The owner chose D, and the model above now shows it. None of these has been printed.</figcaption>
+  </figure>
+  <ul class="notes">
+      <li><b>On a yacht the sail reaches the top of the mast.</b> In the Swan 36 and Dragon drawings the mainsail comes to a point just under the masthead, and almost no bare mast shows above it. The point of a real sail is stiffened by a small plate called the headboard.</li>
+      <li><b>Ships with bare pole above the top sail</b> are square-riggers. Their masts end in a round cap called the truck.</li>
+      <li><b>A. As first drawn:</b> 20 mm of bare mast, 7% of its length. That is more ship than yacht.</li>
+      <li><b>B. Sliced flush:</b> the frame is 20 mm shorter, but the sail ends in a flat edge 73 mm wide and the mast no longer shows at the top.</li>
+      <li><b>C. Short masthead:</b> 6 mm above the sail, 2% of the mast, with a small cap. The frame is 14 mm shorter. The sail still ends in the flat edge.</li>
+      <li><b>D. Headboard, the owner's choice:</b> the sail's outer curve already meets the mast exactly at its top. The top 20 mm of the sail is printed dark and closes the curve, so the outline is one curve from foot to peak. Height, pixels and wiring do not change. It is dark like the batten bands, and it is not lit. Since the sail became one piece, the headboard is the top of the hat and the mast stands inside it.</li>
+  </ul>
+</section>
+
+
+
+<section class="sheet" aria-labelledby="h-wiring">
+  <h2 id="h-wiring">Wiring, with the hat off</h2>
+  <figure>
+    <div class="scroll" id="wiring"></div>
+    <div class="legend">
+      <span><i style="background:var(--power)"></i>+5 V bus and feeds</span>
+      <span><i style="background:var(--gnd)"></i>ground bus and feeds</span>
+      <span><i style="background:var(--data)"></i>data, with its return wires</span>
+      <span><i style="background:var(--warm)"></i>LEDs</span>
+    </div>
+    <figcaption>The top three tiers of the bare frame, as it lies on the bench for wiring. Arm lengths and pixel positions are to scale; wires are drawn thicker than life and spread apart so each can be followed. Each strip lies in the arm under the tier it lights, so the top arm carries none. Numbers give the order the data visits the strips. You are looking at the frame's open side, which shows the picture mirrored, so left and right here are swapped against the pixel grid below.</figcaption>
+  </figure>
+  <ul class="notes">
+    <li><b>Strips:</b> one along the foot of every tier, in the arm beneath it. The foot rail carries the bottom tier's strip.</li>
+    <li><b>Power:</b> two bus wires run up the mast. Every strip takes its own short feed from them at the mast end.</li>
+    <li><b>Data:</b> one wire comes up from the base to the top tier. It enters each strip at the mast, leaves at the outer tip, and doubles back along the arm to the mast before going on to the next strip.</li>
+    <li><b>Order:</b> left sail then right sail on each tier, working down from the top.</li>
+    <li><b>Joints:</b> about six per strip (four strip pads, two bus taps), about 120 in all.</li>
+    <li><b>Everything goes onto the bare frame.</b> It lies on its back on the bench while the strips and wires are laid in, then stands in the boom to be tested. The hat goes on last and comes off again whenever the wiring needs attention.</li>
+  </ul>
+</section>
+
+<section class="sheet" aria-labelledby="h-order">
+  <h2 id="h-order">Pixel order</h2>
+  <figure>
+    <div class="scroll"><div class="grid" id="grid" role="img" aria-label="A grid of 13 columns and 10 rows. Blue cells are the 92 pixels, numbered in chain order from 0. The hatched middle column stands for the mast. Dashed cells lie outside the sail."></div></div>
+    <figcaption>Seen from the frame's closed side. The other face shows the same picture mirrored; which face reads the right way round is a single setting in the mapping. The effects draw on a 13 by 10 grid. Blue cells are real pixels, numbered in the order they sit on the data chain. The hatched column stands for the mast, so movement crosses the gap at about the right speed. Dashed cells are outside the sail and are never sent.</figcaption>
+  </figure>
+</section>
+
+<section class="sheet" aria-labelledby="h-elec">
+  <h2 id="h-elec">Electronics</h2>
+  <figure>
+    <div class="scroll">
+    <svg class="bd" viewBox="0 0 800 300" role="img" aria-label="Block diagram. Mains goes through a fuse to a 5 volt 40 amp supply. The supply feeds the strips through the mast bus and also powers the Teensy. The Teensy sends data through a level shifter and a resistor to the first strip, and reads a pattern knob.">
+      <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs>
+      <rect class="box" x="16" y="40" width="130" height="58" rx="4"/>
+      <text x="81" y="64" text-anchor="middle">Mains lead</text><text class="tm" x="81" y="82" text-anchor="middle">fused, earthed</text>
+      <rect class="box" x="206" y="40" width="190" height="58" rx="4"/>
+      <text x="301" y="64" text-anchor="middle">Mean Well UHP-200A-5</text><text class="tm" x="301" y="82" text-anchor="middle">5 V, 40 A, in the base</text>
+      <rect class="box" x="590" y="40" width="194" height="58" rx="4"/>
+      <text x="687" y="64" text-anchor="middle">Mast bus to 20 strips</text><text class="tm" x="687" y="82" text-anchor="middle">92 pixels at 60 LEDs/m</text>
+      <rect class="box" x="16" y="196" width="130" height="58" rx="4"/>
+      <text x="81" y="220" text-anchor="middle">Pattern knob</text><text class="tm" x="81" y="238" text-anchor="middle">potentiometer</text>
+      <rect class="box" x="206" y="196" width="190" height="58" rx="4"/>
+      <text x="301" y="220" text-anchor="middle">Teensy 4.0</text><text class="tm" x="301" y="238" text-anchor="middle">3.3 V logic</text>
+      <rect class="box" x="456" y="196" width="150" height="58" rx="4"/>
+      <text x="531" y="220" text-anchor="middle">74AHCT125</text><text class="tm" x="531" y="238" text-anchor="middle">level shifter</text>
+      <rect class="box" x="430" y="118" width="112" height="34" rx="4"/>
+      <text class="tm" x="486" y="140" text-anchor="middle">1000 µF across 5 V</text>
+      <g style="color:var(--ink)"><path class="ac" d="M146 69 H204" marker-end="url(#ah)"/></g>
+      <text class="tm" x="175" y="60" text-anchor="middle">230 V</text>
+      <g style="color:var(--power)">
+        <path class="p5" d="M396 69 H588" marker-end="url(#ah)"/>
+        <path class="p5" d="M418 69 V180 H301 V194" marker-end="url(#ah)"/>
+        <path class="p5" d="M486 69 V118"/>
+      </g>
+      <text class="tm" x="492" y="26" text-anchor="middle">5 V: 5.5 A at full white (13.7 A at 144 LEDs/m)</text>
+      <text class="tm" x="352" y="172" text-anchor="middle">5 V to the board</text>
+      <g style="color:var(--data)">
+        <path class="dat" d="M146 225 H204" marker-end="url(#ah)"/>
+        <path class="dat" d="M396 225 H454" marker-end="url(#ah)"/>
+        <path class="dat" d="M606 225 H687 V100" marker-end="url(#ah)"/>
+      </g>
+      <text class="tm" x="175" y="216" text-anchor="middle">analogue</text>
+      <text class="tm" x="425" y="216" text-anchor="middle">3.3 V</text>
+      <text class="tm" x="696" y="170">data at 5 V,</text>
+      <text class="tm" x="696" y="186">through 330 Ω</text>
+    </svg>
+    </div>
+    <figcaption>The strips take their power straight from the supply; nothing runs through the board. The supply's weight is the lamp's ballast. At full white it works at 14% of its rating with 60 LEDs/m strip, or 34% with 144.</figcaption>
+  </figure>
+</section>
+
+<section class="sheet" aria-labelledby="h-base">
+  <h2 id="h-base">The base</h2>
+  <figure>
+    <div class="scroll" id="hullfig"></div>
+    <figcaption>The base is a small hull sized round the supply. To scale. The dashed outline is the foot of the sail, which is turned 12 degrees to the hull's centreline. The side view also shows the knob on the transom, the painted waterline, the flat deck inside the hull, the boom on its plinth with the mast's foot plugged into it, and the controller board on a shelf in the bow. The hull is 46 mm high at its lowest and 53 mm at the bow. Wall thickness, the lid and the fixings are not drawn.</figcaption>
+  </figure>
+  <figure>
+    <div class="scroll" id="insidefig"></div>
+    <div class="legend">
+      <span><i style="background:var(--ink);height:5px"></i>mains: live, neutral, earth</span>
+      <span><i style="background:var(--power)"></i>+5 V</span>
+      <span><i style="background:var(--gnd)"></i>ground</span>
+      <span><i style="background:var(--data)"></i>data</span>
+      <span><i style="background:var(--warm)"></i>knob lead</span>
+    </div>
+    <figcaption>Inside the base, from above with the deck off. Parts are drawn to size; wires are drawn thicker than life and spread apart. This is a layout, not a fixing design: the hull's lines are still illustrative, and the bow narrows towards the keel, so the controller board is shown on a shelf near deck level.</figcaption>
+  </figure>
+  <ul class="notes">
+    <li><b>The sail is turned 12 degrees on the hull,</b> about the mast, so it does not sit dead in line with the keel. Its forward tip hangs over the side of the bow, like a boom swung out.</li>
+    <li><b>There is no battery.</b> The lamp runs from the mains through the supply in the base.</li>
+    <li><b>Mains stays in the stern.</b> The lead comes in through a strain-relief gland in the transom and passes a fuse, then three short wires go to the supply's input terminals, which face the stern. A plug-in inlet no longer fits the smaller stern.</li>
+    <li><b>5 V leaves from the bow end of the supply.</b> A short pair feeds the controller board. A heavier pair runs back over the top of the supply to the foot of the mast and up it to the strips.</li>
+    <li><b>Data</b> runs from the level shifter on the board, beside that pair, and up the mast.</li>
+    <li><b>The knob lead</b> is the only low-voltage wiring in the stern. It runs down the side of the supply away from the mains.</li>
+    <li><b>Reaching the Teensy's USB port</b> to load new effects means unbolting the deck. A small socket in the hull would save that; whether to add one is left open.</li>
+    <li><b>The supply sets the size.</b> It lies along the middle, with 42 mm behind it for the stern and the rest of the length given to the bow.</li>
+    <li><b>An aluminium plate is the floor.</b> The supply screws to it, so the plate carries heat out through the bottom and adds to the ballast.</li>
+    <li><b>The hull follows the lines of a classic sailing yacht</b> such as the Swan 36 or the Contessa 32: widest a little aft of the middle, a raked stem, a short counter under a transom that leans forward, and a sheer line that dips towards the stern and rises to the bow.</li>
+    <li><b>A painted waterline</b> 15 mm up makes the lower hull read as the part under water, so the hull looks as low as a yacht's although the supply makes it tall.</li>
+    <li><b>The deck is flat,</b> set inside the hull, and the sides stand up to 7 mm above it at the bow. The boom stands on a plinth 6 mm tall so that it clears them where its forward end swings out over the side.</li>
+    <li><b>The boom is the sail's seat.</b> It is a dark rail the length of the sail's foot, with a groove round its top that the hat stands in. The mast's foot plugs into the boom and plinth, and the wires pass down through them into the hull.</li>
+    <li><b>The deck lifts off</b> to reach the electronics (owner's decision). It is held by M3 bolts that do not show: they come up from the underside of the hull into the deck. To take the deck off, lift the hat off, turn the lamp over and undo them. The plinth is printed onto it and the boom and mast are fixed to that, so the deck, the mast and the sail's wiring come away together. A plug in the mast wires just under the deck lets them part from the hull.</li>
+    <li><b>One M3 bolt holds the mast.</b> It comes up through the deck into the foot of the mast, beside the wires, and pulls the frame's foot rails down onto the top of the boom. The foot rails, 231 mm from end to end, are what steady the frame; the slot stops it turning. The bolt is reached with the deck off the hull. The boom is bolted to the plinth from under the deck in the same way, so no fixing shows above the deck.</li>
+    <li><b>The mast cannot be printed in one piece with the deck.</b> The frame has to lie flat for its arms to print, the deck is at right angles to it, and together they are larger than the bed.</li>
+    <li><b>The ends rise at 45 degrees or steeper,</b> so the hull can print without supports. The long, shallow overhangs of a Dragon or a Knarr could not.</li>
+    <li><b>The transom carries the pattern knob and the mains lead.</b> It leans forward, so the knob faces up and back where a hand can reach it. The knob's first position turns the lights off. The controller, level shifter and capacitor sit in the bow.</li>
+    <li><b>The hull is longer than the sail is wide,</b> 290 mm against 238 mm, and 80 mm across at its widest. The length beyond the supply is what makes the bow fine.</li>
+  </ul>
+</section>
+
+<section class="sheet" aria-labelledby="h-num">
+  <h2 id="h-num">Key numbers</h2>
+  <div class="tablewrap">
+  <table>
+    <tr><th>Height above the base</th><td>310 mm, including the boom and its plinth (14 mm)</td></tr>
+    <tr><th>Top of the mast</th><td>a dark headboard, the top 20 mm of the hat, closes the sail's curve, so no bare mast shows above the sail</td></tr>
+    <tr><th>Width</th><td>238 mm</td></tr>
+    <tr><th>Sail angle</th><td>turned 12 degrees about the mast, off the hull's centreline</td></tr>
+    <tr><th>Outline</th><td>One curve from the mast tip to the foot, widest at the foot</td></tr>
+    <tr><th>Tiers</th><td>10, at 27 mm pitch</td></tr>
+    <tr><th>Pixels</th><td>92: 46 per sail, in tiers of 2, 3, 4, 4, 5, 5, 5, 6, 6 and 6. Each strip lies along the foot of its tier and carries as many whole pixels as fit inside the curve.</td></tr>
+    <tr><th>Strip position</th><td>In the top of the arm under each tier, shining up</td></tr>
+    <tr><th>Pixel pitch</th><td>16.67 mm (60 LEDs/m). A test piece decides between this and 144 LEDs/m.</td></tr>
+    <tr><th>Faces</th><td>both lit by the same strips; one face shows the picture mirrored</td></tr>
+    <tr><th>Frame</th><td>one piece, printed flat: the mast and the arms, open on one side for the wiring</td></tr>
+    <tr><th>Arm section</th><td>6 mm tall, 12 mm deep, behind a dark band of the hat</td></tr>
+    <tr><th>Sail (the hat)</th><td>one translucent shell 0.8 mm thick, 16 mm from face to face and 301 mm tall, printed standing up, with dark bands for the battens and the headboard; about 115 g</td></tr>
+    <tr><th>Boom</th><td>243 × 21 mm, 8 mm tall, on a plinth 6 mm tall; the hat's rim stands in a groove 5 mm deep round its top</td></tr>
+    <tr><th>Deck</th><td>lifts off with the mast on it; held by M3 bolts from under the hull, none visible; a plug in the mast wires</td></tr>
+    <tr><th>Longest arm</th><td>111 mm; the foot rail, which carries the bottom strip, is 112 mm</td></tr>
+    <tr><th>Gap at the mast between nearest pixels</th><td>about 39 mm</td></tr>
+    <tr><th>Solder joints</th><td>about 120</td></tr>
+    <tr><th>Current at full white</th><td>5.5 A (13.7 A if the denser strip is chosen)</td></tr>
+    <tr><th>Supply</th><td>Mean Well UHP-200A-5, 5 V, 40 A, 167 × 55 × 26 mm, on an aluminium plate</td></tr>
+    <tr><th>Base</th><td>a yacht hull about 290 × 80 mm, 46 mm high at its lowest and 53 mm at the bow (estimate)</td></tr>
+  </table>
+  </div>
+</section>
+
+<section class="sheet" aria-labelledby="h-test">
+  <h2 id="h-test">Not yet tested</h2>
+  <ul class="notes">
+    <li><b>Evenness of the glow.</b> Whether a tier 21 mm tall, lit from its floor, lights the skin on each face evenly enough.</li>
+    <li><b>Brightness of each face.</b> The light leaves through both faces and the edge. How bright each face is has not been measured.</li>
+    <li><b>Strip density.</b> Whether 60 LEDs/m blends well enough, or the lamp needs 144.</li>
+    <li><b>The upright print.</b> The hat is 301 mm tall on a footprint of about 238 × 16 mm. The owner is confident it will print. It has not been printed.</li>
+    <li><b>The top of the hat.</b> The last few millimetres at the mast top lean past 45 degrees and end in a small flat cap.</li>
+    <li><b>The finish.</b> How the layer lines look on a lit face, and whether the dark bands are dark enough with light behind them.</li>
+    <li><b>Skin thickness.</b> 0.8 mm is the designer's figure. Thinner is brighter but shows the diodes more.</li>
+    <li><b>Light between tiers.</b> How much the gap between the arms and the skin softens the bands.</li>
+    <li><b>The fit in the boom.</b> Whether the rim drops into the groove easily, stands without rocking and lifts out again.</li>
+    <li><b>Diodes seen from above.</b> The dark band stands in front of the diodes at eye level. On the frame's open side they start to come into view over the band from about 8 degrees above level, so they may show through the skin as bright spots. A taller band is the cheapest cure.</li>
+    <li><b>Printing the frame.</b> Whether it prints flat with no supports.</li>
+    <li><b>The effects at this size.</b> Which of the repo's effects still read on 10 rows.</li>
+    <li><b>The curved edge.</b> Up to about 14 mm at the outer end of a strip carries no pixel. Whether that reads as a soft edge or a dim one needs seeing.</li>
+    <li><b>The supply on a small plate.</b> Its maker rates it on a 380 mm square aluminium plate. Whether it stays cool on a base-sized plate at this lamp's load needs measuring.</li>
+    <li><b>The hull without supports.</b> Its ends rise at 45 degrees, the usual limit. Whether they print cleanly needs trying.</li>
+  </ul>
+</section>
+
+</main>
+
+<script>
+(function () {
+  "use strict";
+  // One table drives every drawing on the page. Units are millimetres.
+  var P = { pitch: 16.67, tiers: 10, tier: 27, armH: 6, armD: 16, frameD: 12, skin: 0.8, rec: 2.5, mastW: 14, tip: 20, margin: 4, footW: 112, curve: 0.6,
+            hullL: 290, hullH: 46, hullMid: 130, hullAft: 42, hullPar: 212, hullB: 40, sheerLow: 100, wl: 15, step: 14, plinth: 6, boomH: 8,
+            psuL: 167, psuW: 55, psuH: 26, bay: 39.5, yawDeg: 12 };
+  var N = P.tiers;
+  var SPAN = P.tip + N * P.tier;                     // 290: mast tip down to the foot rail
+  // The outline: how far the sail reaches from the mast, Y millimetres below the mast tip.
+  function reach(Y) { var u = Math.max(0, Math.min(1, Y / SPAN)); return P.footW * Math.pow(Math.sin(Math.PI / 2 * u), P.curve); }
+  // L has one length per arm, then the foot rail. Tier k is lit by the strip lying on the arm below it, L[k + 1],
+  // which carries as many whole pixels as fit.
+  var L = [], PX = [];
+  for (var kk = 0; kk <= N; kk++) L.push(reach(P.tip + kk * P.tier));
+  for (kk = 0; kk < N; kk++) PX.push(Math.max(1, Math.floor((L[kk + 1] - 2 * P.margin) / P.pitch)));
+  P.px = PX; P.baseH = P.hullH + P.step;
+  var H = SPAN + P.armH;                             // 296
+  var maxPx = Math.max.apply(null, P.px);            // 6
+  // hidden columns that stand for the mast: the nearest pixels of the two sails are 2.3 pitches apart, so one column
+  var MAST = Math.max(1, Math.round((P.mastW + 2 * P.margin + P.pitch) / P.pitch) - 1);
+  var COLS = 2 * maxPx + MAST;                       // 13
+  function colOf(side, d) { return side < 0 ? maxPx - 1 - d : maxPx + MAST + d; }
+  // The hull is drawn like the topsides of a classic sailing yacht: a deck outline widest a little aft of the middle,
+  // a raked stem, a short counter under a transom that leans forward, and a sheer line lowest about a third of the way
+  // from the stern. Each section is four points down one side: the sheer, the painted waterline, the turn of the bilge
+  // and the bottom. z gives their heights, w their half-widths and xs where they sit along the hull.
+  function sheer(X) { var lo = P.sheerLow; return P.hullH + (X > lo ? 7 * Math.pow((X - lo) / (P.hullL - lo), 2) : 3.5 * Math.pow((lo - X) / lo, 2)); }
+  function hullSec(u) {
+    var mid = P.hullMid, xc = P.hullAft, fw = P.hullPar, L = P.hullL;
+    var t = u <= fw ? 0 : (u - fw) / (L - fw), aft = u < xc ? (xc - u) / xc : 0;
+    var E = [8, 0, 9, 15], k = [1, 0.551, 0.436, 0.36], g = [0, 0.2, 0.45, 1], w = [], xs = [], j;
+    for (j = 0; j < 4; j++) xs.push(u < xc ? E[j] + (xc - E[j]) * u / xc : u <= fw ? u : fw + (u - fw) * k[j]);
+    var X = xs[0], d = X <= mid ? P.hullB - 18 * Math.pow((mid - X) / mid, 3) : P.hullB * (1 - Math.pow((X - mid) / (L - mid), 2.8));
+    var tuck = 4.5 + 6 * t + 5 * aft * aft;
+    for (j = 0; j < 4; j++) w.push(Math.max(0, d - tuck * g[j]));
+    // dx and dd: where the flat deck meets the side, which leans in below the sheer
+    var zs = sheer(X), fz = (P.hullH - P.wl) / (zs - P.wl);
+    return { x: X, d: d, w: w, xs: xs, z: [zs, P.wl, 6, 0], b: w[3], xb: xs[3], dx: xs[1] + (xs[0] - xs[1]) * fz, dd: w[1] + (w[0] - w[1]) * fz };
+  }
+  var STATIONS = [];
+  for (kk = 0; kk < 6; kk++) STATIONS.push(hullSec(kk * P.hullAft / 6));
+  for (kk = 0; kk < 17; kk++) STATIONS.push(hullSec(P.hullAft + (P.hullPar - P.hullAft) * kk / 17));
+  for (kk = 0; kk <= 16; kk++) STATIONS.push(hullSec(P.hullPar + (P.hullL - P.hullPar) * kk / 16));
+
+  /* ---------- how the sail goes on: the bare frame, the hat lowered over it, the hat standing in the boom ---------- */
+  (function () {
+    function f(n) { return (Math.round(n * 10) / 10).toString(); }
+    var sc = 0.26, hw = P.mastW / 2, by = 97, ty = by - H * sc, s = "";
+    function outline(cx, y0, Ya, Yb) {
+      var a = [], b = [], i, Y, r;
+      for (i = 0; i <= 14; i++) { Y = Ya + (Yb - Ya) * i / 14; r = (hw + reach(Y)) * sc; a.push(f(cx + r) + " " + f(y0 + Y * sc)); b.unshift(f(cx - r) + " " + f(y0 + Y * sc)); }
+      return "M" + a.join(" L") + " L" + b.join(" L") + " Z";
+    }
+    function rails(cx, y0, cls) {
+      var t = "", k, r;
+      for (k = 0; k <= N; k++) { r = (hw + L[k]) * sc; t += '<rect class="' + cls + '" x="' + f(cx - r) + '" y="' + f(y0 + (P.tip + k * P.tier) * sc) + '" width="' + f(2 * r) + '" height="' + f(P.armH * sc) + '"/>'; }
+      return t;
+    }
+    function frame(cx) { return '<rect class="hullo" x="' + f(cx - hw * sc) + '" y="' + f(ty) + '" width="' + f(2 * hw * sc) + '" height="' + f(H * sc) + '"/>' + rails(cx, ty, "hullo"); }
+    function hat(cx, y0) { return '<path class="pan" d="' + outline(cx, y0, 0, H) + '"/><path class="mast" d="' + outline(cx, y0, 0, P.tip) + '"/>' + rails(cx, y0, "mast"); }
+    function boom(cx) {
+      return '<rect class="mast" x="' + f(cx - 121.5 * sc) + '" y="' + by + '" width="' + f(243 * sc) + '" height="' + f(P.boomH * sc) + '"/>' +
+        '<rect class="psu" x="' + f(cx - 100 * sc) + '" y="' + f(by + P.boomH * sc) + '" width="' + f(180 * sc) + '" height="' + f(P.plinth * sc) + '"/>';
+    }
+    var c1 = 38, c2 = 128, c3 = 218, lift = 15;
+    s += frame(c1) + boom(c1);
+    s += frame(c2) + boom(c2) + hat(c2, ty - lift);
+    s += '<g style="color:var(--accent)"><path class="push" d="M' + (c2 + 40) + " " + f(ty - 6) + " V" + f(ty + 12) + '" marker-end="url(#fa)"/></g>';
+    s += hat(c3, ty) + boom(c3);
+    s += '<text x="' + c1 + '" y="111" text-anchor="middle">1. wire and test the frame</text>';
+    s += '<text x="' + c2 + '" y="111" text-anchor="middle">2. lower the hat over it</text>';
+    s += '<text x="' + c3 + '" y="111" text-anchor="middle">3. it stands in the boom</text>';
+    s += '<text class="tm" x="' + (c1 + 36) + '" y="' + f(by - 2) + '">boom</text>';
+    document.getElementById("fitfig").innerHTML =
+      '<svg class="hl" viewBox="0 0 300 116" role="img" aria-label="Three drawings. First: the bare frame, a mast with ten arms each side, standing in the boom. Second: the one-piece sail being lowered over the frame from above. Third: the sail seated, with its bottom rim in the boom and dark bands where the arms are.">' +
+      '<defs><marker id="fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs>' + s + "</svg>";
+  })();
+
+  /* ---------- the top of the mast: four ways to finish it ---------- */
+  (function () {
+    function f(n) { return (Math.round(n * 10) / 10).toString(); }
+    var hw = P.mastW / 2, a1 = P.tip, a2 = P.tip + P.tier, cut = a2 + P.armH + 10, s = "";
+    // the sail's outer edge on one side of the mast, between two heights below the mast top
+    function edge(c, sd, y0, y1) {
+      var d = "", i, y;
+      for (i = 0; i <= 12; i++) { y = y0 + (y1 - y0) * i / 12; d += " L" + f(c + sd * (hw + reach(y))) + " " + f(y); }
+      return d;
+    }
+    var opts = [
+      { name: "A. As first drawn", note: "20 mm of bare mast", top: 0, dim: "20 mm" },
+      { name: "B. Sliced flush", note: "mast ends at the top arm", top: a1 },
+      { name: "C. Short masthead", note: "6 mm above the sail, capped", top: a1 - 6, cap: true, dim: "6 mm" },
+      { name: "D. Headboard (chosen)", note: "curve closes at the mast top", top: 0, head: true }
+    ];
+    opts.forEach(function (o, i) {
+      var c = 70 + i * 140;
+      [-1, 1].forEach(function (sd) {
+        var x = f(c + sd * hw);
+        s += '<path class="pan" d="M' + x + " " + (a1 + P.armH) + edge(c, sd, a1 + P.armH, a2) + " L" + x + " " + a2 + ' Z"/>';
+        s += '<path class="pan" d="M' + x + " " + (a2 + P.armH) + edge(c, sd, a2 + P.armH, cut) + " L" + x + " " + cut + ' Z"/>';
+        if (o.head) s += '<path class="mast" d="M' + x + " 0" + edge(c, sd, 0, a1) + " L" + x + " " + a1 + ' Z"/>';
+      });
+      s += '<rect class="mast" x="' + f(c - hw) + '" y="' + o.top + '" width="' + P.mastW + '" height="' + (cut - o.top) + '"/>';
+      s += '<rect class="mast" x="' + f(c - hw - reach(a1)) + '" y="' + a1 + '" width="' + f(2 * reach(a1) + P.mastW) + '" height="' + P.armH + '"/>';
+      s += '<rect class="mast" x="' + f(c - hw - reach(a2)) + '" y="' + a2 + '" width="' + f(2 * reach(a2) + P.mastW) + '" height="' + P.armH + '"/>';
+      if (o.cap) s += '<rect class="mast" x="' + f(c - hw - 1.5) + '" y="' + (o.top - 2) + '" width="' + (P.mastW + 3) + '" height="3.5" rx="1.5"/>';
+      if (o.dim) {
+        var dx = c + hw + 5;
+        s += '<path class="dim" d="M' + dx + " " + o.top + " V" + a1 + " M" + (dx - 2) + " " + o.top + " H" + (dx + 2) + " M" + (dx - 2) + " " + a1 + " H" + (dx + 2) + '"/>';
+        s += '<text style="font-size:7px" x="' + (dx + 4) + '" y="' + f((o.top + a1) / 2 + 2.5) + '">' + o.dim + "</text>";
+      }
+      s += '<text style="font-size:8px" x="' + c + '" y="' + (cut + 13) + '" text-anchor="middle">' + o.name + "</text>";
+      s += '<text class="tm" style="font-size:7px" x="' + c + '" y="' + (cut + 23) + '" text-anchor="middle">' + o.note + "</text>";
+    });
+    document.getElementById("topfig").innerHTML =
+      '<svg class="hl" viewBox="0 -8 560 ' + (cut + 36) + '" role="img" aria-label="Four drawings of the top of the mast and the top two tiers of the sail. A: the mast stands 20 millimetres above the top arm. B: the mast is cut level with the top arm. C: the mast stands 6 millimetres above the top arm and has a small cap. D: a solid curved head piece fills the space between the top arm and the mast top, so the sail outline closes in one curve.">' + s + "</svg>";
+  })();
+
+  /* ---------- the base: side view and view from above ---------- */
+  (function () {
+    var Lh = P.hullL, hh = P.hullH, mx = Lh / 2, y0 = hh + 72, psu0 = 2.5 + P.bay, s = "", cy = Math.cos(P.yawDeg * Math.PI / 180);
+    function f(n) { return (Math.round(n * 10) / 10).toString(); }
+    var bowB = STATIONS[STATIONS.length - 1].xb, beam = 0;
+    STATIONS.forEach(function (q) { beam = Math.max(beam, 2 * q.d); });
+    // side view: deck at y = 0, bottom at y = hh
+    s += '<rect class="sailf" x="' + f(mx - (7 + P.footW) * cy) + '" y="' + (-6 - P.step) + '" width="' + f((2 * P.footW + 14) * cy) + '" height="6"/>';
+    s += '<rect class="mast" x="' + f(mx - 7) + '" y="-28" width="14" height="' + (28 - P.step) + '"/>';
+    // the profile: sheer line, raked stem, flat bottom, counter and leaning transom; then the part below the painted waterline
+    var tipS = STATIONS[STATIONS.length - 1], aftS = STATIONS[0], prof = "", jj;
+    function pt(q, j) { return f(q.xs[j]) + " " + f(hh - q.z[j]); }
+    STATIONS.forEach(function (q, i) { prof += (i ? " L" : "M") + pt(q, 0); });
+    for (jj = 1; jj < 4; jj++) prof += " L" + pt(tipS, jj);
+    for (jj = 3; jj > 0; jj--) prof += " L" + pt(aftS, jj);
+    s += '<path class="hullo" d="' + prof + ' Z"/>';
+    s += '<path class="under" d="M' + pt(aftS, 1) + " L" + pt(tipS, 1) + " L" + pt(tipS, 2) + " L" + pt(tipS, 3) + " L" + pt(aftS, 3) + " L" + pt(aftS, 2) + ' Z"/>';
+    s += '<path class="wl" d="M' + pt(aftS, 1) + " L" + pt(tipS, 1) + '"/><text class="tm" x="' + f(tipS.xs[1] + 4) + '" y="' + f(hh - P.wl + 9) + '">painted waterline</text>';
+    s += '<path class="dim" d="M' + f(aftS.x + 1) + " 0 H" + f(Lh - 8) + '"/>';
+    // the boom the hat stands in, and the plinth that lifts it clear of the hull's sides; both lie along the turned sail
+    s += '<rect class="mast" x="' + f(mx - 121.5 * cy) + '" y="' + (-P.step) + '" width="' + f(243 * cy) + '" height="' + P.boomH + '"/>';
+    s += '<rect class="psu" x="' + f(mx - 100 * cy) + '" y="' + (-P.plinth) + '" width="' + f(180 * cy) + '" height="' + P.plinth + '"/>';
+    s += '<rect class="plate" x="24" y="' + (hh - 3) + '" width="' + f(bowB - 30) + '" height="3"/>';
+    s += '<rect class="psu" x="' + psu0 + '" y="' + (hh - 3 - P.psuH) + '" width="' + P.psuL + '" height="' + P.psuH + '"/>';
+    s += '<text x="' + f(psu0 + P.psuL / 2) + '" y="' + f(hh - 3 - P.psuH / 2 + 2) + '" text-anchor="middle">supply, 167 \u00d7 55 \u00d7 26 mm</text>';
+    // inside, from the side: the mast's tenon, the knob on the transom, and the controller board on its shelf
+    s += '<rect class="sock" style="stroke:var(--paper)" x="' + f(mx - 7) + '" y="' + (-P.step) + '" width="14" height="' + P.step + '"/>';
+    s += '<rect class="psu" x="10" y="7" width="12" height="16"/><rect class="mast" x="-4" y="9" width="7" height="12" transform="rotate(-13 0 15)"/>';
+    s += '<rect class="board" x="213" y="14" width="37" height="2"/><rect class="psu" x="214.5" y="9" width="35" height="5"/>';
+    s += '<text class="tm" x="' + f(mx + 12) + '" y="-23">mast, sail foot and boom</text>';
+    s += '<path class="dim" d="M0 ' + (hh + 9) + " H" + Lh + " M0 " + (hh + 6) + " V" + (hh + 12) + " M" + Lh + " " + (hh + 6) + " V" + (hh + 12) + '"/>';
+    s += '<text x="' + f(mx) + '" y="' + (hh + 17) + '" text-anchor="middle">' + Lh + ' mm</text>';
+    s += '<path class="dim" d="M-12 0 V' + hh + " M-15 0 H-9 M-15 " + hh + ' H-9"/><text x="-17" y="' + f(hh / 2 + 2) + '" text-anchor="end">' + hh + ' mm</text>';
+    s += '<text class="tm" x="-40" y="-18">SIDE</text><text class="tm" x="-40" y="' + f(y0 - 46) + '">FROM ABOVE</text>';
+    // view from above
+    var up = "", dn = "";
+    STATIONS.forEach(function (q) { up += f(q.x) + "," + f(y0 - q.d) + " "; dn = f(q.x) + "," + f(y0 + q.d) + " " + dn; });
+    s += '<polygon class="hullo" points="' + up + dn + '"/>';
+    s += '<rect class="psu" x="' + psu0 + '" y="' + f(y0 - P.psuW / 2) + '" width="' + P.psuL + '" height="' + P.psuW + '"/>';
+    s += '<rect class="sailf" x="' + f(mx - 7 - P.footW) + '" y="' + (y0 - P.armD / 2) + '" width="' + f(2 * P.footW + 14) + '" height="' + P.armD + '" transform="rotate(' + (-P.yawDeg) + " " + f(mx) + " " + y0 + ')"/>';
+    s += '<rect class="mast" x="' + f(mx - 7) + '" y="' + (y0 - P.armD / 2) + '" width="14" height="' + P.armD + '" transform="rotate(' + (-P.yawDeg) + " " + f(mx) + " " + y0 + ')"/>';
+    s += '<text x="' + f(psu0 + 30) + '" y="' + f(y0 + 20) + '" text-anchor="middle">supply</text>';
+    s += '<path class="dim" d="M-7 ' + f(y0 - beam / 2) + " V" + f(y0 + beam / 2) + " M-10 " + f(y0 - beam / 2) + " H-4 M-10 " + f(y0 + beam / 2) + ' H-4"/><text x="-12" y="' + f(y0 + 2) + '" text-anchor="end">' + f(beam) + ' mm</text>';
+    s += '<path class="dim" d="M16 ' + f(y0 + 18) + " V" + f(y0 + 48) + " M" + f(Lh - 40) + " " + f(y0 + 8) + " V" + f(y0 + 48) + '"/>';
+    s += '<text x="0" y="' + f(y0 + 55) + '">knob and mains lead at the stern</text>';
+    s += '<text x="' + Lh + '" y="' + f(y0 + 55) + '" text-anchor="end">controller in the bow</text>';
+    document.getElementById("hullfig").innerHTML =
+      '<svg class="hl" viewBox="-44 -30 ' + (Lh + 54) + " " + f(y0 + 92) + '" role="img" aria-label="The base drawn from the side and from above: a flat-decked hull with a pointed bow and a flat stern, the power supply lying along the middle, the mains inlet and knob in the stern and the controller in the bow.">' + s + "</svg>";
+  })();
+
+  /* ---------- inside the base, from above: parts and wiring ---------- */
+  (function () {
+    var s = "", psu0 = 2.5 + P.bay, psu1 = psu0 + P.psuL, mx = P.hullL / 2, hw = P.psuW / 2;
+    function f(n) { return (Math.round(n * 10) / 10).toString(); }
+    var up = "", dn = "";
+    STATIONS.forEach(function (q) { up += f(q.x) + "," + f(-q.d) + " "; dn = f(q.x) + "," + f(q.d) + " " + dn; });
+    s += '<polygon class="hullo" points="' + up + dn + '"/>';
+    // the supply, with its mains terminals facing the stern and its 5 V terminals facing the bow
+    s += '<rect class="psu" x="' + psu0 + '" y="' + (-hw) + '" width="' + P.psuL + '" height="' + P.psuW + '"/>';
+    s += '<rect class="term" x="' + psu0 + '" y="-10" width="9.5" height="20"/><rect class="term" x="' + f(psu1 - 9.5) + '" y="-12" width="9.5" height="24"/>';
+    // stern: mains inlet and pattern knob
+    s += '<rect class="psu" x="9" y="-21" width="8" height="12"/><rect class="term" x="21" y="-18.5" width="9" height="7"/>';
+    s += '<rect class="psu" x="9" y="4" width="12" height="18"/><rect class="mast" x="-3" y="7" width="9" height="12"/>';
+    // bow: controller board carrying the Teensy, the level shifter and the capacitor
+    s += '<polygon class="board" points="213,-20 235,-20 250,-9 250,9 235,20 213,20"/>';
+    s += '<rect class="psu" x="214.5" y="-8.9" width="35" height="17.8"/><rect class="term" x="216" y="-18.5" width="19" height="7"/><rect class="term" x="216" y="11" width="18" height="8.5" rx="4"/>';
+    // the mast's socket is in the deck, above the supply
+    s += '<rect class="sock" x="' + f(mx - 7) + '" y="' + (-P.armD / 2) + '" width="14" height="' + P.armD + '" transform="rotate(' + (-P.yawDeg) + " " + f(mx) + ' 0)"/>';
+    // wires
+    s += '<path class="wm" d="M-34 -15 H21 M30 -15 H35 V-5 H' + psu0 + '"/>';
+    s += '<path class="wp" d="M' + f(psu1 - 7.5) + " -12 V-15 H" + f(mx + 2.5) + ' V-8"/><path class="wp" d="M' + psu1 + ' -4 H214.5"/>';
+    s += '<path class="wg" d="M' + f(psu1 - 3.5) + " -12 V-18 H" + f(mx - 1.5) + ' V-8"/><path class="wg" d="M' + psu1 + ' 4 H214.5"/>';
+    s += '<path class="wd" d="M216 -15 H' + f(psu1 + 2) + " V-21 H" + f(mx - 5.5) + ' V-8"/>';
+    s += '<path class="wk" d="M21 13 H27 L38 29.7 H' + f(psu1 + 2) + ' V15 H213"/>';
+    // labels
+    s += '<text x="-2" y="-52">mains lead, gland and fuse</text><path class="lead" d="M13 -49 V-21"/>';
+    s += '<text x="' + f(mx) + '" y="-52" text-anchor="middle">power, ground and data up the mast</text><path class="lead" d="M' + f(mx) + ' -49 V-22"/>';
+    s += '<text x="296" y="-52" text-anchor="end">controller board</text><path class="lead" d="M252 -50 L246 -12.5"/>';
+    s += '<text x="296" y="-61" text-anchor="end">level shifter</text><path class="lead" d="M258 -63 H225 V-18.5"/>';
+    s += '<text x="-3" y="-19" text-anchor="end">mains lead</text>';
+    s += '<text x="-12" y="54">pattern knob</text><path class="lead" d="M2 49 V19"/>';
+    s += '<text x="110" y="54" text-anchor="middle">knob lead, away from the mains</text><path class="lead" d="M110 49 V30.5"/>';
+    s += '<text x="296" y="54" text-anchor="end">capacitor</text><path class="lead" d="M268 50 L231 19.5"/>';
+    s += '<text x="54" y="2">mains in</text><text x="197" y="2" text-anchor="end">5 V out</text>';
+    s += '<text x="92" y="14" text-anchor="middle">power supply, 5 V 40 A</text>';
+    s += '<text class="tm" x="' + f(mx) + '" y="24" text-anchor="middle">mast socket, in the deck above</text>';
+    s += '<text x="232" y="2" text-anchor="middle">Teensy</text>';
+    s += '<text class="tm" x="-34" y="65">STERN</text><text class="tm" x="296" y="65" text-anchor="end">BOW</text>';
+    s += '<text class="tm" x="' + f(mx) + '" y="65" text-anchor="middle">the lamp is seen from either side</text>';
+    document.getElementById("insidefig").innerHTML =
+      '<svg class="hl" viewBox="-38 -68 338 136" role="img" aria-label="The base from above with the deck off. The mains lead and the pattern knob are at the stern. The power supply lies along the middle with its mains terminals towards the stern and its 5 volt terminals towards the bow. The controller board, with the Teensy, level shifter and capacitor, is in the bow. Power, ground and data wires run back over the supply to the mast socket amidships, and the knob lead runs along the side of the supply.">' + s + "</svg>";
+  })();
+
+  /* ---------- pixel order grid ---------- */
+  (function () {
+    var cells = [];
+    for (var r = 0; r < N; r++) { cells.push([]); for (var c = 0; c < COLS; c++) cells[r].push(c >= maxPx && c < maxPx + MAST ? "mast" : "none"); }
+    var idx = 0;
+    for (var k = 0; k < N; k++) {
+      [-1, 1].forEach(function (side) { for (var d = 0; d < P.px[k]; d++) { cells[k][colOf(side, d)] = idx++; } });
+    }
+    var html = "";
+    cells.forEach(function (row) { row.forEach(function (v) { html += typeof v === "number" ? '<div class="px">' + v + "</div>" : '<div class="' + v + '"></div>'; }); });
+    var g = document.getElementById("grid");
+    g.style.gridTemplateColumns = "repeat(" + COLS + ", minmax(34px, 1fr))";
+    g.innerHTML = html;
+  })();
+
+  /* ---------- wiring drawing: top three tiers from behind ---------- */
+  (function () {
+    var T = 3, p = P.pitch, s = "", yb = P.tip + (T + 1) * P.tier + 9;
+    function f(n) { return (Math.round(n * 100) / 100).toString(); }
+    s += '<rect class="mast" x="-7" y="0" width="14" height="' + f(yb) + '"/>';
+    var data = "M2.2 " + f(yb) + " V" + f(P.tip + P.tier + 4.6) + " H11.5 V" + f(P.tip + P.tier + 4.15);
+    // the top arm closes tier 1 and carries no strip
+    [1, -1].forEach(function (sd) { s += '<rect class="arm" x="' + f(sd > 0 ? 7 : -(7 + L[0])) + '" y="' + f(P.tip) + '" width="' + f(L[0]) + '" height="6"/>'; });
+    s += '<text class="tm" x="' + f(7 + L[0] + 3) + '" y="' + f(P.tip + 4) + '">top arm: no strip</text>';
+    var extra = "";
+    for (var k = 0; k < T; k++) {
+      var y0 = P.tip + (k + 1) * P.tier, n = P.px[k], len = L[k + 1];
+      [1, -1].forEach(function (sd) {
+        var x = sd > 0 ? 7 : -(7 + len);
+        s += '<rect class="arm" x="' + f(x) + '" y="' + f(y0) + '" width="' + f(len) + '" height="6"/>';
+        var xs = sd > 0 ? 11 : -(11 + n * p);
+        s += '<rect class="strip" x="' + f(xs) + '" y="' + f(y0 + 3.4) + '" width="' + f(n * p) + '" height="0.7"/>';
+        for (var i = 0; i < n; i++) { var cx = sd * (11 + (i + 0.5) * p); s += '<rect class="led" x="' + f(cx - 1.7) + '" y="' + f(y0 + 2.4) + '" width="3.4" height="1"/>'; }
+        var bx = sd * (7 + len + 5), order = 2 * k + (sd > 0 ? 1 : 2);
+        s += '<circle class="badge" cx="' + f(bx) + '" cy="' + f(y0 + 3) + '" r="2.6"/><text class="bt" x="' + f(bx) + '" y="' + f(y0 + 3.95) + '" text-anchor="middle">' + order + "</text>";
+      });
+      // power feeds across the mast, with a dot where each joins its bus
+      s += '<path class="p5" d="M-11.5 ' + f(y0 + 2.2) + " H11.5 M-11.5 " + f(y0 + 2.2) + " V" + f(y0 + 3.4) + " M11.5 " + f(y0 + 2.2) + " V" + f(y0 + 3.4) + '"/><circle class="dp5" cx="-6" cy="' + f(y0 + 2.2) + '" r="0.7"/>';
+      s += '<path class="gnd" d="M-12.4 ' + f(y0 + 2.9) + " H12.4 M-12.4 " + f(y0 + 2.9) + " V" + f(y0 + 3.4) + " M12.4 " + f(y0 + 2.9) + " V" + f(y0 + 3.4) + '"/><circle class="dgnd" cx="6" cy="' + f(y0 + 2.9) + '" r="0.7"/>';
+      // data: return from the first strip's tip, across to the second strip, return, then down to the next tier
+      var tipx = 11 + n * p + 1;
+      extra += '<path class="dat" marker-end="url(#wa)" d="M' + f(tipx) + " " + f(y0 + 3.75) + " V" + f(y0 + 5.5) + " H-3 V" + f(y0 + 5.0) + " H-10.6 V" + f(y0 + 4.15) + '"/>';
+      var down = k < T - 1 ? " V" + f(y0 + P.tier + 4.6) + " H11.5 V" + f(y0 + P.tier + 4.15) : " V" + f(yb);
+      extra += '<path class="dat"' + (k < T - 1 ? ' marker-end="url(#wa)"' : "") + ' d="M' + f(-tipx) + " " + f(y0 + 3.75) + " V" + f(y0 + 5.5) + " H-4.2" + down + '"/>';
+    }
+    s += '<path class="p5" d="M-6 ' + f(P.tip + P.tier - 1) + " V" + f(yb) + '"/><path class="gnd" d="M6 ' + f(P.tip + P.tier - 1) + " V" + f(yb) + '"/>';
+    s += '<path class="dat" marker-end="url(#wa)" d="' + data + '"/>' + extra;
+    s += '<text x="42" y="9" text-anchor="middle">Left sail in the pixel grid</text><text x="-42" y="9" text-anchor="middle">Right sail in the pixel grid</text>';
+    s += '<text class="tm" x="-9" y="42.5" text-anchor="end">+5 V bus</text><text class="tm" x="9" y="42.5">ground bus</text>';
+    s += '<text class="tm" x="9.5" y="' + f(yb - 1) + '">data from the base</text><text class="tm" x="-9.5" y="' + f(yb - 1) + '" text-anchor="end">data on to tier 4</text>';
+    s += '<text class="tm" x="46" y="' + f(P.tip + 2 * P.tier + 9.3) + '" text-anchor="middle">return wire, back to the mast</text>';
+    document.getElementById("wiring").innerHTML =
+      '<svg class="wr" viewBox="-93 2 186 ' + f(yb + 2) + '" role="img" aria-label="The top three tiers of the bare frame, with the hat off. Two power bus wires run up the mast with a feed to every strip. The data wire visits each strip in turn, returning along the arm from the tip each time.">' +
+      '<defs><marker id="wa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path class="ddat" d="M0 0 L10 5 L0 10 z"/></marker></defs>' + s + "</svg>";
+  })();
+
+  /* ---------- 3D model ---------- */
+  var cv = document.getElementById("model"), ctx = cv.getContext("2d");
+  var state = { yaw: 0, pitch: 0.06, mode: "sails", hat: true };
+  var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var WHITE = [232, 236, 239], DARK = [30, 41, 53], BASE = [96, 112, 126];
+  var items = [];
+  function yTop(k) { return P.baseH + H - P.tip - k * P.tier; }
+  // c colours the box; cf and cb, if given, colour its +z and -z faces; skip names end faces to leave out
+  function box(x0, x1, y0, y1, z0, z1, c, cf, grp, cb, skip) {
+    var F = [
+      [[[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], [0, 0, 1]],
+      [[[x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0]], [0, 0, -1]],
+      [[[x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1]], [1, 0, 0], "x1"],
+      [[[x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0]], [-1, 0, 0], "x0"],
+      [[[x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0]], [0, 1, 0], "y1"],
+      [[[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]], [0, -1, 0], "y0"]
+    ];
+    F.forEach(function (fc) {
+      if (skip && skip[fc[2]]) return;
+      // an outer skin is drawn after the panels beside it, so their glow does not spill over the batten
+      var z = fc[1][2], skin = (z === 1 && cf) || (z === -1 && cb);
+      items.push({ t: "f", v: fc[0], n: fc[1], c: skin ? (z === 1 ? cf : cb) : c, grp: grp, bias: skin ? 8 : 0 });
+    });
+  }
+  // a long box cut into short lengths, so that sorting the faces by distance puts them in the right order
+  function slab(x0, x1, y0, y1, z0, z1, c, cf, grp, cb) {
+    var ax = x1 - x0 >= y1 - y0, a0 = ax ? x0 : y0, a1 = ax ? x1 : y1, n = Math.max(1, Math.ceil((a1 - a0) / 18));
+    for (var i = 0; i < n; i++) {
+      var p = a0 + (a1 - a0) * i / n, q = a0 + (a1 - a0) * (i + 1) / n;
+      if (ax) box(p, q, y0, y1, z0, z1, c, cf, grp, cb, { x0: i > 0, x1: i < n - 1 });
+      else box(x0, x1, p, q, z0, z1, c, cf, grp, cb, { y0: i > 0, y1: i < n - 1 });
+    }
+  }
+  function hull() {
+    var x0 = -P.hullL / 2, hh = P.hullH, S = STATIONS, DECK = [128, 142, 154], TOPS = [206, 214, 220], UNDER = [52, 70, 92];
+    function side(v, sd, aft, col) {
+      // the outward normal comes from the panel itself, so the curve of the hull shades as a curve
+      var p = [v[1][0] - v[0][0], v[1][1] - v[0][1], v[1][2] - v[0][2]], q = [v[3][0] - v[0][0], v[3][1] - v[0][1], v[3][2] - v[0][2]];
+      var n = [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]], len = Math.sqrt(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]);
+      if (len < 1e-6) return;
+      if ((aft ? -n[0] : n[2] * sd) < 0) len = -len;
+      items.push({ t: "f", v: v, n: [n[0] / len, n[1] / len, n[2] / len], c: col, grp: "base" });
+    }
+    for (var i = 0; i < S.length - 1; i++) {
+      var A = S[i], B = S[i + 1];
+      items.push({ t: "f", v: [[x0 + A.dx, hh, A.dd], [x0 + B.dx, hh, B.dd], [x0 + B.dx, hh, -B.dd], [x0 + A.dx, hh, -A.dd]], n: [0, 1, 0], c: DECK, grp: "base" });
+      [1, -1].forEach(function (sd) {
+        for (var j = 0; j < 3; j++) side([[x0 + A.xs[j], A.z[j], sd * A.w[j]], [x0 + B.xs[j], B.z[j], sd * B.w[j]], [x0 + B.xs[j + 1], B.z[j + 1], sd * B.w[j + 1]], [x0 + A.xs[j + 1], A.z[j + 1], sd * A.w[j + 1]]], sd, false, j ? UNDER : TOPS);
+        // the inside of the bulwark, where the sheer stands above the flat deck
+        side([[x0 + A.x, A.z[0], sd * A.d], [x0 + B.x, B.z[0], sd * B.d], [x0 + B.dx, hh, sd * B.dd], [x0 + A.dx, hh, sd * A.dd]], -sd, false, TOPS);
+      });
+    }
+    var T = S[0];
+    // the stern: the leaning transom, then the counter running down and forward to the bottom
+    for (var c = 0; c < 3; c++) side([[x0 + T.xs[c], T.z[c], T.w[c]], [x0 + T.xs[c], T.z[c], -T.w[c]], [x0 + T.xs[c + 1], T.z[c + 1], -T.w[c + 1]], [x0 + T.xs[c + 1], T.z[c + 1], T.w[c + 1]]], 0, true, c ? UNDER : TOPS);
+    // the sail is turned on the hull; in the model the hull turns under the sail, bow towards the viewer
+    var a = P.yawDeg * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a);
+    function tv(v) { return [v[0] * ca - v[2] * sa, v[1], v[0] * sa + v[2] * ca]; }
+    items.forEach(function (it) { if (it.grp === "base") { it.v = it.v.map(tv); it.n = tv(it.n); } });
+  }
+  (function build() {
+    var hd = P.armD / 2, fd = P.frameD / 2, hw = P.mastW / 2, p = P.pitch, top = P.baseH + H, bev = 4, zf = hd - bev;
+    var zo = -fd - 0.4;                                 // wires lie on the frame's open side, towards -z
+    function edge(y) { return hw + reach(top - y); }   // the outline at model height y
+    hull();
+    // the boom the hat stands in, on the plinth that lifts it clear of the hull's sides
+    box(-100, 80, P.hullH, P.hullH + P.plinth, -hd - 2.5, hd + 2.5, BASE, null, "boom");
+    slab(-121.5, 121.5, P.hullH + P.plinth, P.baseH, -hd - 2.5, hd + 2.5, DARK, null, "boom");
+    // the frame: mast and arms in one piece, hidden when the hat is on
+    slab(-hw, hw, P.baseH, top, -fd, fd, WHITE, null, "frame");
+    for (var k = 0; k <= N; k++) {
+      var yt = yTop(k), len = edge(yt) - hw - 3.5;
+      [1, -1].forEach(function (sd) {
+        var x0 = sd > 0 ? hw : -hw - len, x1 = sd > 0 ? hw + len : -hw;
+        if (k === 0) { slab(x0, x1, yt - P.armH, yt, -fd, fd, WHITE, null, "frame"); return; }
+        // below the top arm, each arm has a step for the strip, open towards the frame's open side
+        slab(x0, x1, yt - P.armH, yt, fd - 2.5, fd, WHITE, null, "frame");
+        slab(x0, x1, yt - P.armH, yt - P.rec, -fd, fd - 2.5, WHITE, null, "frame");
+      });
+    }
+    // a run of the hat's edge between two heights: a flat run and a bevel to each face; lit, or coloured c
+    function wrap(sd, ya, yb, nseg, lit, c) {
+      for (var i = 0; i < nseg; i++) {
+        var y0 = ya + (yb - ya) * i / nseg, y1 = ya + (yb - ya) * (i + 1) / nseg, ax = sd * edge(y0), bx = sd * edge(y1);
+        var dx = bx - ax, dy = y1 - y0, ln = Math.sqrt(dx * dx + dy * dy), nx = sd * dy / ln, ny = -sd * dx / ln, q = sd * bev;
+        [
+          [[[ax, y0, zf], [ax, y0, -zf], [bx, y1, -zf], [bx, y1, zf]], [nx, ny, 0]],
+          [[[ax - q, y0, hd], [ax, y0, zf], [bx, y1, zf], [bx - q, y1, hd]], [nx * 0.7, ny * 0.7, 0.7]],
+          [[[ax, y0, -zf], [ax - q, y0, -hd], [bx - q, y1, -hd], [bx, y1, -zf]], [nx * 0.7, ny * 0.7, -0.7]]
+        ].forEach(function (pp) {
+          items.push(lit ? { t: "f", v: pp[0], n: pp[1], lit: lit, grp: "panel" } : { t: "f", v: pp[0], n: pp[1], c: c, grp: "hat", bias: 40 });
+        });
+      }
+    }
+    // the headboard: the top of the hat, printed dark
+    [-1, 1].forEach(function (sd) {
+      var y0 = yTop(0), out = [[0, y0]], i, yy;
+      for (i = 0; i <= 8; i++) { yy = y0 + (top - y0) * i / 8; out.push([sd * Math.max(0, edge(yy) - bev), yy]); }
+      out.push([0, top]);
+      [1, -1].forEach(function (f) { items.push({ t: "f", v: out.map(function (q) { return [q[0], q[1], f * hd]; }), n: [0, 0, f], c: DARK, grp: "hat", bias: 40 }); });
+      wrap(sd, y0, top, 8, null, DARK);
+    });
+    items.push({ t: "f", v: [[-hw, top, zf], [hw, top, zf], [hw, top, -zf], [-hw, top, -zf]], n: [0, 1, 0], c: DARK, grp: "hat", bias: 40 });
+    // the batten bands: dark layers of the hat in front of each arm, running round the edge
+    for (k = 0; k <= N; k++) {
+      [-1, 1].forEach(function (sd) {
+        var y1 = yTop(k), y0 = y1 - P.armH;
+        [1, -1].forEach(function (f) {
+          items.push({ t: "f", v: [[0, y0, f * hd], [sd * (edge(y0) - bev), y0, f * hd], [sd * (edge(y1) - bev), y1, f * hd], [0, y1, f * hd]], n: [0, 0, f], c: DARK, grp: "hat", bias: 40 });
+        });
+        wrap(sd, y0, y1, 1, null, DARK);
+      });
+    }
+    for (k = 0; k < N; k++) {
+      var n = P.px[k], ytk = yTop(k);
+      var yT = ytk - P.armH, yB = ytk - P.tier, yM = (yT + yB) / 2;
+      var eT = edge(yT) - bev, eM = edge(yM) - bev, eB = edge(yB) - bev;
+      [-1, 1].forEach(function (sd) {
+        // the return wire of the strip under this tier, drawn on the arm so that it shows when the hat is off
+        items.push({ t: "l", v: [[sd * hw, yB - 4.4, zo], [sd * (hw + P.margin + n * p + 1), yB - 4.4, zo]], n: [0, 0, -1], c: "data", grp: "wire", bias: 60 });
+        // the skin over the mast glows a little from the nearest pixel
+        var near = { col: colOf(sd, 0), row: k, inC: -1, outC: -1 };
+        [1, -1].forEach(function (f) {
+          items.push({ t: "f", v: [[0, yT, f * hd], [sd * hw, yT, f * hd], [sd * hw, yB, f * hd], [0, yB, f * hd]], n: [0, 0, f], lit: near, dim: 0.38, grp: "panel" });
+        });
+        for (var i = 0; i < n; i++) {
+          var lit = { col: colOf(sd, i), row: k, inC: i > 0 ? colOf(sd, i - 1) : -1, outC: i < n - 1 ? colOf(sd, i + 1) : -1 }, last = i === n - 1;
+          items.push({ t: "d", v: [[sd * (hw + P.margin + (i + 0.5) * p), yB - P.rec + 0.9, 0]], n: [0, 0, -1], lit: lit, grp: "led", bias: 60 });
+          // the cell of skin over this pixel on each face, in two halves so the foot can be brighter; the outermost cell runs out to the curve
+          var a = i === 0 ? hw : hw + P.margin + i * p, b = hw + P.margin + (i + 1) * p;
+          [1, -1].forEach(function (f) {
+            items.push({ t: "f", v: [[sd * a, yT, f * hd], [sd * (last ? eT : b), yT, f * hd], [sd * (last ? eM : b), yM, f * hd], [sd * a, yM, f * hd]], n: [0, 0, f], lit: lit, up: true, grp: "panel" });
+            items.push({ t: "f", v: [[sd * a, yM, f * hd], [sd * (last ? eM : b), yM, f * hd], [sd * (last ? eB : b), yB, f * hd], [sd * a, yB, f * hd]], n: [0, 0, f], lit: lit, grp: "panel" });
+          });
+        }
+        // the same skin carries on round the edge, lit by the tier's outermost pixel
+        wrap(sd, yB, yT, 2, { col: colOf(sd, n - 1), row: k, inC: -1, outC: -1 }, null);
+      });
+    }
+    items.push({ t: "l", v: [[-3, P.baseH, zo], [-3, yTop(1) - 3, zo]], n: [0, 0, -1], c: "power", grp: "wire", bias: 60 });
+    items.push({ t: "l", v: [[3, P.baseH, zo], [3, yTop(1) - 3, zo]], n: [0, 0, -1], c: "gnd", grp: "wire", bias: 60 });
+  })();
+
+  function clamp(v) { return v < 0 ? 0 : v > 255 ? 255 : Math.round(v); }
+  function mix(a, b) { return "rgba(" + clamp((a[0] + b[0]) / 2) + "," + clamp((a[1] + b[1]) / 2) + "," + clamp((a[2] + b[2]) / 2) + ",0.96)"; }
+  function colour(col, row, t) {
+    var m = state.mode;
+    if (m === "off") return null;
+    if (m === "sails") { var u = row / (N - 1); return [40 + 200 * u, 90 + 155 * u, 255]; }
+    if (m === "swell") { var v = 0.5 + 0.5 * Math.sin(col * 0.75 + t * 1.1 + 1.6 * Math.sin(row * 0.8 - t * 0.6)); return [10 + 50 * v, 60 + 170 * v, 120 + 120 * v]; }
+    var h = (N - 1 - row) / (N - 1);
+    var fl = 0.5 + 0.5 * Math.sin(col * 1.9 + t * 5.3) * Math.sin(col * 0.7 - t * 3.1 + row);
+    var heat = 1.15 - h * (1.25 + 0.5 * fl);
+    if (heat < 0.04) return [22, 8, 4];
+    return [heat * 3 * 255, (heat * 3 - 1) * 255, (heat * 3 - 2) * 150];
+  }
+  // the strip lies along the foot of each tier, so the upper half of a cell is drawn dimmer
+  function cell(col, row, t, f) { var c = colour(col, row, t); return c ? [c[0] * f, c[1] * f, c[2] * f] : null; }
+  var cssVar = {};
+  function readVars() { var st = getComputedStyle(document.documentElement); ["data", "power", "gnd"].forEach(function (k) { cssVar[k] = st.getPropertyValue("--" + k).trim(); }); }
+
+  function draw(t) {
+    var w = cv.clientWidth, h = cv.clientHeight, dpr = window.devicePixelRatio || 1;
+    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    var s = Math.min(w / 300, h / 392), cx = w / 2, cy = h / 2, mid = (P.baseH + H) / 2;
+    var cyw = Math.cos(state.yaw), syw = Math.sin(state.yaw), cp = Math.cos(state.pitch), sp = Math.sin(state.pitch);
+    function rot(x, y, z) { var x1 = x * cyw + z * syw, z1 = -x * syw + z * cyw; return [x1, y * cp - z1 * sp, y * sp + z1 * cp]; }
+    function tf(pt) { var r = rot(pt[0], pt[1] - mid, pt[2]); return [cx + r[0] * s, cy - r[1] * s, r[2]]; }
+    var list = [];
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      if ((it.grp === "panel" || it.grp === "hat") && !state.hat) continue;
+      if ((it.grp === "frame" || it.grp === "wire" || it.grp === "led") && state.hat) continue;
+      var shade = 1;
+      if (it.n) { var nn = rot(it.n[0], it.n[1], it.n[2]); if (nn[2] <= 0.001) continue; shade = 0.62 + 0.38 * Math.max(0, -0.4 * nn[0] + 0.55 * nn[1] + 0.73 * nn[2]); }
+      var pts = it.v.map(tf), d = 0;
+      for (var j = 0; j < pts.length; j++) d += pts[j][2];
+      list.push({ it: it, pts: pts, d: d / pts.length + (it.bias || 0), shade: shade });
+    }
+    list.sort(function (a, b) { return a.d - b.d; });
+    for (i = 0; i < list.length; i++) {
+      var q = list[i]; it = q.it; pts = q.pts;
+      var dimf = it.dim || (it.up ? 0.72 : 1), lit = it.lit ? cell(it.lit.col, it.lit.row, t, dimf) : null;
+      if (it.t === "f") {
+        ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+        for (j = 1; j < pts.length; j++) ctx.lineTo(pts[j][0], pts[j][1]);
+        ctx.closePath();
+        var fill;
+        if (it.grp === "panel") {
+          if (lit) {
+            fill = "rgba(" + clamp(lit[0]) + "," + clamp(lit[1]) + "," + clamp(lit[2]) + ",0.96)"; ctx.shadowColor = fill; ctx.shadowBlur = 12;
+            // nothing divides the pixels of a tier, so each cell shades into its neighbours
+            var ci = it.lit.inC < 0 ? lit : cell(it.lit.inC, it.lit.row, t, dimf), co = it.lit.outC < 0 ? lit : cell(it.lit.outC, it.lit.row, t, dimf);
+            var g = ctx.createLinearGradient((pts[0][0] + pts[3][0]) / 2, (pts[0][1] + pts[3][1]) / 2, (pts[1][0] + pts[2][0]) / 2, (pts[1][1] + pts[2][1]) / 2);
+            g.addColorStop(0, mix(lit, ci)); g.addColorStop(0.5, fill); g.addColorStop(1, mix(lit, co));
+            fill = g;
+          }
+          else fill = "rgba(214,222,228,0.82)";
+        } else {
+          var c = it.c; fill = "rgb(" + clamp(c[0] * q.shade) + "," + clamp(c[1] * q.shade) + "," + clamp(c[2] * q.shade) + ")";
+        }
+        ctx.fillStyle = fill; ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = fill; ctx.lineWidth = 0.6; ctx.stroke();
+      } else if (it.t === "l") {
+        ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); ctx.lineTo(pts[1][0], pts[1][1]);
+        ctx.strokeStyle = cssVar[it.c] || "#0b8a78"; ctx.lineWidth = Math.max(1.5, 0.9 * s); ctx.stroke();
+      } else {
+        ctx.beginPath(); ctx.arc(pts[0][0], pts[0][1], Math.max(2, 1.7 * s), 0, 6.283);
+        ctx.fillStyle = lit ? "rgb(" + clamp(lit[0]) + "," + clamp(lit[1]) + "," + clamp(lit[2]) + ")" : "rgb(250,214,120)";
+        ctx.fill();
+      }
+    }
+  }
+
+  var raf = 0, last = 0;
+  function animated() { return !reduced && (state.mode === "swell" || state.mode === "fire"); }
+  function loop(ts) {
+    raf = 0;
+    if (ts - last > 40 || !animated()) { last = ts; draw(ts / 1000); }
+    if (animated()) raf = requestAnimationFrame(loop);
+  }
+  function kick() { if (!raf) raf = requestAnimationFrame(loop); }
+
+  var VIEWS = {
+    front: { yaw: 0, pitch: 0.06 }, threeq: { yaw: 0.65, pitch: 0.28 }, side: { yaw: Math.PI / 2, pitch: 0.06 },
+    back: { yaw: Math.PI, pitch: 0.1, hat: true }, wiring: { yaw: Math.PI, pitch: 0.1, hat: false }, top: { yaw: 0, pitch: 1.4 }
+  };
+  function press(group, attr, value) {
+    Array.prototype.forEach.call(group.querySelectorAll("button"), function (b) { b.setAttribute("aria-pressed", b.getAttribute(attr) === value ? "true" : "false"); });
+  }
+  var viewsEl = document.getElementById("views"), lightsEl = document.getElementById("lights");
+  var tHat = document.getElementById("tHat");
+  viewsEl.addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    var v = VIEWS[b.getAttribute("data-view")];
+    state.yaw = v.yaw; state.pitch = v.pitch;
+    if (typeof v.hat === "boolean") { state.hat = v.hat; tHat.setAttribute("aria-pressed", String(v.hat)); }
+    press(viewsEl, "data-view", b.getAttribute("data-view")); kick();
+  });
+  lightsEl.addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    state.mode = b.getAttribute("data-mode"); press(lightsEl, "data-mode", state.mode); kick();
+  });
+  tHat.addEventListener("click", function () { state.hat = !state.hat; tHat.setAttribute("aria-pressed", String(state.hat)); kick(); });
+
+  var drag = null;
+  function freeView() { press(viewsEl, "data-view", ""); }
+  cv.addEventListener("pointerdown", function (e) { drag = { x: e.clientX, y: e.clientY }; try { cv.setPointerCapture(e.pointerId); } catch (err) {} });
+  cv.addEventListener("pointermove", function (e) {
+    if (!drag) return;
+    state.yaw += (e.clientX - drag.x) * 0.01;
+    if (e.pointerType === "mouse") state.pitch = Math.max(-0.2, Math.min(1.45, state.pitch + (e.clientY - drag.y) * 0.006));
+    drag = { x: e.clientX, y: e.clientY }; freeView(); kick();
+  });
+  ["pointerup", "pointercancel"].forEach(function (n) { cv.addEventListener(n, function () { drag = null; }); });
+  cv.addEventListener("keydown", function (e) {
+    var k = e.key, used = true;
+    if (k === "ArrowLeft") state.yaw -= 0.12; else if (k === "ArrowRight") state.yaw += 0.12;
+    else if (k === "ArrowUp") state.pitch = Math.min(1.45, state.pitch + 0.08); else if (k === "ArrowDown") state.pitch = Math.max(-0.2, state.pitch - 0.08);
+    else used = false;
+    if (used) { e.preventDefault(); freeView(); kick(); }
+  });
+  if (window.ResizeObserver) new ResizeObserver(kick).observe(cv); else window.addEventListener("resize", kick);
+  if (window.matchMedia) {
+    var mq = window.matchMedia("(prefers-color-scheme: dark)");
+    if (mq.addEventListener) mq.addEventListener("change", function () { readVars(); kick(); });
+  }
+  readVars();
+  draw(0);
+})();
+</script>
+</body>
+</html>
