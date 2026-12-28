@@ -1,0 +1,112 @@
+import itertools
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import sail_geom as g  # noqa: E402
+
+
+@pytest.fixture
+def spec():
+    return g.load_spec()
+
+
+def test_outline_lengths_match_the_design(spec):
+    assert [round(r["reach"], 1) for r in g.rows(spec)] == [
+        29.5, 49.0, 63.7, 75.7, 85.6, 93.8, 100.4, 105.5, 109.1, 111.3, 112.0]
+
+
+def test_rows_sit_on_the_tier_pitch(spec):
+    r = g.rows(spec)
+    assert [x["v_bot"] for x in r] == [270 - 27 * k for k in range(11)]
+    assert [x["stepped"] for x in r] == [False] + [True] * 10
+    assert all(abs(x["len"] - (x["reach"] - 3.5)) < 1e-9 for x in r)
+
+
+def test_pixels_per_tier(spec):
+    assert g.pixels_per_tier(spec) == [2, 3, 4, 4, 5, 5, 5, 6, 6, 6]
+    dense = g.load_spec(overrides={"pitch": 6.94})
+    assert g.pixels_per_tier(dense) == [5, 8, 9, 11, 12, 13, 14, 14, 14, 14]
+
+
+def test_sizes_fit_the_printer(spec):
+    assert g.sail_h(spec) == 296.0
+    assert g.frame_bbox(spec) == (231.0, 310.0, 12.0)
+    assert g.hat_bbox(spec) == (238.0, 16.0, 301.0)
+    assert g.check(spec) == []
+
+
+def test_outline_lean(spec):
+    assert 41.0 < g.lean_deg(spec, 20.0) < 41.6       # top of the lit sail
+    assert 14.0 < g.y_45(spec) < 15.3                 # past 45 degrees only inside the headboard
+    assert g.lean_deg(spec, 290.0) < 0.01             # upright at the foot
+
+
+def test_hat_passes_over_the_frame(spec):
+    assert g.tip_corner_clearance(spec) >= 1.6
+    assert g.slide_clearance(spec) == pytest.approx(1.2)      # the face gap is the tightest
+    tight = g.load_spec(overrides={"tip_gap": 2.0})
+    assert g.tip_corner_clearance(tight) < 0.3
+    assert any("tip" in m for m in g.check(tight))
+    assert g.slide_clearance(g.load_spec(overrides=g.t1_overrides())) == pytest.approx(1.2)
+    assert g.slide_clearance(g.load_spec(overrides={"skin": 1.0})) == pytest.approx(1.0)
+
+
+def test_outline_points(spec):
+    pts = g.outline_pts(spec)
+    assert pts[0] == pytest.approx((7.0, 301.0))
+    assert pts[-1] == pytest.approx((119.0, 11.0))
+    assert all(a[0] < b[0] and a[1] > b[1] for a, b in zip(pts, pts[1:]))
+
+
+def test_band_table(spec):
+    t = g.band_table(spec)
+    dark = [(a, b) for a, b, c in t if c == "dark"]
+    assert dark == [(0.0, 11.0)] + [(32.0 + 27 * k, 38.0 + 27 * k) for k in range(9)] + [(275.0, 301.0)]
+    assert all(b - a == 21.0 for a, b, c in t if c == "lit")
+    tall = g.band_table(g.load_spec(overrides={"band_h": 8.0}))
+    assert all(b - a == 19.0 for a, b, c in tall if c == "lit")
+
+
+def test_band_table_refuses_a_height_between_layers(spec):
+    with pytest.raises(ValueError, match="11"):
+        g.band_table(spec, layer_h=0.16)
+    assert g.band_table(spec, layer_h=0.1)
+
+
+def test_rect_union_area():
+    assert g.rect_union_area([(0, 0, 2, 2), (1, 1, 3, 3)]) == pytest.approx(7.0)
+    assert g.rect_union_area([(0, 0, 1, 1), (1, 0, 2, 1)]) == pytest.approx(2.0)
+
+
+def test_frame_rects_and_expectations(spec):
+    fr = g.frame_rects(spec)
+    assert len(fr["body"]) == 24          # mast, tenon, 22 arms and foot rails
+    assert len(fr["cut"]) == 21           # channel and 20 strip steps
+    e = g.expect(spec)
+    assert e["frame_body_mm3"] == pytest.approx(g.rect_union_area(fr["body"]) * 12.0)
+    assert e["frame_cut_mm3"] == pytest.approx(g.rect_union_area(fr["cut"]) * 9.5)
+    assert 85_000 < e["hat_shell_mm3"] < 98_000       # the spec's 115 g at 1.27 g/cm3, near enough
+
+
+def test_t1_overrides_make_the_test_piece():
+    s = g.load_spec(overrides=g.t1_overrides())
+    assert [r["i"] for r in g.rows(s)] == [9, 10, 11]
+    assert g.frame_bbox(s) == (231.0, 69.5, 12.0)     # 8 tenon + 54 + side B's 7.5 mm arm
+    assert g.hat_bbox(s) == (238.0, 16.0, 67.0)
+    assert g.check(s) == []
+
+
+@pytest.mark.parametrize("pitch,step,skin,band", list(itertools.product(
+    (16.67, 6.94), ((2.5, 6.0), (4.0, 7.5)), (0.6, 0.8, 1.0), (6.0, 8.0))))
+def test_every_t1_outcome_is_buildable(pitch, step, skin, band):
+    s = g.load_spec(overrides={"pitch": pitch, "step_d": step[0], "step_d_b": step[0],
+                               "arm_h": step[1], "arm_h_b": step[1], "skin": skin, "band_h": band})
+    assert g.check(s) == []
+
+
+def test_check_names_what_is_wrong(spec):
+    assert any("bed" in m for m in g.check(g.load_spec(overrides={"tier_pitch": 30.0})))
+    assert any("channel" in m for m in g.check(g.load_spec(overrides={"chan_w": 12.0})))
