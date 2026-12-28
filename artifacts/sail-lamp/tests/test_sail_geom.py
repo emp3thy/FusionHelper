@@ -7,10 +7,18 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import sail_geom as g  # noqa: E402
 
+# The design these tests describe. They read this copy, not the live
+# spec.json, so a T1 result changes the lamp without turning them red.
+BASE = Path(__file__).with_name("baseline_spec.json")
+
 
 @pytest.fixture
 def spec():
-    return g.load_spec()
+    return g.load_spec(BASE)
+
+
+def test_live_spec_can_be_built():
+    assert g.check(g.load_spec()) == []
 
 
 def test_outline_lengths_match_the_design(spec):
@@ -22,18 +30,18 @@ def test_rows_sit_on_the_tier_pitch(spec):
     r = g.rows(spec)
     assert [x["v_bot"] for x in r] == [270 - 27 * k for k in range(11)]
     assert [x["stepped"] for x in r] == [False] + [True] * 10
-    assert all(abs(x["len"] - (x["reach"] - 3.5)) < 1e-9 for x in r)
+    assert all(abs(x["len"] - (x["reach"] - 4.0)) < 1e-9 for x in r)
 
 
 def test_pixels_per_tier(spec):
     assert g.pixels_per_tier(spec) == [2, 3, 4, 4, 5, 5, 5, 6, 6, 6]
-    dense = g.load_spec(overrides={"pitch": 6.94})
+    dense = g.load_spec(BASE, overrides={"pitch": 6.94})
     assert g.pixels_per_tier(dense) == [5, 8, 9, 11, 12, 13, 14, 14, 14, 14]
 
 
 def test_sizes_fit_the_printer(spec):
     assert g.sail_h(spec) == 296.0
-    assert g.frame_bbox(spec) == (231.0, 310.0, 12.0)
+    assert g.frame_bbox(spec) == (230.0, 307.0, 12.0)
     assert g.hat_bbox(spec) == (238.0, 16.0, 301.0)
     assert g.check(spec) == []
 
@@ -45,13 +53,13 @@ def test_outline_lean(spec):
 
 
 def test_hat_passes_over_the_frame(spec):
-    assert g.tip_corner_clearance(spec) >= 1.6
+    assert g.tip_corner_clearance(spec) >= 1.2
     assert g.slide_clearance(spec) == pytest.approx(1.2)      # the face gap is the tightest
-    tight = g.load_spec(overrides={"tip_gap": 2.0})
+    tight = g.load_spec(BASE, overrides={"tip_gap": 2.0})
     assert g.tip_corner_clearance(tight) < 0.3
     assert any("tip" in m for m in g.check(tight))
-    assert g.slide_clearance(g.load_spec(overrides=g.t1_overrides())) == pytest.approx(1.2)
-    assert g.slide_clearance(g.load_spec(overrides={"skin": 1.0})) == pytest.approx(1.0)
+    assert g.slide_clearance(g.load_spec(BASE, overrides=g.t1_overrides())) == pytest.approx(1.2)
+    assert g.slide_clearance(g.load_spec(BASE, overrides={"skin": 1.0})) == pytest.approx(1.0)
 
 
 def test_outline_points(spec):
@@ -66,7 +74,7 @@ def test_band_table(spec):
     dark = [(a, b) for a, b, c in t if c == "dark"]
     assert dark == [(0.0, 11.0)] + [(32.0 + 27 * k, 38.0 + 27 * k) for k in range(9)] + [(275.0, 301.0)]
     assert all(b - a == 21.0 for a, b, c in t if c == "lit")
-    tall = g.band_table(g.load_spec(overrides={"band_h": 8.0}))
+    tall = g.band_table(g.load_spec(BASE, overrides={"band_h": 8.0}))
     assert all(b - a == 19.0 for a, b, c in tall if c == "lit")
 
 
@@ -92,9 +100,9 @@ def test_frame_rects_and_expectations(spec):
 
 
 def test_t1_overrides_make_the_test_piece():
-    s = g.load_spec(overrides=g.t1_overrides())
+    s = g.load_spec(BASE, overrides=g.t1_overrides())
     assert [r["i"] for r in g.rows(s)] == [9, 10, 11]
-    assert g.frame_bbox(s) == (231.0, 69.5, 12.0)     # 8 tenon + 54 + side B's 7.5 mm arm
+    assert g.frame_bbox(s) == (230.0, 69.5, 12.0)     # 8 tenon + 54 + side B's 7.5 mm arm
     assert g.hat_bbox(s) == (238.0, 16.0, 67.0)
     assert g.check(s) == []
 
@@ -102,14 +110,14 @@ def test_t1_overrides_make_the_test_piece():
 @pytest.mark.parametrize("pitch,step,skin,band", list(itertools.product(
     (16.67, 6.94), ((2.5, 6.0), (4.0, 7.5)), (0.6, 0.8, 1.0), (6.0, 8.0))))
 def test_every_t1_outcome_is_buildable(pitch, step, skin, band):
-    s = g.load_spec(overrides={"pitch": pitch, "step_d": step[0], "step_d_b": step[0],
+    s = g.load_spec(BASE, overrides={"pitch": pitch, "step_d": step[0], "step_d_b": step[0],
                                "arm_h": step[1], "arm_h_b": step[1], "skin": skin, "band_h": band})
     assert g.check(s) == []
 
 
 def test_check_names_what_is_wrong(spec):
-    assert any("bed" in m for m in g.check(g.load_spec(overrides={"tier_pitch": 30.0})))
-    assert any("channel" in m for m in g.check(g.load_spec(overrides={"chan_w": 12.0})))
+    assert any("bed" in m for m in g.check(g.load_spec(BASE, overrides={"tier_pitch": 30.0})))
+    assert any("channel" in m for m in g.check(g.load_spec(BASE, overrides={"chan_w": 12.0})))
 
 
 def test_mast_keeps_its_walls_at_every_arm(spec):
@@ -122,11 +130,13 @@ def test_mast_keeps_its_walls_at_every_arm(spec):
     assert len(fr["notch"]) == 20                      # one wire notch per strip
     for u0, v0, u1, v1 in fr["notch"]:
         assert sorted((abs(u0), abs(u1))) == [wall_in, wall_out]
-        assert v1 - v0 == pytest.approx(2.5)
+        assert v1 - v0 == pytest.approx(6.0)      # the arm's whole height: four wires cross here
     e = g.expect(spec)
-    assert e["frame_notch_mm3"] == pytest.approx(20 * 3.0 * 2.5 * 4.0)
+    assert e["frame_notch_mm3"] == pytest.approx(20 * 3.0 * 6.0 * 4.0)
+    stub = g.frame_rects(g.load_spec(BASE, overrides=g.t1_overrides()))["notch"]
+    assert sorted(set(round(v1 - v0, 3) for _u0, v0, _u1, v1 in stub)) == [6.0, 7.5]   # side A, side B
     assert spec["frame_d"] - spec["notch_w"] >= 8.0    # wall left under each notch
-    assert any("notch" in m for m in g.check(g.load_spec(overrides={"notch_w": 7.0})))
+    assert any("notch" in m for m in g.check(g.load_spec(BASE, overrides={"notch_w": 7.0})))
 
 
 def test_boom_stage_volumes_add_up(spec):
@@ -140,3 +150,30 @@ def test_boom_stage_volumes_add_up(spec):
     assert 3200.0 < e["boom_groove_mm3"] < 3600.0      # a 1.4 mm ring about 505 mm round, 5 mm deep
     assert e["boom_mm3"] == pytest.approx(block - e["boom_ends_mm3"] - e["boom_groove_mm3"]
                                           - e["boom_slot_mm3"] - e["boom_pilot_mm3"])
+
+
+def test_mast_stops_below_the_hats_cap(spec):
+    # The mast was as tall as the hat's outer top (v = 296), so the hat landed
+    # on the mast's top edges about 1.5 mm before its skirt reached the groove.
+    mast = g.frame_rects(spec)["body"][0]
+    assert g.sail_h(spec) - mast[3] == pytest.approx(3.0)
+    # at the mast's faces the cap's inside is 1.5 mm below its outside, in the edge round
+    assert g.mast_top_clearance(spec) == pytest.approx(1.498, abs=0.005)
+    thick = g.load_spec(BASE, overrides={"skin": 1.0})
+    assert g.mast_top_clearance(thick) == pytest.approx(1.236, abs=0.005)
+    assert g.check(thick) == []
+    flush = g.load_spec(BASE, overrides={"top_gap": 0.0})
+    assert g.mast_top_clearance(flush) < 0
+    assert any("mast" in m and "cap" in m for m in g.check(flush))
+    stub = g.load_spec(BASE, overrides=g.t1_overrides())
+    assert g.mast_top_clearance(stub) == float("inf")      # the stub ends far below any cap
+
+
+def test_arm_tips_are_measured_square_to_the_leaning_hat(spec):
+    # The first formula stretched only the skin by the lean and measured along
+    # the arm; where the hat leans 41 degrees that overstated the gap by 0.6 mm.
+    assert g.tip_corner_clearance(spec) == pytest.approx(1.47, abs=0.02)
+    assert g.tip_corner_clearance(g.load_spec(BASE, overrides={"skin": 1.0})) == pytest.approx(1.21, abs=0.02)
+    old = g.load_spec(BASE, overrides={"tip_gap": 3.5, "skin": 1.0})
+    assert g.tip_corner_clearance(old) == pytest.approx(0.84, abs=0.02)
+    assert any("arm tip" in m for m in g.check(old))

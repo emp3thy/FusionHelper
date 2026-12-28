@@ -54,7 +54,9 @@ def frame_tables(spec):
         ("tier_pitch", mm(spec["tier_pitch"]), "mm", "arm to arm"),
     ]
     if full:
-        params.append(("tip_l", mm(spec["tip_l"]), "mm", "mast above the top arm"))
+        params.append(("tip_l", mm(spec["tip_l"]), "mm", "hat's outer top above the top arm"))
+        params.append(("top_gap", mm(spec["top_gap"]), "mm",
+                       "mast top below the hat's outer top, clear of the cap"))
     params += [
         ("tenon_l", mm(spec["tenon_l"]), "mm", "tenon length below the sail's foot"),
         ("tenon_w", mm(spec["tenon_w"]), "mm", "tenon width"),
@@ -69,7 +71,7 @@ def frame_tables(spec):
     for r in rows:
         params.append(("len_%02d" % r["i"], "%.4f mm" % r["len"], "mm",
                        "arm %d length from the mast's side; generated from the outline" % r["i"]))
-    head = "tip_l + arm_h" if full else tall
+    head = "tip_l - top_gap + arm_h" if full else tall
     params += [
         ("head_l", head, "mm", "mast top down to the first crossbar's bottom edge"),
         ("frame_l", "head_l + %d * tier_pitch + tenon_l" % (last - first), "mm",
@@ -89,8 +91,11 @@ def frame_tables(spec):
     arms_a, arms_b, cut_a, cut_b, notch_a, notch_b = [], [], [], [], [], []
     # a strip step runs from the arm's tip to the mast's side; a notch crosses the mast wall
     scx, shx = "mast_w / 2 + %s / 2", "%s / 2"
-    ncx = "( mast_w / 2 + chan_w / 2 ) / 2"
-    nhx = "( mast_w / 2 - chan_w / 2 ) / 2 + %s" % LAP
+    # a notch runs from LAP inside the channel to the mast's side and no further:
+    # it is as tall as the arm, and past the mast's side it would bite into the
+    # arm below the strip step
+    ncx = "( mast_w / 2 + chan_w / 2 - %s ) / 2" % LAP
+    nhx = "( mast_w / 2 - chan_w / 2 + %s ) / 2" % LAP
     for r in rows:
         ln, d = "len_%02d" % r["i"], down(r["i"])
         cx = "( mast_w / 2 + %s + %s ) / 2" % (ln, LAP)
@@ -102,8 +107,9 @@ def frame_tables(spec):
             yb = ("0 mm - ( %s - arm_h_b + step_d_b / 2 )" % d, "step_d_b / 2")
             cut_a.append(("0 mm - ( %s )" % (scx % ln), shx % ln) + ya)
             cut_b.append((scx % ln, shx % ln) + yb)
-            notch_a.append(("0 mm - " + ncx, nhx) + ya)
-            notch_b.append((ncx, nhx) + yb)
+            # a notch is as tall as its arm
+            notch_a.append(("0 mm - " + ncx, nhx, "0 mm - ( %s - arm_h / 2 )" % d, "arm_h / 2"))
+            notch_b.append((ncx, nhx, "0 mm - ( %s - arm_h_b / 2 )" % d, "arm_h_b / 2"))
     # the channel runs from the tenon's foot to LAP above the top edge of the first stepped crossbar
     chan_top = "( %s - %s - %s )" % (down(max(first, 2)), tall, LAP)
     cut_spine = [("0 mm", "chan_w / 2",
@@ -151,7 +157,7 @@ def hat_tables(spec):
     return params, tables, expect, opts
 
 
-def hat_layers(spec, layer_h=0.2):
+def hat_layers(spec, layer_h):
     """Where the slicer changes filament: heights above the bed. The print
     starts in the dark filament."""
     table = g.band_table(spec, layer_h)
@@ -254,33 +260,75 @@ def render(part, spec, name):
     return "".join(out)
 
 
-def _value(text):
+# Everything this folder builds: the name, and the arguments that make it.
+BUILDS = (
+    ("frame", ["frame"]),
+    ("t1_frame", ["frame", "--t1"]),
+    ("hat", ["hat"]),
+    ("t1_hat_06", ["hat", "--t1", "--set", "skin=0.6"]),
+    ("t1_hat_08", ["hat", "--t1"]),
+    ("t1_hat_10", ["hat", "--t1", "--set", "skin=1.0"]),
+    ("t1_hat_08_band8", ["hat", "--t1", "--set", "band_h=8", "--layers-only"]),
+    ("boom", ["boom"]),
+)
+
+
+def _override(spec, item):
+    """One --set KEY=VALUE as (key, value), or a message saying why not. The
+    key must be one the spec has, and the value of the kind it holds there."""
+    key, eq, text = item.partition("=")
+    if not eq or key not in spec:
+        return None, "--set %s: the spec has no key %r" % (item, key)
+    old = spec[key]
+    if isinstance(old, bool):
+        if text.lower() not in ("true", "false"):
+            return None, "--set %s: %s is true or false" % (item, key)
+        return (key, text.lower() == "true"), None
     try:
-        return json.loads(text)
+        value = json.loads(text)
     except ValueError:
-        return text
+        value = None
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None, "--set %s: %s takes a number" % (item, key)
+    return (key, float(value)), None
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Generate a sail lamp authoring script.")
-    ap.add_argument("part", choices=PARTS)
+    ap.add_argument("part", choices=PARTS + ("all",),
+                    help="one part, or 'all' for every script and layer table in BUILDS")
     ap.add_argument("--t1", action="store_true", help="the two-tier test piece")
     ap.add_argument("--set", action="append", default=[], metavar="KEY=VALUE")
     ap.add_argument("--name")
+    ap.add_argument("--spec", help="a spec file other than spec.json")
+    ap.add_argument("--layer-h", type=float, default=0.2,
+                    help="the slicer's layer height, for the hat's colour-change table")
     ap.add_argument("--out-dir", default=str(HERE))
     ap.add_argument("--layers-only", action="store_true")
     a = ap.parse_args(argv)
+    if a.part == "all":
+        worst = 0
+        for name, args in BUILDS:
+            extra = ["--name", name, "--out-dir", a.out_dir, "--layer-h", repr(a.layer_h)]
+            if a.spec:
+                extra += ["--spec", a.spec]
+            worst = max(worst, main(args + extra))
+        return worst
+    name = a.name or (("t1_" if a.t1 else "") + a.part)
+    base = g.load_spec(a.spec)
     overrides = g.t1_overrides() if a.t1 else {}
     for item in a.set:
-        key, _, val = item.partition("=")
-        overrides[key] = _value(val)
-    spec = g.load_spec(overrides=overrides)
+        pair, why = _override(base, item)
+        if pair is None:
+            print("%s: %s" % (name, why))
+            return 2
+        overrides[pair[0]] = pair[1]
+    spec = g.load_spec(a.spec, overrides=overrides)
     problems = g.check(spec)
     if problems:
         for p in problems:
-            print("cannot build: " + p)
+            print("%s: cannot build: %s" % (name, p))
         return 1
-    name = a.name or (("t1_" if a.t1 else "") + a.part)
     out_dir = Path(a.out_dir)
     if not a.layers_only:
         path = out_dir / ("%s_author.py" % name)
@@ -289,7 +337,8 @@ def main(argv=None):
     if a.part == "hat":
         layers = out_dir / "out" / ("%s_layers.json" % name)
         layers.parent.mkdir(parents=True, exist_ok=True)
-        layers.write_text(json.dumps(hat_layers(spec), indent=1) + "\n", encoding="utf-8", newline="\n")
+        layers.write_text(json.dumps(hat_layers(spec, a.layer_h), indent=1) + "\n",
+                          encoding="utf-8", newline="\n")
         print("wrote", layers)
     return 0
 

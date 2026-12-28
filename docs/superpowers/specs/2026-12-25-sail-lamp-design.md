@@ -158,7 +158,7 @@ The curve itself is the designer's call: it springs from the mast tip, swells
 out quickly and comes down almost vertical at the foot, where the sail is
 widest. Reach from the mast at a distance Y below the mast tip:
 `reach(Y) = 112 mm x sin(90 deg x Y / 290 mm) ^ 0.6`. The hat's outer edge
-lies on this curve; the arm tips stop 3.5 mm inside it.
+lies on this curve; the arm tips stop 4 mm inside it.
 
 The design page (`artifacts/sail-lamp/design/index.html` in this repo) draws
 all of this to scale and is kept in step with this document; where they
@@ -176,7 +176,7 @@ shallower than 45 degrees and the proportions in 5.2 hold.
 | Tiers | 10 | |
 | Foot width of each sail | 112 mm | The curve's widest reach, at the foot rail |
 | Curve exponent | 0.6 | Smaller is fuller at the top |
-| Arm length, top to bottom | 29.5, 49.0, 63.7, 75.7, 85.6, 93.8, 100.4, 105.5, 109.1, 111.3 mm | reach(Y) at each arm's top edge. These are the outline; each arm stops 3.5 mm short of it, inside the hat, with a square tip that clears the hat's rounded edge (builder's call in the plan: at 2 mm the tip's corner cleared the edge by only 0.23 mm) |
+| Arm length, top to bottom | 29.5, 49.0, 63.7, 75.7, 85.6, 93.8, 100.4, 105.5, 109.1, 111.3 mm | reach(Y) at each arm's top edge. These are the outline; each arm stops 4 mm short of it, inside the hat, with a square tip that clears the hat's rounded inner edge by 1.2 mm or more, measured square to the hat where it leans, for any skin up to 1.0 mm (builder's call; 3.5 mm left the top arm's corner 0.84 mm from a 1.0 mm skin, found in review on 2026-12-28) |
 | Strip position | Foot of each tier, facing up | Owner's decision. Tier k's strip lies in the top of the arm below it; tier 10's lies in the foot rail; the top arm carries none |
 | Pixels per tier, top to bottom | 2, 3, 4, 4, 5, 5, 5, 6, 6, 6 | Whole pixels that fit in the length of the arm below the tier, less 8 mm; 46 per sail, 92 in total (144/m: 5, 8, 9, 11, 12, 13, 14, 14, 14, 14; 114 per sail, 228) |
 | Unlit length at each strip's outer end | 1 to 14 mm at 60/m | The price of a true curve; under 7 mm at 144/m |
@@ -187,8 +187,9 @@ shallower than 45 degrees and the proportions in 5.2 hold.
 | Strip step in arm top face | About 2.5 mm deep, 9.5 mm wide | Open towards the frame's open side, so nothing overhangs in the flat print; a lip 2.5 mm wide stands along the closed side. The strip lies about in the middle of the lamp's depth. Test T1 compares 2.5 mm with 4 mm, which needs a taller arm |
 | Return wire | Beside the strip, on the step | Towards the open side. Designer's call |
 | Mast section | 14 mm wide x 12 mm deep | A wire channel 8 mm wide and 9.5 mm deep, open on the frame's open side, between two 3 mm side walls that run the mast's whole length |
-| Wire notch at each strip | 3 mm long x 4 mm deep, as tall as the strip step | The strip step stops at the mast's side. The strip's wires cross the mast wall through this notch, which leaves 8 mm of wall under it. The owner's question on 2026-12-28: a step cut through the wall at full depth left the mast joined only by its 2.5 mm back at every arm |
-| Mast tip above tier 1 | 20 mm | Inside the hat's headboard |
+| Wire notch at each strip | 3 mm long x 4 mm deep, as tall as the arm (6 mm) | The strip step stops at the mast's side. Four wires cross the mast wall through this notch (5 V, ground, data in, data back); it leaves 8 mm of wall under it. The owner's question on 2026-12-28: a step cut through the wall at full depth left the mast joined only by its 2.5 mm back at every arm |
+| Hat's top above tier 1 | 20 mm | The headboard |
+| Mast top below the hat's outer top | 3 mm | The mast stands 17 mm above the top arm, so its top corners clear the inside of the hat's cap by 1.5 mm (1.2 mm with a 1.0 mm skin). Found in review on 2026-12-28: a mast as tall as the hat's outer top held the hat 1.5 mm out of its groove |
 | Mast tenon | 14 mm long, 30 mm wide | Wider than the mast, to make room for the bolt beside the wire channel; hidden in the boom. Fills a slot through the boom and plinth and stands on the deck lid; held by one M3 bolt from under the deck |
 | Fixings | M3 bolts, none visible | Owner's decision. Mast to deck and boom to plinth: up through the deck lid from underneath. Deck to hull: up from the underside of the hull |
 | Hat skin | 0.8 mm | Two passes of a 0.4 mm nozzle. Designer's call; test T1 compares thicknesses |
@@ -203,8 +204,8 @@ shallower than 45 degrees and the proportions in 5.2 hold.
 | Hat mass | About 115 g | Designer's estimate: about 112,000 square mm of skin at 0.8 mm, PETG at 1.27 g per cubic cm |
 
 Derived: overall width 2 x 112 + 14 = 238 mm. Frame length including tenon
-20 + 10 x 27 + 6 + 14 = 310 mm, and its width 2 x (112 - 3.5) + 14 = 231 mm;
-it lies flat on the bed (231 x 310 mm inside 305 x 320 mm, 5 mm spare each
+20 - 3 + 10 x 27 + 6 + 14 = 307 mm, and its width 2 x (112 - 4) + 14 = 230 mm;
+it lies flat on the bed (230 x 307 mm inside 305 x 320 mm, 6.5 mm spare each
 end). The hat stands on
 the bed: 238 x 16 mm, 301 mm tall, inside the printer's 325 mm height. Lit
 band height 27 - 6 = 21 mm. Depth budget: 0.8 skin + 1.2 clearance + 12 frame
@@ -222,7 +223,7 @@ band height 27 - 6 = 21 mm. Depth budget: 0.8 skin + 1.2 clearance + 12 frame
    The tenon is a close fit in a slot through the boom and the plinth and
    stands on the deck lid. One M3 bolt comes up through the lid into the foot
    of the mast, beside the wires, and pulls the foot rails down onto the
-   top of the boom (designer's call). The foot rails, 231 mm from end to
+   top of the boom (designer's call). The foot rails, 230 mm from end to
    end and seated on the boom, are what steady the frame; the slot stops it
    turning and the bolt holds it down. The bolt is reached with the deck
    off the hull, so the frame can come out again.
@@ -604,8 +605,9 @@ designer:
 
 Builder's calls made while planning the build (2026-12-28) are listed in
 `docs/superpowers/plans/2026-12-28-sail-lamp-sail-assembly.md`: square arm
-tips 3.5 mm inside the outline, the wire channel and strip steps as one
-cut, a 30 mm tenon, self-tapping M3 bolts, the fits of the groove and the
+tips 4 mm inside the outline, the mast 3 mm short of the hat's top, the
+wire channel and strip steps cut from the open side with a notch through
+the mast wall at each strip, a 30 mm tenon, self-tapping M3 bolts, the fits of the groove and the
 slot, and colour changes set by layer height in the slicer. That plan
 covers the frame, the hat, the boom and the T1 pieces. The base waits for
 test T3 and has its own plan, as does the firmware.
@@ -638,7 +640,7 @@ now carry the hat's equivalents.
 | 6 | The effects have no hard-coded 60 x 60 sizes that break at 13 x 10 | Partly checked: effects use the grid-size constants in 114 places; literals not audited | Per-effect fixes, or a shorter allow-list |
 | 7 | Enough of the effects still read at 10 rows to be worth it | Untested (T2) | Lamp falls back to simple gradients and ripples; finer rows would need a redesign |
 | 8 | Teensy 4.0 with FastLED drives 92-228 pixels from one pin through a 74AHCT125 | Standard practice, not tested here | Different pin or driver; small firmware change |
-| 9 | The bed takes a 231 x 310 mm frame lying flat, and the printer's height takes a 301 mm hat with colour changes by layer | From research notes, not tested | Shorten the tenon, close up the tier pitch a little, or split the frame at an arm |
+| 9 | The bed takes a 230 x 307 mm frame lying flat, and the printer's height takes a 301 mm hat with colour changes by layer | From research notes, not tested | Shorten the tenon, close up the tier pitch a little, or split the frame at an arm |
 | 10 | Strip heat is not a problem in PETG HF | Owner's experience with a 400-LED PETG HF wall lamp; not measured on this design | Lower the brightness |
 | 11 | The lamp is lit on both faces through a one-piece hat | Decided by the owner (2026-12-27): the lamp can be seen from either side, and the sail is one piece put on like a hat | Loose panels in a two-shell frame, as first designed |
 | 12 | A slim supply rated on a 380 mm square aluminium plate stays cool on a base-sized plate at about a third of its rating or less | Designer's judgement; untested (T3) | LRS-100-5 in a squarer base of about 150 x 115 x 45 mm |

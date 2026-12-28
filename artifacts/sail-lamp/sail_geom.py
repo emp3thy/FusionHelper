@@ -13,6 +13,7 @@ Crossbars are numbered 1 (top arm) to `tiers`, and `tiers + 1` is the foot
 rail. Crossbar i has its bottom edge at v = (tiers + 1 - i) * tier_pitch.
 Side A uses arm_h and step_d, side B arm_h_b and step_d_b.
 """
+import bisect
 import json
 import math
 from pathlib import Path
@@ -122,33 +123,68 @@ def outline_pts(spec, n=60):
 
 # ---- fits ----------------------------------------------------------------
 
-def tip_corner_clearance(spec):
-    """Least gap between an arm tip's corner and the hat's inner edge."""
+# The hat's cavity, seen at the depth of the frame's faces. The hat is the
+# outline extruded hat_d, its face edges rounded edge_r, hollowed by skin. A
+# point of the frame at depth frame_d / 2 is inside the cavity when its
+# distance square to the outline is more than the inset below: the skin
+# where the faces are flat, more where the frame reaches into the edge round.
+
+def _cavity_inset(spec):
     ri = spec["edge_r"] - spec["skin"]
     dz = spec["frame_d"] / 2 - (spec["hat_d"] / 2 - spec["edge_r"])
-    worst = math.inf
-    for r in rows(spec):
-        out = reach(spec, r["y_hi"])
-        if dz <= 0:
-            inner = out - spec["skin"]
-        elif dz >= ri:
-            return -math.inf
-        else:
-            inner = out - spec["edge_r"] + math.sqrt(ri * ri - dz * dz)
-        lean = math.radians(lean_deg(spec, r["y_hi"]))
-        inner -= spec["skin"] / math.cos(lean) - spec["skin"]
-        worst = min(worst, inner - r["len"])
-    return worst
+    if dz <= 0:
+        return spec["skin"]
+    if dz >= ri:
+        return math.inf
+    return spec["edge_r"] - math.sqrt(ri * ri - dz * dz)
+
+
+def _outline_curve(spec, n=1500):
+    """The right-hand outline as (u from the mast centreline, y below the
+    hat's outer top), from the cap corner down, closer together near the cap."""
+    span = _span(spec)
+    ys = [span * (j / n) ** 2 for j in range(n + 1)]
+    return [spec["mast_w"] / 2 + reach(spec, y) for y in ys], ys
+
+
+def _outline_distance(curve, u, y, window=12.0):
+    """Shortest distance from (u, y) to the outline: the flat cap and the
+    right-hand curve near the point."""
+    us, ys = curve
+    best = y if u <= us[0] else math.hypot(u - us[0], y)
+    lo = max(1, bisect.bisect_left(ys, y - window))
+    hi = min(len(ys) - 1, bisect.bisect_right(ys, y + window))
+    for j in range(lo, hi + 1):
+        px, py, dx, dy = us[j - 1], ys[j - 1], us[j] - us[j - 1], ys[j] - ys[j - 1]
+        t = max(0.0, min(1.0, ((u - px) * dx + (y - py) * dy) / (dx * dx + dy * dy)))
+        best = min(best, math.hypot(u - px - t * dx, y - py - t * dy))
+    return best
+
+
+def tip_corner_clearance(spec):
+    """Least gap between an arm tip's top corner and the inside of the hat,
+    measured square to the hat."""
+    curve, inset, hm = _outline_curve(spec), _cavity_inset(spec), spec["mast_w"] / 2
+    return min(_outline_distance(curve, hm + r["len"], r["y_hi"]) - inset for r in rows(spec))
+
+
+def mast_top_clearance(spec):
+    """Gap between the mast's top corners and the inside of the hat's cap.
+    A test stub's mast ends far below any cap."""
+    if spec["first_row"] != 1:
+        return math.inf
+    return (_outline_distance(_outline_curve(spec), spec["mast_w"] / 2, spec["top_gap"])
+            - _cavity_inset(spec))
 
 
 def slide_clearance(spec):
     face = (spec["hat_d"] - spec["frame_d"]) / 2 - spec["skin"]
-    return min(face, tip_corner_clearance(spec))
+    return min(face, tip_corner_clearance(spec), mast_top_clearance(spec))
 
 
 def _frame_top(spec):
     if spec["first_row"] == 1:
-        return sail_h(spec)
+        return sail_h(spec) - spec["top_gap"]      # the mast stops short of the hat's cap
     return _row(spec, spec["first_row"])["v_bot"] + _tall(spec)
 
 
@@ -205,8 +241,8 @@ def frame_rects(spec):
     """Rectangles (u0, v0, u1, v1). 'body' is extruded frame_d. 'cut' is cut
     step_w deep from the open side: the wire channel, then one strip step
     per arm, which stops at the mast's side. 'notch' is cut only notch_w
-    deep: the wires' way through the mast wall from each step to the
-    channel. A step cut through the wall at full depth would leave the mast
+    deep and is as tall as the arm: the wires' way through the mast wall
+    from each step to the channel. A step cut through the wall at full depth would leave the mast
     standing on its back lip alone."""
     hm = spec["mast_w"] / 2
     body = [(-hm, 0.0, hm, _frame_top(spec)),
@@ -225,8 +261,9 @@ def frame_rects(spec):
         if r["stepped"]:
             cut.append((-hm - r["len"], top_a - spec["step_d"], -hm, top_a))
             cut.append((hm, top_b - spec["step_d_b"], hm + r["len"], top_b))
-            notch.append((-hm, top_a - spec["step_d"], -hc, top_a))
-            notch.append((hc, top_b - spec["step_d_b"], hm, top_b))
+            # the arm's whole height: four wires cross here (5 V, ground, data in, data back)
+            notch.append((-hm, r["v_bot"], -hc, top_a))
+            notch.append((hc, r["v_bot"], hm, top_b))
     return {"body": body, "cut": cut, "notch": notch}
 
 
@@ -308,6 +345,9 @@ def check(spec):
     tip = tip_corner_clearance(spec)
     if tip < MIN_TIP_CLEAR:
         out.append("arm tip corner clears the hat's edge by only %.2f mm" % tip)
+    top = mast_top_clearance(spec)
+    if top < MIN_TIP_CLEAR:
+        out.append("mast top clears the inside of the hat's cap by only %.2f mm" % top)
     if slide_clearance(spec) < MIN_SLIDE_CLEAR:
         out.append("hat clears the frame by only %.2f mm" % slide_clearance(spec))
     if (spec["mast_w"] - spec["chan_w"]) / 2 < MIN_WALL:

@@ -28,7 +28,8 @@ SPEC = {
     "step_d_b": 4.0,
     "step_w": 9.5,
     "notch_w": 4.0,
-    "tip_gap": 3.5,
+    "tip_gap": 4.0,
+    "top_gap": 3.0,
     "tenon_l": 8.0,
     "tenon_w": 30.0,
     "first_row": 9,
@@ -68,9 +69,9 @@ PARAMS = (
     ("tier_pitch", "27 mm", "mm", "arm to arm"),
     ("tenon_l", "8 mm", "mm", "tenon length below the sail's foot"),
     ("tenon_w", "30 mm", "mm", "tenon width"),
-    ("len_09", "105.4587 mm", "mm", "arm 9 length from the mast's side; generated from the outline"),
-    ("len_10", "107.6990 mm", "mm", "arm 10 length from the mast's side; generated from the outline"),
-    ("len_11", "108.4978 mm", "mm", "arm 11 length from the mast's side; generated from the outline"),
+    ("len_09", "104.9587 mm", "mm", "arm 9 length from the mast's side; generated from the outline"),
+    ("len_10", "107.1990 mm", "mm", "arm 10 length from the mast's side; generated from the outline"),
+    ("len_11", "107.9978 mm", "mm", "arm 11 length from the mast's side; generated from the outline"),
     ("head_l", "arm_h_b", "mm", "mast top down to the first crossbar's bottom edge"),
     ("frame_l", "head_l + 2 * tier_pitch + tenon_l", "mm", "mast top down to the tenon's foot"),
 )
@@ -102,21 +103,21 @@ CUT_B_RECTS = (
     ("mast_w / 2 + len_11 / 2", "len_11 / 2", "0 mm - ( head_l + 2 * tier_pitch - arm_h_b + step_d_b / 2 )", "step_d_b / 2"),
 )
 NOTCH_A_RECTS = (
-    ("0 mm - ( mast_w / 2 + chan_w / 2 ) / 2", "( mast_w / 2 - chan_w / 2 ) / 2 + 1 mm", "0 mm - ( head_l - arm_h + step_d / 2 )", "step_d / 2"),
-    ("0 mm - ( mast_w / 2 + chan_w / 2 ) / 2", "( mast_w / 2 - chan_w / 2 ) / 2 + 1 mm", "0 mm - ( head_l + 1 * tier_pitch - arm_h + step_d / 2 )", "step_d / 2"),
-    ("0 mm - ( mast_w / 2 + chan_w / 2 ) / 2", "( mast_w / 2 - chan_w / 2 ) / 2 + 1 mm", "0 mm - ( head_l + 2 * tier_pitch - arm_h + step_d / 2 )", "step_d / 2"),
+    ("0 mm - ( mast_w / 2 + chan_w / 2 - 1 mm ) / 2", "( mast_w / 2 - chan_w / 2 + 1 mm ) / 2", "0 mm - ( head_l - arm_h / 2 )", "arm_h / 2"),
+    ("0 mm - ( mast_w / 2 + chan_w / 2 - 1 mm ) / 2", "( mast_w / 2 - chan_w / 2 + 1 mm ) / 2", "0 mm - ( head_l + 1 * tier_pitch - arm_h / 2 )", "arm_h / 2"),
+    ("0 mm - ( mast_w / 2 + chan_w / 2 - 1 mm ) / 2", "( mast_w / 2 - chan_w / 2 + 1 mm ) / 2", "0 mm - ( head_l + 2 * tier_pitch - arm_h / 2 )", "arm_h / 2"),
 )
 NOTCH_B_RECTS = (
-    ("( mast_w / 2 + chan_w / 2 ) / 2", "( mast_w / 2 - chan_w / 2 ) / 2 + 1 mm", "0 mm - ( head_l - arm_h_b + step_d_b / 2 )", "step_d_b / 2"),
-    ("( mast_w / 2 + chan_w / 2 ) / 2", "( mast_w / 2 - chan_w / 2 ) / 2 + 1 mm", "0 mm - ( head_l + 1 * tier_pitch - arm_h_b + step_d_b / 2 )", "step_d_b / 2"),
-    ("( mast_w / 2 + chan_w / 2 ) / 2", "( mast_w / 2 - chan_w / 2 ) / 2 + 1 mm", "0 mm - ( head_l + 2 * tier_pitch - arm_h_b + step_d_b / 2 )", "step_d_b / 2"),
+    ("( mast_w / 2 + chan_w / 2 - 1 mm ) / 2", "( mast_w / 2 - chan_w / 2 + 1 mm ) / 2", "0 mm - ( head_l - arm_h_b / 2 )", "arm_h_b / 2"),
+    ("( mast_w / 2 + chan_w / 2 - 1 mm ) / 2", "( mast_w / 2 - chan_w / 2 + 1 mm ) / 2", "0 mm - ( head_l + 1 * tier_pitch - arm_h_b / 2 )", "arm_h_b / 2"),
+    ("( mast_w / 2 + chan_w / 2 - 1 mm ) / 2", "( mast_w / 2 - chan_w / 2 + 1 mm ) / 2", "0 mm - ( head_l + 2 * tier_pitch - arm_h_b / 2 )", "arm_h_b / 2"),
 )
 PILOT = None
 EXPECT = {
-    "frame_body_mm3": 65320.186,
-    "frame_cut_mm3": 25144.225,
-    "frame_notch_mm3": 234.0,
-    "bbox_mm": (231.0, 69.5, 12.0),
+    "frame_body_mm3": 65077.186,
+    "frame_cut_mm3": 25051.6,
+    "frame_notch_mm3": 486.0,
+    "bbox_mm": (230.0, 69.5, 12.0),
 }
 
 import adsk.core

@@ -54,16 +54,18 @@ single values are overridden with `--set key=value`.
 
 ![Frame, as it lies on the bed](out/frame_iso.png)
 
-Mast, 20 arms, two foot rails and the tenon in one piece, 231 x 310 x 12 mm,
-121 cm3. White PETG, lying on its back: closed side on the bed, open side up,
+Mast, 20 arms, two foot rails and the tenon in one piece, 230 x 307 x 12 mm,
+120 cm3. White PETG, lying on its back: closed side on the bed, open side up,
 no supports. The wire channel and the strip steps are cut 9.5 mm deep from
 the open side. A step stops at the mast's side, so the mast keeps both its
-3 mm walls from tip to tenon; the strip's wires reach the channel through a
-notch 4 mm deep in the wall (`notch_w`), which leaves 8 mm of wall under it.
+3 mm walls from tip to tenon; the strip's four wires (5 V, ground, data in,
+data back) reach the channel through a notch in the wall, 4 mm deep
+(`notch_w`) and as tall as the arm, which leaves 8 mm of wall under it.
 
 ![The foot of the frame: tenon, pilot hole, channel and wire notches](out/frame_foot.png)
 
-The arms stop 3.5 mm
+The mast stops 3 mm below the hat's outer top (`top_gap`) and the arms stop
+4 mm (`tip_gap`)
 inside the sail's outline. The tenon is 30 mm wide and has a 2.6 mm pilot hole
 for the M3 mast bolt, 10 mm forward of the mast centreline.
 
@@ -71,7 +73,7 @@ In the Fusion document the origin is the centre of the mast's top end and the
 frame hangs below it along -Y. Arm lengths (`len_01` to `len_11`) come from
 the outline: regenerate, do not edit them.
 
-`t1_frame` is the test stub: the bottom three crossbars, 231 x 69.5 x 12 mm,
+`t1_frame` is the test stub: the bottom three crossbars, 230 x 69.5 x 12 mm,
 an 8 mm tenon and no bolt hole. Side A (-X) has the 2.5 mm step in a 6 mm arm,
 side B (+X) the 4 mm step in a 7.5 mm arm.
 
@@ -84,7 +86,8 @@ PETG), open at the bottom. It prints standing on its bottom edge with no
 supports. The outline is fixed art from `sail_geom.outline_pts`, drawn as one
 spline; the edge of each face is rounded 4 mm and the solid is hollowed from
 the bottom face. Nothing leans past 45 degrees below 286 mm; above that is the
-rounded top of the headboard, 15 mm of it, which the owner accepted.
+rounded top of the headboard, 15 mm of it, which closes as short bridges and
+is not tested before the full print (spec assumption 25).
 
 The hat is one body, so the dark bands are set in the slicer by layer height.
 `out/hat_layers.json` lists where to change filament (the print starts dark;
@@ -132,9 +135,18 @@ desk.
 | Boom | `out/boom.3mf` | Dark | Underside down |
 
 A layers file lists the heights above the bed where the slicer changes
-filament. Each slice starts in the dark filament. The heights are whole
-0.2 mm layers; at another layer height, regenerate with a table that suits
-it (the generator stops if a change falls between layers).
+filament, and the layer height it was made for (0.2 mm). Each slice starts
+in the dark filament; in the slicer, add a filament change at each listed
+height. For another layer height, make the tables again with
+`make_sail_lamp.py all --layer-h 0.1`: the generator stops, naming the
+height, if a change does not fall on a whole layer (with this design the
+changes are whole only at 0.1 and 0.2 mm).
+
+The boom's groove is cut for the 0.8 mm skin. Judge how the slice slides on
+and stands only with the 0.8 mm slice: the 1.0 mm slice has 0.1 mm of room
+on its inside and may bind, the 0.6 mm slice has 0.5 mm and will rattle.
+Side B's arm is 7.5 mm tall, so a 6 mm band leaves 1.5 mm of white arm
+showing above it; judge side B with the 8 mm band table.
 
 The stub: side A (the -X side as it lies on the bed) has the 2.5 mm strip
 step in a 6 mm arm; side B has the 4 mm step in a 7.5 mm arm. Its tenon is
@@ -171,18 +183,33 @@ Each result is one value in `spec.json`:
 | Result | Key | Now |
 |---|---|---|
 | 144/m strip chosen | `pitch` | 16.67 (60/m); 6.94 for 144/m |
-| 4 mm step chosen | `step_d` and `step_d_b` to 4.0, `arm_h` and `arm_h_b` to 7.5 | 2.5 in a 6 mm arm |
+| 4 mm step chosen | `step_d` and `step_d_b` to 4.0, `arm_h` and `arm_h_b` to 7.5, and `band_h` to 8.0 so the band covers the taller arm | 2.5 in a 6 mm arm |
 | Skin | `skin` | 0.8 |
 | Band height | `band_h` | 6.0 |
-| Wires too tight in the notch | `notch_w` (up to 6.0) | 4.0 |
+| Wires too tight in the notch | `notch_w` (up to 6.0) | 4.0 deep, as tall as the arm |
 | Slice too tight or loose in the groove | `groove_c` | 0.3 each side |
 | Tenon too tight or loose in the slot | `slot_c` | 0.2 each side |
+
+Write every script and layer table again, then run the tests. The generator
+says which build it cannot make and why; a refused test piece (for example
+the 1.0 mm slice once `groove_c` is 0.4) does not stop the others. The
+tests that describe the design read `tests/baseline_spec.json`, not
+`spec.json`, so they stay green; the tests that read `spec.json` check that
+it can be built and that every committed script is the one the generator
+writes.
+
+```
+python artifacts/sail-lamp/make_sail_lamp.py all
+python -m pytest artifacts/sail-lamp/tests -q
+```
+
+`--set KEY=VALUE` tries a value without editing the file; a key the spec
+does not have is refused. `--layers-only` writes a hat's layer table without
+its script.
 
 Then, for each of `frame`, `hat` and `boom`, each in a new empty document:
 
 ```
-python -m pytest artifacts/sail-lamp/tests -q
-python artifacts/sail-lamp/make_sail_lamp.py frame
 python -m fusionhelper.bundle artifacts/sail-lamp/frame_author.py
 python -m fusionhelper.preflight artifacts/sail-lamp/frame_author.bundled.py
 python artifacts/sail-lamp/tools/session.py newdoc
@@ -200,9 +227,12 @@ saves them): `sail_frame`, `sail_hat`, `sail_boom`, and the test pieces
 
 - Frame and T1 frame stub: every closed-form check within 0.001 %, verdict
   `pass_partial` (constraints, timeline and liveness pass; interference and
-  clearance have nothing to check in a one-body part). Rebuilt once, after
-  the owner asked whether the mast could stand on a 2.5 mm edge: it could
-  not, and the strip steps now stop at the mast's side.
+  clearance have nothing to check in a one-body part). Rebuilt after the
+  owner asked whether the mast could stand on a 2.5 mm edge (it could not;
+  the strip steps now stop at the mast's side), and again after the
+  whole-branch review: the mast was as tall as the hat and would have held
+  it out of its groove, the top arms were closer to a leaning hat than the
+  first formula said, and the wire notches were too small for four wires.
 - Hat and three T1 slices: built on the first execute; solid within 0.004 %
   and shell within 0.03 % of the closed-form figures; same verdict. The
   slices were built twice (the first slice cut was dimensioned with bare

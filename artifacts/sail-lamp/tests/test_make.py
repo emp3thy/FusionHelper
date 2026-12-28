@@ -1,3 +1,4 @@
+import json
 import sys
 from pathlib import Path
 
@@ -7,10 +8,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import make_sail_lamp as m  # noqa: E402
 import sail_geom as g  # noqa: E402
 
+BASE = Path(__file__).with_name("baseline_spec.json")      # the design these tests describe
+
 
 @pytest.mark.parametrize("part", ["frame", "hat", "boom"])
 def test_generated_script_is_whole(part):
-    text = m.render(part, g.load_spec(), part)
+    text = m.render(part, g.load_spec(BASE), part)
     compile(text, part + "_author.py", "exec")
     for needle in ("FH_ATTEMPT = 1", "FH_OPTS", "INTERFERENCE_ALLOWED = []",
                    "from fusionhelper.buildkit import *", "def run(_context: str):",
@@ -22,17 +25,17 @@ def test_generated_script_is_whole(part):
 
 def test_frame_tables_follow_the_spec():
     ns = {}
-    text = m.render("frame", g.load_spec(), "frame")
+    text = m.render("frame", g.load_spec(BASE), "frame")
     exec(text.split("import adsk.core")[0], ns)      # the tables come before the imports
     names = [p[0] for p in ns["PARAMS"]]
     assert names[:4] == ["frame_d", "mast_w", "chan_w", "step_w"]
     assert [n for n in names if n.startswith("len_")] == ["len_%02d" % i for i in range(1, 12)]
-    assert dict((p[0], p[1]) for p in ns["PARAMS"])["len_11"] == "108.5000 mm"
-    assert ns["EXPECT"]["bbox_mm"] == (231.0, 310.0, 12.0)
+    assert dict((p[0], p[1]) for p in ns["PARAMS"])["len_11"] == "108.0000 mm"
+    assert ns["EXPECT"]["bbox_mm"] == (230.0, 307.0, 12.0)
 
 
 def test_t1_frame_has_three_rows_and_no_bolt():
-    spec = g.load_spec(overrides=g.t1_overrides())
+    spec = g.load_spec(BASE, overrides=g.t1_overrides())
     ns = {}
     exec(m.render("frame", spec, "t1_frame").split("import adsk.core")[0], ns)
     names = [p[0] for p in ns["PARAMS"]]
@@ -42,14 +45,14 @@ def test_t1_frame_has_three_rows_and_no_bolt():
 
 
 def test_generator_refuses_an_unbuildable_spec(tmp_path, capsys):
-    assert m.main(["frame", "--set", "tip_gap=2", "--out-dir", str(tmp_path)]) == 1
+    assert m.main(["frame", "--spec", str(BASE), "--set", "tip_gap=2", "--out-dir", str(tmp_path)]) == 1
     assert "tip" in capsys.readouterr().out
     assert not list(tmp_path.iterdir())
 
 
 def test_hat_tables_follow_the_spec():
     ns = {}
-    exec(m.render("hat", g.load_spec(), "hat").split("import adsk.core")[0], ns)
+    exec(m.render("hat", g.load_spec(BASE), "hat").split("import adsk.core")[0], ns)
     assert [p[0] for p in ns["PARAMS"]] == ["hat_d", "edge_r", "skin"]
     assert ns["OUTLINE"][0] == pytest.approx((7.0, 301.0))
     assert ns["OUTLINE"][-1] == pytest.approx((119.0, 11.0))
@@ -58,7 +61,7 @@ def test_hat_tables_follow_the_spec():
 
 
 def test_hat_slice_and_layer_file(tmp_path):
-    assert m.main(["hat", "--t1", "--set", "skin=0.6", "--name", "t1_hat_06", "--out-dir", str(tmp_path)]) == 0
+    assert m.main(["hat", "--spec", str(BASE), "--t1", "--set", "skin=0.6", "--name", "t1_hat_06", "--out-dir", str(tmp_path)]) == 0
     text = (tmp_path / "t1_hat_06_author.py").read_text(encoding="utf-8")
     assert '("slice_z", "67 mm"' in text and '("skin", "0.6 mm"' in text
     import json
@@ -68,7 +71,7 @@ def test_hat_slice_and_layer_file(tmp_path):
 
 def test_boom_tables_follow_the_spec():
     ns = {}
-    exec(m.render("boom", g.load_spec(), "boom").split("import adsk.core")[0], ns)
+    exec(m.render("boom", g.load_spec(BASE), "boom").split("import adsk.core")[0], ns)
     p = dict((x[0], x[1]) for x in ns["PARAMS"])
     assert (p["boom_l"], p["boom_w"], p["boom_h"]) == ("243 mm", "21 mm", "8 mm")
     assert (p["groove_c"], p["groove_d"], p["slot_c"]) == ("0.3 mm", "5 mm", "0.2 mm")
@@ -82,7 +85,7 @@ def test_boom_exempts_only_the_symmetric_bolt_spacing_from_the_liveness_sweep():
     # live itself; every other parameter of every part stays in the sweep.
     def dead(part):
         ns = {}
-        text = m.render(part, g.load_spec(), part)
+        text = m.render(part, g.load_spec(BASE), part)
         assert text.count("EXPECT_DEAD = ") == 1
         exec(text.split("import adsk.core")[0], ns)
         assert "expect_dead" not in ns["FH_OPTS"]
@@ -91,23 +94,96 @@ def test_boom_exempts_only_the_symmetric_bolt_spacing_from_the_liveness_sweep():
     assert dead("frame") == () and dead("hat") == ()
 
 
-COMMITTED = [
-    ("frame", ["frame"]),
-    ("t1_frame", ["frame", "--t1"]),
-    ("hat", ["hat"]),
-    ("t1_hat_06", ["hat", "--t1", "--set", "skin=0.6"]),
-    ("t1_hat_08", ["hat", "--t1"]),
-    ("t1_hat_10", ["hat", "--t1", "--set", "skin=1.0"]),
-    ("boom", ["boom"]),
-]
+COMMITTED = [(name, args) for name, args in m.BUILDS if "--layers-only" not in args]
 
 
 @pytest.mark.parametrize("name,args", COMMITTED)
 def test_committed_script_is_what_the_generator_writes(tmp_path, name, args):
     # A generated script that was edited by hand, or left behind when the
-    # generator changed, is not the script that would be built next time.
-    import pathlib
-    assert m.main(args + ["--name", name, "--out-dir", str(tmp_path)]) == 0
+    # spec or the generator changed, is not the script that would be built
+    # next time. This one reads the live spec.json.
+    if m.main(args + ["--name", name, "--out-dir", str(tmp_path)]) != 0:
+        pytest.skip("the generator refuses %s for the live spec" % name)
     fresh = (tmp_path / ("%s_author.py" % name)).read_text(encoding="utf-8")
-    committed = (pathlib.Path(m.__file__).parent / ("%s_author.py" % name)).read_text(encoding="utf-8")
+    committed = (Path(m.__file__).parent / ("%s_author.py" % name)).read_text(encoding="utf-8")
     assert fresh == committed
+
+
+def test_all_writes_every_script_and_layer_table(tmp_path):
+    assert m.main(["all", "--spec", str(BASE), "--out-dir", str(tmp_path)]) == 0
+    scripts = sorted(p.name for p in tmp_path.glob("*_author.py"))
+    assert scripts == ["boom_author.py", "frame_author.py", "hat_author.py", "t1_frame_author.py",
+                       "t1_hat_06_author.py", "t1_hat_08_author.py", "t1_hat_10_author.py"]
+    tables = sorted(p.name for p in (tmp_path / "out").glob("*_layers.json"))
+    assert tables == ["hat_layers.json", "t1_hat_06_layers.json", "t1_hat_08_band8_layers.json",
+                      "t1_hat_08_layers.json", "t1_hat_10_layers.json"]
+
+
+def test_all_names_the_build_it_cannot_make(tmp_path, capsys):
+    # groove_c 0.4 is a T1 outcome; with it the 1.0 mm slice no longer fits the boom
+    spec = json.loads(BASE.read_text(encoding="utf-8"))
+    spec["groove_c"] = 0.4
+    changed = tmp_path / "spec.json"
+    changed.write_text(json.dumps(spec), encoding="utf-8")
+    assert m.main(["all", "--spec", str(changed), "--out-dir", str(tmp_path)]) == 1
+    said = capsys.readouterr().out
+    assert "t1_hat_10: cannot build" in said
+    assert (tmp_path / "frame_author.py").exists() and not (tmp_path / "t1_hat_10_author.py").exists()
+
+
+def test_layer_height_is_the_slicers_not_always_a_fifth_of_a_millimetre(tmp_path):
+    args = ["hat", "--spec", str(BASE), "--out-dir", str(tmp_path), "--layers-only"]
+    assert m.main(args + ["--layer-h", "0.1"]) == 0
+    table = json.loads((tmp_path / "out" / "hat_layers.json").read_text(encoding="utf-8"))
+    assert table["layer_h"] == 0.1 and table["changes"][0] == {"z": 11.0, "to": "lit"}
+    with pytest.raises(ValueError, match="11 mm is not a whole number of 0.12 mm layers"):
+        m.main(args + ["--layer-h", "0.12"])
+
+
+def test_set_refuses_a_key_the_spec_does_not_have(tmp_path, capsys):
+    # skin_t for skin wrote a 0.8 mm slice under the name of a 0.6 mm one
+    assert m.main(["hat", "--spec", str(BASE), "--t1", "--set", "skin_t=0.6",
+                   "--out-dir", str(tmp_path)]) == 2
+    assert "skin_t" in capsys.readouterr().out
+    assert not list(tmp_path.glob("*_author.py"))
+
+
+def test_set_reads_true_and_false_as_such(tmp_path, capsys):
+    assert m.main(["frame", "--spec", str(BASE), "--set", "mast_bolt=False",
+                   "--out-dir", str(tmp_path)]) == 0
+    ns = {}
+    exec((tmp_path / "frame_author.py").read_text(encoding="utf-8").split("import adsk.core")[0], ns)
+    assert ns["SPEC"]["mast_bolt"] is False and ns["PILOT"] is None
+    assert "bolt_u" not in [p[0] for p in ns["PARAMS"]]
+    assert m.main(["frame", "--spec", str(BASE), "--set", "mast_bolt=maybe",
+                   "--out-dir", str(tmp_path)]) == 2
+    assert "mast_bolt" in capsys.readouterr().out
+
+
+def _mm(expr, params):
+    """A Fusion length expression worked out in millimetres."""
+    text = expr.replace(" mm", "")
+    for name in sorted(params, key=len, reverse=True):
+        text = text.replace(name, "(%r)" % params[name])
+    return eval(text, {"abs": abs})
+
+
+@pytest.mark.parametrize("overrides", [{}, g.t1_overrides()])
+def test_notch_rectangles_cut_only_the_mast_wall(overrides):
+    # The notch table once reached 1 mm past the mast's side, into the arm
+    # below the strip step; Fusion's volume check caught it, this catches it
+    # before Fusion is asked.
+    spec = g.load_spec(BASE, overrides=overrides)
+    ns = {}
+    exec(m.render("frame", spec, "x").split("import adsk.core")[0], ns)
+    params = {}
+    for name, expr, _unit, _note in ns["PARAMS"]:
+        params[name] = _mm(expr, params)
+    hm, hc = spec["mast_w"] / 2, spec["chan_w"] / 2
+    area = 0.0
+    for cx, hx, _cy, hy in ns["NOTCH_A_RECTS"] + ns["NOTCH_B_RECTS"]:
+        lo, hi = sorted((abs(_mm(cx, params)) - _mm(hx, params), abs(_mm(cx, params)) + _mm(hx, params)))
+        assert hi == pytest.approx(hm)                # stops at the mast's side
+        assert lo < hc                                # and opens into the channel
+        area += (hm - hc) * 2 * _mm(hy, params)       # the part of it that is wall
+    assert area * spec["notch_w"] == pytest.approx(ns["EXPECT"]["frame_notch_mm3"])

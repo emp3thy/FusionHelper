@@ -388,7 +388,7 @@ th { font-weight: 600; width: 44%; }
     <li><b>The deck is flat,</b> set inside the hull, and the sides stand up to 7 mm above it at the bow. The boom stands on a plinth 6 mm tall so that it clears them where its forward end swings out over the side.</li>
     <li><b>The boom is the sail's seat.</b> It is a dark rail the length of the sail's foot, with a groove round its top that the hat stands in. The mast's foot plugs into the boom and plinth, and the wires pass down through them into the hull.</li>
     <li><b>The deck lifts off</b> to reach the electronics (owner's decision). It is held by M3 bolts that do not show: they come up from the underside of the hull into the deck. To take the deck off, lift the hat off, turn the lamp over and undo them. The plinth is printed onto it and the boom and mast are fixed to that, so the deck, the mast and the sail's wiring come away together. A plug in the mast wires just under the deck lets them part from the hull.</li>
-    <li><b>One M3 bolt holds the mast.</b> It comes up through the deck into the foot of the mast, beside the wires, and pulls the frame's foot rails down onto the top of the boom. The foot rails, 231 mm from end to end, are what steady the frame; the slot stops it turning. The bolt is reached with the deck off the hull. The boom is bolted to the plinth from under the deck in the same way, so no fixing shows above the deck.</li>
+    <li><b>One M3 bolt holds the mast.</b> It comes up through the deck into the foot of the mast, beside the wires, and pulls the frame's foot rails down onto the top of the boom. The foot rails, 230 mm from end to end, are what steady the frame; the slot stops it turning. The bolt is reached with the deck off the hull. The boom is bolted to the plinth from under the deck in the same way, so no fixing shows above the deck.</li>
     <li><b>The mast cannot be printed in one piece with the deck.</b> The frame has to lie flat for its arms to print, the deck is at right angles to it, and together they are larger than the bed.</li>
     <li><b>The ends rise at 45 degrees or steeper,</b> so the hull can print without supports. The long, shallow overhangs of a Dragon or a Knarr could not.</li>
     <li><b>The transom carries the pattern knob and the mains lead.</b> It leans forward, so the knob faces up and back where a hand can reach it. The knob's first position turns the lights off. The controller, level shifter and capacitor sit in the bow.</li>
@@ -785,9 +785,9 @@ th { font-weight: 600; width: 44%; }
     box(-100, 80, P.hullH, P.hullH + P.plinth, -hd - 2.5, hd + 2.5, BASE, null, "boom");
     slab(-121.5, 121.5, P.hullH + P.plinth, P.baseH, -hd - 2.5, hd + 2.5, DARK, null, "boom");
     // the frame: mast and arms in one piece, hidden when the hat is on
-    slab(-hw, hw, P.baseH, top, -fd, fd, WHITE, null, "frame");
+    slab(-hw, hw, P.baseH, top - 3, -fd, fd, WHITE, null, "frame");   // the mast stops 3 mm short of the hat's top
     for (var k = 0; k <= N; k++) {
-      var yt = yTop(k), len = edge(yt) - hw - 3.5;
+      var yt = yTop(k), len = edge(yt) - hw - 4;
       [1, -1].forEach(function (sd) {
         var x0 = sd > 0 ? hw : -hw - len, x1 = sd > 0 ? hw + len : -hw;
         if (k === 0) { slab(x0, x1, yt - P.armH, yt, -fd, fd, WHITE, null, "frame"); return; }
