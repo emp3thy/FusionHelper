@@ -24,6 +24,7 @@ MIN_WALL = 2.0          # mast wall beside the channel; arm under the step
 MIN_SLOT_WALL = 0.4     # boom, between the tenon slot and the groove
 MIN_PILOT_EDGE = 3.0    # pilot hole to the channel and to the tenon's edge
 MIN_LIT = 15.0          # lit band between two dark bands
+CHAN_OVER = 1.0         # wire channel past the first strip step
 
 
 def load_spec(path=None, overrides=None):
@@ -190,7 +191,7 @@ def band_table(spec, layer_h=0.2):
         z = z1
     if z < top:
         table.append((z, top, "lit"))
-    for z0, _z1, _kind in table[1:]:
+    for z0 in [row[0] for row in table[1:]]:
         if abs(z0 / layer_h - round(z0 / layer_h)) > 1e-6:
             raise ValueError("colour change at %g mm is not a whole number of %g mm layers"
                              % (z0, layer_h))
@@ -206,8 +207,10 @@ def frame_rects(spec):
     body = [(-hm, 0.0, hm, _frame_top(spec)),
             (-spec["tenon_w"] / 2, -spec["tenon_l"], spec["tenon_w"] / 2, 0.0)]
     first_stepped = _row(spec, max(spec["first_row"], 2))
+    # the channel runs CHAN_OVER past the first stepped crossbar's top edge,
+    # so its end never lies along a strip step's edge
     cut = [(-spec["chan_w"] / 2, -spec["tenon_l"], spec["chan_w"] / 2,
-            first_stepped["v_bot"] + _tall(spec))]
+            min(first_stepped["v_bot"] + _tall(spec) + CHAN_OVER, _frame_top(spec)))]
     for r in rows(spec):
         top_a = r["v_bot"] + spec["arm_h"]
         top_b = r["v_bot"] + spec["arm_h_b"]

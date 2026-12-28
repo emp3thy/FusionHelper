@@ -1,0 +1,18 @@
+SUCCESS=True
+--- message ---
+FH frame_body: 183944.54 (want 183944.54, -0.000%)
+FH frame_cut: 62865.16 (want 62865.17, -0.000%)
+FH frame_pilot: 58.40 (want 58.40, +0.000%)
+FH frame bbox: 231.00 x 310.00 x 12.00 mm
+FH_RESULT {"bbox_mm": [231.0, 310.0, 12.0], "faces": 180, "overhangs": 0, "part": "frame", "volume_mm3": 121021.0}
+FH_CHECK1 {"c":"constraints","s":"pass"}
+FH_CHECK1 {"c":"timeline","s":"pass"}
+FH_CHECK1 {"c":"interference","s":"skip","why":"fewer_than_two_bodies"}
+FH_CHECK1 {"c":"clearance","s":"skip","why":"none_declared"}
+FH_GUARD1 {"restore":{"frame_d":"12 mm","mast_w":"14 mm","chan_w":"8 mm","step_w":"9.5 mm","arm_h":"6 mm","arm_h_b":"6 mm","step_d":"2.5 mm","step_d_b":"2.5 mm","tier_pitch":"27 mm","tip_l":"20 mm","tenon_l":"14 mm","tenon_w":"30 mm","bolt_u":"10 mm","pilot_d":"2.6 mm","pilot_l":"11 mm","len_01":"25.9822 mm","len_02":"45.4654 mm","len_03":"60.1759 mm","len_04":"72.1683 mm","len_05":"82.1162 mm","len_06":"90.3177 mm","len_07":"96.9223 mm","len_08":"102.0091 mm","len_09":"105.6211 mm","len_10":"107.7811 mm","len_11":"108.5000 mm","head_l":"tip_l + arm_h","frame_l":"head_l + 10 * tier_pitch + tenon_l"}}
+FH_GUARD1 {"restore":"released"}
+FH_CHECK1 {"c":"liveness","s":"pass"}
+FH_VERDICT1 {"v":1,"status":"pass_partial","attempt":1,"units":"mm","checks":{"constraints":"pass","timeline":"pass","interference":"skip","clearance":"skip","liveness":"pass"},"model":{"bodies":1,"volume_mm3":121020.97,"bbox_mm":[231,310,12],"origin_mm":[-115.5,-310,0]},"stats":{"timeline":15,"params":28,"sec":24.8},"skipped":{"interference":"fewer_than_two_bodies","clearance":"none_declared"}}
+
+--- error ---
+
