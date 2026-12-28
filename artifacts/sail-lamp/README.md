@@ -139,9 +139,9 @@ boom and the hat's bands, translucent clear PETG for the hat, white PETG HF
 for the hull and deck. "Dark" below means the black. The design was first
 drawn for a white frame and a translucent white hat, so two things are new
 to this test: black arms absorb light that white arms would have bounced
-back, and a clear skin lets the frame, strips and wires show through. Give
-each change from black to clear a generous purge, or the clear layers above
-a band come out grey.
+back, and a clear skin lets the frame, strips and wires show through. The
+H2C prints the black and the clear from separate nozzles, so the colour
+changes need no purge.
 
 A layers file lists the heights above the bed where the slicer changes
 filament, and the layer height it was made for (0.2 mm). Each slice starts
