@@ -330,11 +330,11 @@ The owner asked for these on 2026-12-30: "there's no plug hole in the boat and I
 
 | Fitting | Default | Why |
 |---|---|---|
-| Plug hole | For a PG7 cable gland: 12.5 mm, on the starboard side of the transom, centre 9.5 mm off the centreline and 28 mm up | The design's fixed mains lead through a strain-relief gland. A PG7 nut (19 mm across flats) is the largest that fits beside the dial on a transom 40 mm wide inside; an M16 gland's nut (22 mm) does not |
-| Dial | For a 16 mm potentiometer with an M7 bush: 7.2 mm, on the port side, centre 10 mm off the centreline and 28 mm up; body taken as 17 mm across | The design's pattern knob. No hole for the pot's anti-turn tab: snip the tab, or add one number later |
+| Plug hole | For a PG7 cable gland: 12.5 mm, on the starboard side of the transom, centre 8.5 mm off the centreline and 28 mm up | The design's fixed mains lead through a strain-relief gland. A PG7 nut (19 mm across flats) is the largest that fits beside the dial on a transom 40 mm wide inside; an M16 gland's nut (22 mm) does not |
+| Dial | For a 16 mm potentiometer with an M7 bush: 7.2 mm, on the port side, centre 10.75 mm off the centreline and 28 mm up; body taken as 17 mm across | The design's pattern knob. No hole for the pot's anti-turn tab: snip the tab, or add one number later |
 | Hole shape | Both are teardrops: round below, closing to a point above at 45 degrees | A round hole's roof overhangs. The gland's flange and the dial's washer cover the point |
-| Controller board | Stripboard 44 x 28 mm on four pillars 8 mm across, holes 3 mm in from each corner, M3 bolts tapping 2.6 mm pilots 8 mm deep. Board's underside 31 mm up, its aft edge 212 mm from the stern, centred | The Teensy 4.0 has no mounting holes, so the board that carries it is what bolts down. This is the largest rectangle the bow takes with the Teensy lying fore and aft; at 31 mm up it clears the supply's output terminals below and leaves 11 mm to the lid |
-| Bow deck posts | Moved from 224 mm, 14 mm either side, to 216 mm, 21 mm either side | They stood where the board goes. Their bolts still come up through the flat of the bottom, and their pilots land under the plinth |
+| Controller board | Stripboard 44 x 28 mm on four pillars 7 mm across, holes 3 mm in from each corner, M3 bolts tapping 2.6 mm pilots 8 mm deep. Board's underside 31 mm up, its aft edge 212 mm from the stern, centred | The Teensy 4.0 has no mounting holes, so the board that carries it is what bolts down. This is the largest rectangle the bow takes with the Teensy lying fore and aft; at 31 mm up it clears the supply's output terminals below and leaves 11 mm to the lid |
+| Bow deck posts | Moved from 224 mm, 14 mm either side, to 216 mm, 21 mm either side | They stood where the board goes. Their bolts still come up through the flat of the bottom. The starboard pilot lands under the plinth; the port one is under the bare lid, as at the stern |
 
 **Files:**
 - Modify: `artifacts/sail-lamp/spec.json`, `tests/baseline_spec.json`, `hull_geom.py`, `tests/test_hull_geom.py`, `make_sail_lamp.py`, `tests/test_make.py`, `parts/hull_part.py`, `hull_author.py` and `deck_author.py` (generated), `out/hull*`, `out/deck*`
@@ -342,10 +342,10 @@ The owner asked for these on 2026-12-30: "there's no plug hole in the boat and I
 **Interfaces:**
 - Consumes: Tasks 1 to 3 as built. `spec["post_y"]` becomes a list, stern then bow.
 - Produces:
-  - spec keys: `cord_hole_d` 12.5, `cord_nut_af` 19, `cord_y` -9.5, `dial_hole_d` 7.2, `dial_body_d` 17, `dial_y` 10, `fit_z` 28, `ctrl_board` [44, 28], `ctrl_x` 212, `ctrl_z` 31, `ctrl_hole_in` 3, `ctrl_boss_d` 8, `ctrl_pilot_d` 2.6, `ctrl_pilot_l` 8; `post_x` [28, 216], `post_y` [14, 21]
+  - spec keys: `cord_hole_d` 12.5, `cord_nut_af` 19, `cord_y` -8.5, `dial_hole_d` 7.2, `dial_body_d` 17, `dial_y` 10.75, `fit_z` 28, `ctrl_board` [44, 28], `ctrl_x` 212, `ctrl_z` 31, `ctrl_hole_in` 3, `ctrl_boss_d` 7, `ctrl_pilot_d` 2.6, `ctrl_pilot_l` 8; `post_x` [28, 216], `post_y` [14, 21]
   - `hull_geom.transom_holes(spec) -> {"cord": (y, z, d), "dial": (y, z, d)}`: centres on the transom's outer face, z measured up from the bed
   - `hull_geom.ctrl_bosses(spec) -> [(x, y)] * 4`
-  - `hull_geom.check` gains: the gland's nut and the dial's body each 0.5 mm or more inside the side wall at `fit_z`, 1 mm or more from each other, below the lid and above the counter ("gland", "dial"); every corner of the board 0.8 mm or more inside the cavity at `ctrl_z`, the board's underside 5 mm or more above the stem's inner slope, the board 1 mm or more clear of every post ("board")
+  - `hull_geom.check` gains: the gland's nut (a hexagon, flats upright) and the dial's body each 0.5 mm or more inside the side wall at every height they span, 1 mm or more from each other, below the lid and above the counter ("gland", "dial"); every corner of the board 0.8 mm or more inside the cavity at `ctrl_z`, the board's underside 5 mm or more above the stem's inner slope, the board 1 mm or more clear of every post ("board")
   - hull report line gains `transom_holes_mm` (each hole's measured centre and width) and `ctrl_boss_top_mm`
   - bodies and their names unchanged: `hull_under`, `hull_topsides`, `deck`
 
@@ -354,7 +354,7 @@ The owner asked for these on 2026-12-30: "there's no plug hole in the boat and I
 ```python
 def test_plug_hole_and_dial_sit_either_side_of_the_transom(spec):
     t = h.transom_holes(spec)
-    assert t["cord"] == pytest.approx((-9.5, 28.0, 12.5)) and t["dial"] == pytest.approx((10.0, 28.0, 7.2))
+    assert t["cord"] == pytest.approx((-8.5, 28.0, 12.5)) and t["dial"] == pytest.approx((10.75, 28.0, 7.2))
     assert h.check(spec) == []
     assert any("gland" in m for m in h.check(dict(spec, cord_hole_d=16.0, cord_nut_af=22.0)))   # an M16 nut meets the side wall
     assert any("dial" in m for m in h.check(dict(spec, dial_y=3.0)))                             # the pot's body meets the gland's nut
