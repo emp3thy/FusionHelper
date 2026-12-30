@@ -1,0 +1,28 @@
+SUCCESS=True
+--- message ---
+FH hull_outer bbox: 290.00 x 80.04 x 53.00 mm
+FH hull_outer: 793948.96 (want 793892.20, +0.007%)
+FH bilge_port: top at 2.502 mm, normal z -0.7071, flipped True
+FH bilge_starboard: top at 2.502 mm, normal z -0.7071, flipped True
+FH hull_bilge: 1294.78 (want 1284.68, +0.786%)
+FH hull_floor: [2.0, 20.0] (want [2.0, 20.0])
+FH hull_posts: 10180.76 (want 10178.76, +0.020%)
+FH hull_bores: 4583.11 (want 4581.11, +0.044%)
+FH hull bbox: 290.00 x 80.04 x 53.00 mm
+FH cavity_42_mm: [31.971, 37.545, 32.007] (want [31.981, 37.555, 32.017])
+FH end_wall_mm: [2.0, 2.0] (want [2.0, 2.0])
+FH hull_pieces, default accuracy: 89917.21, whole 89935.01 (fine 89917.91)
+FH hull_pieces: 89917.35 (want 89917.91, -0.001%)
+FH post_y live: bores at [-14.0, 14.0], stepped 1 mm to [-15.0, 15.0]
+FH_RESULT {"bbox_mm": [290.0, 80.04, 53.0], "bodies": 2, "cavity_42_mm": [31.971, 37.545, 32.007], "downward_faces": 0, "end_wall_mm": [2.0, 2.0], "faces": 41, "mass_g": 114.2, "part": "hull", "pieces_mm3": {"hull_topsides": 40596.7, "hull_under": 49320.6}, "volume_mm3": 89917.9}
+FH_CHECK1 {"c":"constraints","s":"pass"}
+FH_CHECK1 {"c":"timeline","s":"pass"}
+FH_CHECK1 {"c":"interference","s":"pass"}
+FH_CHECK1 {"c":"clearance","s":"skip","why":"none_declared"}
+FH_GUARD1 {"restore":{"hull_h":"46 mm","side_lean":"5.6 deg","bilge_c":"2.5 mm","hull_wall":"2 mm","wl":"15 mm","lid_t":"4 mm","post_d":"9 mm","post_aft_x":"28 mm","post_fwd_x":"224 mm","deck_bore_d":"6.5 mm","deck_bore_h":"31 mm","deck_clear_d":"3.4 mm"}}
+FH_GUARD1 {"restore":"released"}
+FH_CHECK1 {"c":"liveness","s":"pass"}
+FH_VERDICT1 {"v":1,"status":"pass_partial","attempt":1,"units":"mm","checks":{"constraints":"pass","timeline":"pass","interference":"pass","clearance":"skip","liveness":"pass"},"model":{"bodies":2,"volume_mm3":89917.21,"bbox_mm":[290,80.042,53],"origin_mm":[0,-40.021,0]},"stats":{"timeline":19,"params":13,"sec":44.7},"skipped":{"clearance":"none_declared"}}
+
+--- error ---
+

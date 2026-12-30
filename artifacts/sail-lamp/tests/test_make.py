@@ -5,13 +5,14 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import hull_geom as hg  # noqa: E402
 import make_sail_lamp as m  # noqa: E402
 import sail_geom as g  # noqa: E402
 
 BASE = Path(__file__).with_name("baseline_spec.json")      # the design these tests describe
 
 
-@pytest.mark.parametrize("part", ["frame", "hat", "boom"])
+@pytest.mark.parametrize("part", ["frame", "hat", "boom", "hull"])
 def test_generated_script_is_whole(part):
     text = m.render(part, g.load_spec(BASE), part)
     compile(text, part + "_author.py", "exec")
@@ -100,10 +101,10 @@ def test_boom_tables_follow_the_spec():
     assert ns["EXPECT"]["groove_w_mm"] == pytest.approx(1.4)
 
 
-def test_boom_exempts_only_the_symmetric_bolt_spacing_from_the_liveness_sweep():
+def test_only_symmetric_spacings_are_exempt_from_the_liveness_sweep():
     # Moving two holes apart symmetrically changes no volume, area, centroid or
-    # box, so the sweep would call bolt_off dead. The boom script proves it
-    # live itself; every other parameter of every part stays in the sweep.
+    # box, so the sweep would call bolt_off (and the hull's post_y) dead. Those
+    # scripts prove them live themselves; every other parameter of every part stays in the sweep.
     def dead(part):
         ns = {}
         text = m.render(part, g.load_spec(BASE), part)
@@ -111,8 +112,37 @@ def test_boom_exempts_only_the_symmetric_bolt_spacing_from_the_liveness_sweep():
         exec(text.split("import adsk.core")[0], ns)
         assert "expect_dead" not in ns["FH_OPTS"]
         return tuple(ns["EXPECT_DEAD"])
-    assert dead("boom") == ("bolt_off",)
+    assert dead("boom") == ("bolt_off",) and dead("hull") == ("post_y",)
     assert dead("frame") == () and dead("hat") == ()
+
+
+def test_hull_tables_follow_the_spec():
+    ns = {}
+    spec = g.load_spec(BASE)
+    exec(m.render("hull", spec, "hull").split("import adsk.core")[0], ns)
+    names = [p[0] for p in ns["PARAMS"]]
+    for want in ("hull_h", "side_lean", "bilge_c", "hull_wall", "wl", "post_d", "deck_bore_d", "deck_bore_h", "deck_clear_d"):
+        assert want in names
+    assert len(ns["BOTTOM"]) > 100                                  # the whole outline at z = 0, both sides
+    assert set((x, -y) for x, y in ns["BOTTOM"]) == set(ns["BOTTOM"])
+    assert (290.0, 53.0) in [tuple(p) for p in ns["PROFILE"]]
+    assert len(ns["POSTS"]) == 4 and ns["EXPECT"]["bbox_mm"] == pytest.approx((290.0, 80.1, 53.0), abs=0.1)
+    # the supply's two ends and the mast, against the cavity 2 mm inside the outline
+    assert ns["CAVITY_X"] == (42.0, 145.0, 209.0)
+    cavity = hg.outline_at(spec, 42.0, inset=2.0, n=2000)
+    for x, half in zip(ns["CAVITY_X"], ns["EXPECT"]["cavity_42_mm"]):
+        assert half == pytest.approx(min(cavity, key=lambda p: abs(p[0] - x))[1], abs=0.05)
+
+
+def test_hull_is_a_build():
+    assert "hull" in dict(m.BUILDS)
+
+
+def test_hull_is_checked_by_its_own_geometry(tmp_path, capsys):
+    # a plate this thick lifts the supply into the lid: only hull_geom sees it
+    assert m.main(["hull", "--spec", str(BASE), "--set", "plate_t=12", "--out-dir", str(tmp_path)]) == 1
+    assert "under the lid" in capsys.readouterr().out
+    assert not list(tmp_path.iterdir())
 
 
 COMMITTED = [(name, args) for name, args in m.BUILDS if "--layers-only" not in args]
@@ -133,7 +163,8 @@ def test_committed_script_is_what_the_generator_writes(tmp_path, name, args):
 def test_all_writes_every_script_and_layer_table(tmp_path):
     assert m.main(["all", "--spec", str(BASE), "--out-dir", str(tmp_path)]) == 0
     scripts = sorted(p.name for p in tmp_path.glob("*_author.py"))
-    assert scripts == ["boom_author.py", "frame_author.py", "hat_author.py", "t1_frame_author.py",
+    assert scripts == ["boom_author.py", "frame_author.py", "hat_author.py", "hull_author.py",
+                       "t1_frame_author.py",
                        "t1_hat_06_author.py", "t1_hat_08_author.py", "t1_hat_08_band8_author.py",
                        "t1_hat_10_author.py"]
     tables = sorted(p.name for p in (tmp_path / "out").glob("*_layers.json"))

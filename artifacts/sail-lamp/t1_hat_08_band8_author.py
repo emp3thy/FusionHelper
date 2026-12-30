@@ -323,6 +323,20 @@ def downward_faces(body, z_min_mm, z_max_mm, nu=3, nv=3):
     return bad
 
 
+def appearance(ctx, lib_name, name, local):
+    """The design's copy of a library appearance, or None when this Fusion
+    has no such library or appearance: colour is for the eye only."""
+    have = ctx.des.appearances.itemByName(local)
+    if have:
+        return have
+    lib = ctx.app.materialLibraries.itemByName(lib_name)
+    src = lib.appearances.itemByName(name) if lib else None
+    if not src:
+        print("FH note: no appearance %s in %s; bodies left uncoloured" % (name, lib_name))
+        return None
+    return ctx.des.appearances.addByCopy(src, local)
+
+
 def report(name, **numbers):
     print("FH_RESULT " + json.dumps(dict(numbers, part=name), sort_keys=True))
 
@@ -341,20 +355,6 @@ def report(name, **numbers):
 
 BLACK = ("Fusion Appearance Library", "Plastic - Matte (Black)", "sail_lamp_black")
 CLEAR = ("Fusion Appearance Library", "Polycarbonate (Clear)", "sail_lamp_clear")
-
-
-def appearance(ctx, lib_name, name, local):
-    """The design's copy of a library appearance, or None when this Fusion
-    has no such library or appearance: colour is for the eye only."""
-    have = ctx.des.appearances.itemByName(local)
-    if have:
-        return have
-    lib = ctx.app.materialLibraries.itemByName(lib_name)
-    src = lib.appearances.itemByName(name) if lib else None
-    if not src:
-        print("FH note: no appearance %s in %s; bodies left uncoloured" % (name, lib_name))
-        return None
-    return ctx.des.appearances.addByCopy(src, local)
 
 
 def split_bands(ctx, body, total_mm3):
