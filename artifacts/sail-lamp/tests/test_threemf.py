@@ -20,7 +20,7 @@ def box(z0, z1):
 def test_reads_what_fusion_wrote():
     objs = threemf.read_objects(ROOT / "out" / "boom.3mf")
     assert [name for name, _v, _t in objs] == ["boom"]
-    assert threemf.volume(objs[0][1], objs[0][2]) == pytest.approx(33964.1, rel=0.005)
+    assert threemf.volume(objs[0][1], objs[0][2]) == pytest.approx(36494.3, rel=0.005)
 
 
 def test_bands_and_sail_become_two_parts(tmp_path):

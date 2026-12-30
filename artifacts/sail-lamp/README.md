@@ -133,10 +133,10 @@ Each slice is cut into its bands the same way and exported as two parts.
 
 ![Boom, as it prints](out/boom_iso.png)
 
-The dark bar the sail stands on: 243 x 21 x 8 mm, 34 cm3 (about 43 g),
+The dark bar the sail stands on: 243 x 22.5 x 8 mm, 36 cm3 (about 46 g),
 printed underside down, no supports. The hat's skirt drops 5 mm into a groove
 1.4 mm wide that follows the hat's rounded corners; the frame's tenon passes
-through the slot in the middle (30.4 x 12.4 mm); two 2.6 mm pilot holes, 6 mm
+through the slot in the middle (30.4 x 13.9 mm); two 2.6 mm pilot holes, 6 mm
 deep, 60 mm either side of the mast, take the M3 bolts that come up through
 the deck. The wall between the slot and the groove is 0.7 mm for the slot's
 30 mm: the thinnest thing in the assembly.
@@ -231,17 +231,19 @@ gland, the potentiometer's body and the board; each is one number in
 
 ![Deck lid with the plinth, as it prints](out/deck_iso.png)
 
-The lid and the plinth in one body, 266.5 x 74.6 x 10 mm, 86 cm3 (about
-109 g), white PETG HF, printed underside down with no supports. The lid is
+The lid and the plinth in one body, 266.5 x 74.6 x 10 mm, 87 cm3 (about
+110 g), white PETG HF, printed underside down with no supports. The lid is
 4 mm thick and rests on the four posts only, its top at 46 mm. The plinth,
-180 x 21 x 6 mm, is turned 12 degrees about the mast (145 mm from the stern),
-its forward end to starboard of the bow.
+176 x 22.5 x 6 mm, runs from 98 mm aft of the mast to 78 mm forward of it and
+is turned 12 degrees about the mast (145 mm from the stern), its forward end
+to starboard of the bow.
 
-- Through the plinth: the tenon slot, 30.4 x 12.4 mm. The tenon stands on
+- Through the plinth: the tenon slot, 30.4 x 13.9 mm. The tenon stands on
   the lid.
 - Through the lid under the slot: a 3.4 mm hole for the mast bolt, 10 mm
-  forward of the mast along the sail, and an 8 x 9.5 mm hole for the wires,
-  1.25 mm towards the frame's open side, which faces starboard.
+  forward of the mast along the sail, and an 8 x 11 mm hole for the wires,
+  under the mast's wire channel: 1.25 mm towards the frame's open side, which
+  faces starboard.
 - Through both: two 3.4 mm holes for the boom bolts (M3 x 14), 60 mm either
   side of the mast along the sail.
 - In the lid's underside: the four pilot holes for the deck bolts, 3.4 mm

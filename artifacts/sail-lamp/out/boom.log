@@ -1,21 +1,21 @@
 SUCCESS=True
 --- message ---
 FH boom_ends: 290.14 (want 290.14, -0.000%)
-FH boom_groove: 3490.34 (want 3490.34, +0.000%)
-FH boom_slot: 3015.68 (want 3015.68, +0.000%)
+FH boom_groove: 3511.34 (want 3511.34, +0.000%)
+FH boom_slot: 3380.48 (want 3380.48, -0.000%)
 FH boom_pilot: 63.71 (want 63.71, +0.001%)
-FH boom: 33964.13 (want 33964.13, -0.000%)
-FH boom bbox: 243.00 x 21.00 x 8.00 mm
+FH boom: 36494.33 (want 36494.33, -0.000%)
+FH boom bbox: 243.00 x 22.50 x 8.00 mm
 FH bolt_off live: bores at [-60.0, 60.0], stepped 3 mm to [-63.0, 63.0]
-FH_RESULT {"bbox_mm": [243.0, 21.0, 8.0], "faces": 36, "groove_w_mm": 1.4, "mass_g": 43.1, "part": "boom", "slot_wall_mm": 0.7, "volume_mm3": 33964.1}
+FH_RESULT {"bbox_mm": [243.0, 22.5, 8.0], "faces": 36, "groove_w_mm": 1.4, "mass_g": 46.3, "part": "boom", "slot_wall_mm": 0.7, "volume_mm3": 36494.3}
 FH_CHECK1 {"c":"constraints","s":"pass"}
 FH_CHECK1 {"c":"timeline","s":"pass"}
 FH_CHECK1 {"c":"interference","s":"skip","why":"fewer_than_two_bodies"}
 FH_CHECK1 {"c":"clearance","s":"skip","why":"none_declared"}
-FH_GUARD1 {"restore":{"boom_l":"243 mm","boom_w":"21 mm","boom_h":"8 mm","boom_r":"6.5 mm","end_lip":"2.5 mm","side_lip":"2.5 mm","edge_r":"4 mm","skin":"0.8 mm","groove_c":"0.3 mm","groove_d":"5 mm","tenon_w":"30 mm","frame_d":"12 mm","slot_c":"0.2 mm","pilot_d":"2.6 mm","pilot_l":"6 mm"}}
+FH_GUARD1 {"restore":{"boom_l":"243 mm","boom_w":"22.5 mm","boom_h":"8 mm","boom_r":"6.5 mm","end_lip":"2.5 mm","side_lip":"2.5 mm","edge_r":"4 mm","skin":"0.8 mm","groove_c":"0.3 mm","groove_d":"5 mm","tenon_w":"30 mm","frame_d":"13.5 mm","slot_c":"0.2 mm","pilot_d":"2.6 mm","pilot_l":"6 mm"}}
 FH_GUARD1 {"restore":"released"}
 FH_CHECK1 {"c":"liveness","s":"pass"}
-FH_VERDICT1 {"v":1,"status":"pass_partial","attempt":1,"units":"mm","checks":{"constraints":"pass","timeline":"pass","interference":"skip","clearance":"skip","liveness":"pass"},"model":{"bodies":1,"volume_mm3":33964.13,"bbox_mm":[243,21,8],"origin_mm":[-121.5,-10.5,0]},"stats":{"timeline":15,"params":16,"sec":2.6},"skipped":{"interference":"fewer_than_two_bodies","clearance":"none_declared"}}
+FH_VERDICT1 {"v":1,"status":"pass_partial","attempt":1,"units":"mm","checks":{"constraints":"pass","timeline":"pass","interference":"skip","clearance":"skip","liveness":"pass"},"model":{"bodies":1,"volume_mm3":36494.33,"bbox_mm":[243,22.5,8],"origin_mm":[-121.5,-11.25,0]},"stats":{"timeline":15,"params":16,"sec":4.6},"skipped":{"interference":"fewer_than_two_bodies","clearance":"none_declared"}}
 
 --- error ---
 
