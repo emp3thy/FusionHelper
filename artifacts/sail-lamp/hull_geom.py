@@ -25,10 +25,12 @@ TUMBLE = 18.0                    # how much narrower the deck would be at x = 0
 SHEER_STEP = 2.0
 SLICE = 0.25
 MIN_END_DEG = 45.0
-MIN_PSU_SIDE = 0.75              # "0.8 mm" to one figure: the lines give 0.79 aft
+MIN_PSU_SIDE = 0.75              # the lines give 0.79 aft and 0.82 forward
 MIN_PSU_TOP = 5.0
 MIN_LID_EDGE = 1.5               # plinth, post or hole to the lid's edge
 MIN_BOLT_CLEAR = 6.0             # post's side to a boom bolt's centre
+MIN_BOLT_SPARE = 0.3             # a seated deck bolt's tip to its pilot's end
+MIN_BOLT_THREAD = 2.5            # how much of it is in the pilot
 MIN_FIT_SIDE = 0.5               # the gland's nut or the dial's body to the side wall
 MIN_FIT_APART = 1.0              # those two from each other
 MIN_PILLAR_SIDE = 0.5            # a board pillar to the side wall
@@ -248,6 +250,17 @@ def lid_holes(spec):
             "deck_pilots": posts(spec)}
 
 
+def deck_bolt(spec):
+    """Where a deck bolt ends up, in mm up from the bed. Its head does not stop
+    at the top of the bore: it goes on up the 45 degree cone to where the cone
+    is as wide as the head. spare is from its tip to the pilot's end, thread
+    how much of it is in the pilot, lid_left the lid above the pilot."""
+    seat = spec["deck_bore_h"] + (spec["deck_bore_d"] - spec["deck_head_d"]) / 2
+    under, tip = spec["hull_h"] - spec["lid_t"], seat + spec["deck_bolt_l"]
+    return {"seat": seat, "tip": tip, "spare": under + spec["deck_pilot_l"] - tip, "thread": tip - under,
+            "lid_left": spec["lid_t"] - spec["deck_pilot_l"]}
+
+
 def y_on(half, x):
     """Half width of a sampled outline at x, zero off its ends."""
     for (x0, y0), (x1, y1) in zip(half, half[1:]):
@@ -396,6 +409,18 @@ def _check_lid(spec):
     return out
 
 
+def _check_deck_bolts(spec):
+    out, b = [], deck_bolt(spec)
+    if not spec["deck_clear_d"] < spec["deck_head_d"] < spec["deck_bore_d"]:
+        out.append("deck bolt's %g mm head has no seat between the %g mm hole and the %g mm bore"
+                   % (spec["deck_head_d"], spec["deck_clear_d"], spec["deck_bore_d"]))
+    if b["spare"] < MIN_BOLT_SPARE - 1e-6:
+        out.append("deck bolt's tip is %.2f mm short of its pilot's end, under %g" % (b["spare"], MIN_BOLT_SPARE))
+    if b["thread"] < MIN_BOLT_THREAD - 1e-6:
+        out.append("deck bolt has %.2f mm in the pilot, under %g" % (b["thread"], MIN_BOLT_THREAD))
+    return out
+
+
 def _transom_fittings(spec):
     """What lies against the transom's inner face round each hole's axis, as
     points (y, z, side), side being the hull's inner half width there. The
@@ -496,7 +521,7 @@ def check(spec):
                    % (gap["side"], MIN_PSU_SIDE))
     if gap["top"] < MIN_PSU_TOP:
         out.append("supply is %.1f mm under the lid, under %g" % (gap["top"], MIN_PSU_TOP))
-    out += _check_lid(spec) + _check_transom(spec) + _check_board(spec) + _check_pillars(spec)
+    out += _check_lid(spec) + _check_deck_bolts(spec) + _check_transom(spec) + _check_board(spec) + _check_pillars(spec)
     if spec["hull_l"] > MAX_HULL_L:
         out.append("hull is %g mm long, more than the %g the bed takes" % (spec["hull_l"], MAX_HULL_L))
     return out

@@ -104,7 +104,7 @@ def test_expected_volumes(spec):
 
 def test_plug_hole_and_dial_sit_either_side_of_the_transom(spec):
     t = h.transom_holes(spec)
-    assert t["cord"] == pytest.approx((-8.5, 28.0, 12.5)) and t["dial"] == pytest.approx((10.75, 28.0, 7.2))
+    assert t["cord"] == pytest.approx((-8.5, 28.0, 12.5)) and t["dial"] == pytest.approx((10.75, 28.0, 7.0))
     assert h.check(spec) == []
     assert any("gland" in m for m in h.check(dict(spec, cord_hole_d=16.0, cord_nut_af=22.0)))   # an M16 nut meets the side wall
     assert any("dial" in m for m in h.check(dict(spec, dial_y=3.0)))                             # the pot's body meets the gland's nut
@@ -150,3 +150,22 @@ def test_pillars_stand_on_the_floor_aft_and_on_the_stem_forward(spec):
 def test_bow_posts_moved_clear_of_the_board(spec):
     assert h.posts(spec) == pytest.approx([(28.0, 14.0), (28.0, -14.0), (216.0, 21.0), (216.0, -21.0)])
     assert h.lid_holes(spec)["deck_pilots"] == pytest.approx(h.posts(spec))
+
+
+def test_deck_bolt_seats_before_its_tip_meets_the_end_of_the_pilot(spec):
+    # a 5.5 mm head stops half a millimetre up the 45 degree cone from the
+    # 6.5 mm bore, so at 31.0, and a 14 mm bolt's tip is then at 45.0
+    b = h.deck_bolt(spec)
+    assert (b["seat"], b["tip"]) == pytest.approx((31.0, 45.0))
+    assert (b["spare"], b["thread"], b["lid_left"]) == pytest.approx((0.4, 3.0, 0.6))
+    assert h.check(spec) == [] and h.check(h.load_spec()) == []
+
+
+def test_a_deck_bolt_that_runs_out_of_pilot_or_barely_enters_it_is_refused(spec):
+    def said(**change):
+        return [m for m in h.check(dict(spec, **change)) if "deck bolt" in m]
+    assert any("pilot's end" in m for m in said(deck_bore_h=31.0))       # 0.1 mm past the end
+    assert any("pilot's end" in m for m in said(deck_bolt_l=16.0))
+    assert any("in the pilot" in m for m in said(deck_bolt_l=12.0))      # 1 mm in
+    # a head that slips into the clearance hole, or does not enter the bore, has no seat on the cone
+    assert any("head" in m for m in said(deck_head_d=3.2)) and any("head" in m for m in said(deck_head_d=7.0))

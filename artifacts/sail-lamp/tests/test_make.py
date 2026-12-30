@@ -144,7 +144,7 @@ def test_hull_tables_carry_the_fittings():
     spec = g.load_spec(BASE)
     exec(m.render("hull", spec, "hull").split("import adsk.core")[0], ns)
     p = dict((x[0], x[1]) for x in ns["PARAMS"])
-    assert (p["cord_hole_d"], p["dial_hole_d"], p["fit_z"]) == ("12.5 mm", "7.2 mm", "28 mm")
+    assert (p["cord_hole_d"], p["dial_hole_d"], p["fit_z"]) == ("12.5 mm", "7 mm", "28 mm")
     assert (p["ctrl_z"], p["ctrl_boss_d"], p["ctrl_pilot_d"]) == ("31 mm", "7 mm", "2.6 mm")
     # name, centre (y, z), and the parameters that place and size it
     assert [(h[0], h[1], h[2]) for h in ns["HOLES"]] == [("cord", -8.5, 28.0), ("dial", 10.75, 28.0)]
@@ -154,7 +154,7 @@ def test_hull_tables_carry_the_fittings():
     # a teardrop is three quarters of its circle and a square on the radius
     e = ns["EXPECT"]
     assert e["transom_holes_mm3"] == pytest.approx(
-        2 * sum(0.75 * 3.14159265 * r * r + r * r for r in (6.25, 3.6)), rel=1e-4)
+        2 * sum(0.75 * 3.14159265 * r * r + r * r for r in (6.25, 3.5)), rel=1e-4)
     assert e["ctrl_pilots_mm3"] == pytest.approx(4 * 3.14159265 * 1.3 ** 2 * 8, rel=1e-4)
     # each pair of posts has a spacing of its own
     assert (p["post_aft_y"], p["post_fwd_y"]) == ("14 mm", "21 mm")
