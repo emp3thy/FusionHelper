@@ -87,6 +87,14 @@ def test_bodies_are_named_from_the_bed_up_and_coloured(spec):
     assert all(r[3] == ("black" if r[1].startswith("band_") else "clear") for r in hat)
 
 
+def test_each_part_is_one_component_holding_its_own_bodies(spec):
+    held = lg.components(spec)
+    assert tuple(held) == ("hull", "deck", "boom", "frame", "hat")
+    assert held["hull"] == ("hull_under", "hull_topsides") and len(held["hat"]) == 21
+    assert held["deck"] == ("deck",) and held["boom"] == ("boom",) and held["frame"] == ("frame",)
+    assert [name for names in held.values() for name in names] == [row[1] for row in lg.bodies(spec)]
+
+
 def test_every_bolt_joins_two_parts_where_they_meet(spec):
     rows = lg.bolts(spec)
     assert [(r[0], r[1], r[4]) for r in rows] == (

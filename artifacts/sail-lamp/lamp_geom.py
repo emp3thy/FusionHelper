@@ -11,6 +11,7 @@ import hull_geom
 import sail_geom
 
 PARTS = ("hull", "deck", "boom", "frame", "hat")
+MIN_BOOM_HULL = 0.5              # the boom's forward end to the hull's side, which it passes over near the bow
 
 
 def place(part, spec):
@@ -43,6 +44,13 @@ def bodies(spec):
         count[name] += 1
         rows.append(("hat", "%s_%02d" % (name, count[name]), z0, colour))
     return rows
+
+
+def components(spec):
+    """Each part's component in the lamp's document, as {part: its bodies'
+    names}, in the order of PARTS."""
+    rows = bodies(spec)
+    return dict((part, tuple(row[1] for row in rows if row[0] == part)) for part in PARTS)
 
 
 def bolts(spec):

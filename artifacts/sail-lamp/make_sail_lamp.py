@@ -418,6 +418,10 @@ def lamp_tables(spec):
         ("PLACES", dict((part, lamp_geom.place(part, spec)) for part in lamp_geom.PARTS)),
         # part, body, its lowest point as it prints, colour
         ("BODIES", tuple(lamp_geom.bodies(spec))),
+        # one component for each part, and exactly the bodies it holds
+        ("COMPONENTS", lamp_geom.components(spec)),
+        # two bodies that pass close without meeting, and the least distance between them
+        ("APART", (("boom", "hull_topsides", lamp_geom.MIN_BOOM_HULL),)),
         # what, part, which end of it, height
         ("HEIGHTS", (("frame_foot", "frame", "low", deck), ("frame_top", "frame", "high", top - spec["top_gap"]),
                      ("boom_underside", "boom", "low", seat), ("plinth_top", "deck", "high", seat),

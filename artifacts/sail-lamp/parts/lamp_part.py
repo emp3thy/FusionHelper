@@ -3,9 +3,12 @@
 # ---- the whole lamp ------------------------------------------------------
 # Every part brought into one document and put where it goes. Nothing is
 # drawn here: each part's bodies come from the SMT file tools/export_smt.py
-# wrote from that part's own document, are moved by PLACES (lamp_geom.place)
-# and are kept in one base feature, so the document has no parameters. To
-# change a part, change it in its own build and assemble the lamp again.
+# wrote from that part's own document and are moved by PLACES
+# (lamp_geom.place). Each part is a component of its own, its bodies kept in
+# one base feature, so the document has no parameters. The bodies are what is
+# moved: every component stays at the origin, so nothing hangs on a position
+# or a joint. To change a part, change it in its own build and assemble the
+# lamp again.
 
 SMT_DIR = ""                 # the folder of the SMT files; session.py fills it in when it sends the script
 VOLUME_REL = 5e-4
@@ -59,26 +62,24 @@ def placed_copies(tbm, part):
     return named
 
 
-def assemble(ctx):
-    """Every body, placed, in one base feature; then its name and colour.
-    A name given while the base feature is open is lost when it closes, so
-    each body is found again by its box."""
-    tbm = adsk.fusion.TemporaryBRepManager.get()
-    copies = [row for part in PLACES for row in placed_copies(tbm, part)]
-    base = ctx.root.features.baseFeatures.add()
-    base.name = "lamp_parts"
+def add_component(ctx, part, copies, paint):
+    """One part's bodies, placed, in a component of its own; then each one's
+    name and colour. A name given while the base feature is open is lost when
+    it closes, so each body is found again by its box."""
+    comp = ctx.root.occurrences.addNewComponent(adsk.core.Matrix3D.create()).component
+    comp.name = part
+    base = comp.features.baseFeatures.add()
+    base.name = "%s_placed" % part
     base.startEdit()
     for name, _colour, solid in copies:
         adsk.doEvents()
-        if not ctx.root.bRepBodies.add(solid, base):
+        if not comp.bRepBodies.add(solid, base):
             raise RuntimeError("%s was not added" % name)
     base.finishEdit()
     expect_healthy(ctx)
-    made = list(ctx.root.bRepBodies)
-    if len(made) != len(BODIES):
-        raise RuntimeError("the document holds %d bodies, want %d" % (len(made), len(BODIES)))
-    paint = {"white": appearance(ctx, *WHITE), "black": appearance(ctx, *BLACK), "clear": appearance(ctx, *CLEAR)}
-    lamp = {}
+    made = list(comp.bRepBodies)
+    if len(made) != len(copies):
+        raise RuntimeError("component %s holds %d bodies, want %d" % (part, len(made), len(copies)))
     for name, colour, solid in copies:
         want = box_mm(solid)
         body = the_one(made, lambda b: max(abs(p - q) for p, q in zip(box_mm(b), want)) < SAME_MM,
@@ -86,9 +87,56 @@ def assemble(ctx):
         body.name = name
         if paint[colour]:
             body.appearance = paint[colour]
-        lamp[name] = body
         adsk.doEvents()
+
+
+def assemble(ctx):
+    """Every part in its component. Gives back {name: body}, each body as the
+    whole lamp sees it."""
+    tbm = adsk.fusion.TemporaryBRepManager.get()
+    paint = {"white": appearance(ctx, *WHITE), "black": appearance(ctx, *BLACK), "clear": appearance(ctx, *CLEAR)}
+    for part in PLACES:
+        adsk.doEvents()
+        add_component(ctx, part, placed_copies(tbm, part), paint)
+    lamp = dict((b.name, b) for occ in ctx.root.allOccurrences for b in occ.bRepBodies)
+    if len(lamp) != len(BODIES):
+        raise RuntimeError("the components hold %d bodies, want %d" % (len(lamp), len(BODIES)))
     return lamp
+
+
+def check_components(ctx):
+    """One component for each part and no other, each at the origin and
+    holding exactly its own bodies, and no body outside them."""
+    if ctx.root.bRepBodies.count:
+        raise RuntimeError("the top level holds %d bodies, want none" % ctx.root.bRepBodies.count)
+    held = {}
+    for occ in ctx.root.allOccurrences:
+        name = occ.component.name
+        if name in held:
+            raise RuntimeError("two components are named %s" % name)
+        if not occ.transform2.isEqualTo(adsk.core.Matrix3D.create()):
+            raise RuntimeError("component %s is not at the origin" % name)
+        held[name] = sorted(b.name for b in occ.component.bRepBodies)
+    if held != dict((part, sorted(names)) for part, names in COMPONENTS.items()):
+        raise RuntimeError("the components hold %s, want %s" % (held, COMPONENTS))
+    counts = dict((part, len(held[part])) for part in COMPONENTS)
+    print("FH components: %s; bodies at the top level: 0" % json.dumps(counts))
+    return counts
+
+
+def check_apart(ctx, lamp):
+    """The least distance between two bodies that pass close without meeting,
+    and where it is."""
+    got = {}
+    for one, other, least in APART:
+        found = ctx.app.measureManager.measureMinimumDistance(lamp[one], lamp[other])
+        gap = 10 * found.value
+        ends = [[round(10 * v, 2) for v in (p.x, p.y, p.z)] for p in (found.positionOne, found.positionTwo)]
+        print("FH %s to %s: %.3f mm, from %s to %s (at least %.1f)" % (one, other, gap, ends[0], ends[1], least))
+        if gap < least:
+            raise RuntimeError("%s is %.3f mm from %s, under %.1f" % (one, gap, other, least))
+        got["%s_to_%s" % (one, other)] = round(gap, 3)
+    return got
 
 
 def check_volumes(lamp):
@@ -172,15 +220,19 @@ def run(_context: str):
     if not SMT_DIR:
         raise RuntimeError("SMT_DIR is empty: send this script with tools/session.py run")
     ctx = BuildCtx(app)
+    if ctx.root.occurrences.count:
+        raise RuntimeError("document already holds components; document not clean")
     add_params(ctx, PARAMS)              # none, but it refuses a document that holds geometry
     lamp = assemble(ctx)
+    components = check_components(ctx)
     parts = check_volumes(lamp)
     size = check_size(lamp)
     seats = check_seats(lamp)
     joined = check_bolts(lamp)
+    gaps = check_apart(ctx, lamp)
     found = overlaps(ctx, lamp)
     expect_healthy(ctx)
-    report(NAME, bodies=len(lamp), bbox_mm=[round(v, 2) for v in size],
+    report(NAME, bodies=len(lamp), components=components, gaps_mm=gaps, bbox_mm=[round(v, 2) for v in size],
            volume_mm3=dict((part, round(v, 1)) for part, v in parts.items()),
            heights_mm=seats, bolts_in_line=joined, overlaps=len(found),
            pairs_tested=len(lamp) * (len(lamp) - 1) // 2)

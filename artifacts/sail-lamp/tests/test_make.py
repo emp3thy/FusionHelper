@@ -243,6 +243,17 @@ def test_lamp_tables_place_every_part():
     assert ns["EXPECT"]["bbox_mm"] == pytest.approx(lg.bbox(spec), abs=1e-3)
 
 
+def test_lamp_script_makes_one_component_per_part_and_measures_the_close_pass():
+    ns = {}
+    spec = g.load_spec(BASE)
+    text = m.render("lamp", spec, "lamp")
+    exec(text.split("import adsk.core")[0], ns)
+    assert ns["COMPONENTS"] == lg.components(spec)
+    # the boom's forward end passes over the hull's side near the bow
+    assert ns["APART"] == (("boom", "hull_topsides", 0.5),)
+    assert "root.bRepBodies.add(" not in text                # every body goes into a component
+
+
 def test_lamp_expects_what_each_part_measured_when_it_was_built(tmp_path):
     line = 'FH_RESULT {"part": "%s", "volume_mm3": %s}'
     for part, size in (("deck", 10.5), ("boom", 20.0), ("frame", 30.0), ("hat", 40.0)):
