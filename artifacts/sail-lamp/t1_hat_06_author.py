@@ -6,7 +6,7 @@ sail_geom.py; the build logic after them is parts/common_part.py and
 parts/hat_part.py, pasted in.
 """
 FH_ATTEMPT = 1
-FH_OPTS = {"max_bodies": 4, "liveness_budget_s": 120}
+FH_OPTS = {"max_bodies": 10, "liveness_budget_s": 120}
 INTERFERENCE_ALLOWED = []
 CLEARANCES = []
 EXPECT_DEAD = ()
@@ -125,6 +125,14 @@ OUTLINE = (
     (119.0, 11.0),
 )
 SLICED = True
+BANDS = (
+    (0.0, 11.0, "dark"),
+    (11.0, 32.0, "lit"),
+    (32.0, 38.0, "dark"),
+    (38.0, 59.0, "lit"),
+    (59.0, 65.0, "dark"),
+    (65.0, 67.0, "lit"),
+)
 EXPECT = {
     "hat_solid_mm3": 862847.961,
     "hat_shell_mm3": 69831.427,
@@ -292,6 +300,72 @@ def report(name, **numbers):
 # the bed. The outline is fixed art from sail_geom.outline_pts: one fitted
 # spline up one side, over the cap and down the other, so each face has a
 # single smooth edge to round. Change the curve in spec.json and regenerate.
+#
+# The shell is then cut at every colour change (BANDS, fixed art like the
+# outline), so each dark band and each lit stretch is a body of its own:
+# band_01, sail_01, band_02 ... from the bed up. The stripes show in Fusion
+# and reach the slicer as parts, one filament each.
+
+BLACK = ("Fusion Appearance Library", "Plastic - Matte (Black)", "sail_lamp_black")
+CLEAR = ("Fusion Appearance Library", "Polycarbonate (Clear)", "sail_lamp_clear")
+
+
+def appearance(ctx, lib_name, name, local):
+    """The design's copy of a library appearance, or None when this Fusion
+    has no such library or appearance: colour is for the eye only."""
+    have = ctx.des.appearances.itemByName(local)
+    if have:
+        return have
+    lib = ctx.app.materialLibraries.itemByName(lib_name)
+    src = lib.appearances.itemByName(name) if lib else None
+    if not src:
+        print("FH note: no appearance %s in %s; bodies left uncoloured" % (name, lib_name))
+        return None
+    return ctx.des.appearances.addByCopy(src, local)
+
+
+def split_bands(ctx, body, total_mm3):
+    """Cut the one shell at every colour change and name the pieces. Returns
+    [(name, kind, z0, z1, mm3)] from the bed up."""
+    root = ctx.root
+    upper = body
+    for k, (z0, _z1, _kind) in enumerate(BANDS[1:], start=1):
+        plane = ctx.plane_at_z("%s mm" % z0, "band_cut_%02d" % k)
+        inp = root.features.splitBodyFeatures.createInput(upper, plane, True)
+        f = root.features.splitBodyFeatures.add(inp)
+        f.name = "band_split_%02d" % k
+        if f.healthState not in HEALTHY:
+            raise RuntimeError("%s unhealthy: %s" % (f.name, f.errorOrWarningMessage))
+        upper = None
+        for b in f.bodies:
+            if 10 * b.boundingBox.minPoint.z > z0 - 0.01:
+                upper = b
+        if upper is None:
+            raise RuntimeError("%s left nothing above %.2f mm" % (f.name, z0))
+        adsk.doEvents()
+    if root.bRepBodies.count != len(BANDS):
+        raise RuntimeError("expected %d bodies after the cuts, found %d"
+                           % (len(BANDS), root.bRepBodies.count))
+    paint = {"dark": appearance(ctx, *BLACK), "lit": appearance(ctx, *CLEAR)}
+    count = {"dark": 0, "lit": 0}
+    pieces = []
+    for z0, z1, kind in BANDS:
+        mine = [b for b in root.bRepBodies if abs(10 * b.boundingBox.minPoint.z - z0) < 0.05]
+        if len(mine) != 1:
+            raise RuntimeError("%d bodies start at %.2f mm, want 1" % (len(mine), z0))
+        b = mine[0]
+        if abs(10 * b.boundingBox.maxPoint.z - z1) > 0.05:
+            raise RuntimeError("the body from %.2f mm ends at %.3f mm, want %.2f"
+                               % (z0, 10 * b.boundingBox.maxPoint.z, z1))
+        count[kind] += 1
+        b.name = "%s_%02d" % ("band" if kind == "dark" else "sail", count[kind])
+        if paint[kind]:
+            b.appearance = paint[kind]
+        pieces.append((b.name, kind, z0, z1, mm3(b)))
+        adsk.doEvents()
+    expect_close("hat_pieces", sum(p[4] for p in pieces), total_mm3, 1e-4)
+    return pieces
+
 
 def run(_context: str):
     app = adsk.core.Application.get()
@@ -383,6 +457,13 @@ def run(_context: str):
                            % (EXPECT["no_overhang_below_mm"], low[:6]))
     high = downward_faces(body, EXPECT["no_overhang_below_mm"], 10 * body.boundingBox.maxPoint.z + 1, 240, 12)
     expect_healthy(ctx)
-    report(NAME, bbox_mm=[round(v, 2) for v in size], volume_mm3=round(mm3(body), 1),
-           faces=body.faces.count, mass_g=round(mm3(body) * 1.27e-3, 1),
+    total, faces = mm3(body), body.faces.count
+
+    # ---- the bands: cut the shell into its colours -----------------------
+    pieces = split_bands(ctx, body, total)
+    expect_healthy(ctx)
+    black = sum(p[4] for p in pieces if p[1] == "dark")
+    report(NAME, bbox_mm=[round(v, 2) for v in size], volume_mm3=round(total, 1),
+           faces=faces, mass_g=round(total * 1.27e-3, 1),
+           bodies=len(pieces), black_mm3=round(black, 1), clear_mm3=round(total - black, 1),
            overhang_from_mm=min([z for _n, z in high]) if high else None)

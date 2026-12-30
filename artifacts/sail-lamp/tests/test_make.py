@@ -60,6 +60,27 @@ def test_hat_tables_follow_the_spec():
     assert ns["EXPECT"]["no_overhang_below_mm"] == 281.0
 
 
+def test_hat_carries_its_bands_to_cut_into_bodies():
+    # The bands are part of the model: the script cuts the shell at every
+    # colour change, so the stripes show in Fusion and reach the slicer as parts.
+    ns = {}
+    exec(m.render("hat", g.load_spec(BASE), "hat").split("import adsk.core")[0], ns)
+    assert tuple(ns["BANDS"]) == tuple(g.band_table(g.load_spec(BASE)))
+    assert ns["BANDS"][0] == (0.0, 11.0, "dark") and ns["BANDS"][-1] == (275.0, 301.0, "dark")
+    assert ns["FH_OPTS"]["max_bodies"] >= len(ns["BANDS"])
+
+
+def test_the_8_mm_band_slice_is_a_model_of_its_own(tmp_path):
+    # With the bands in the model, a different band height is a different model.
+    args = dict(m.BUILDS)["t1_hat_08_band8"]
+    assert "--layers-only" not in args
+    assert m.main(args + ["--spec", str(BASE), "--name", "t1_hat_08_band8", "--out-dir", str(tmp_path)]) == 0
+    ns = {}
+    exec((tmp_path / "t1_hat_08_band8_author.py").read_text(encoding="utf-8").split("import adsk.core")[0], ns)
+    assert (32.0, 40.0, "dark") in ns["BANDS"]
+    assert ns["BANDS"][-1] == (59.0, 67.0, "dark")
+
+
 def test_hat_slice_and_layer_file(tmp_path):
     assert m.main(["hat", "--spec", str(BASE), "--t1", "--set", "skin=0.6", "--name", "t1_hat_06", "--out-dir", str(tmp_path)]) == 0
     text = (tmp_path / "t1_hat_06_author.py").read_text(encoding="utf-8")
@@ -113,7 +134,8 @@ def test_all_writes_every_script_and_layer_table(tmp_path):
     assert m.main(["all", "--spec", str(BASE), "--out-dir", str(tmp_path)]) == 0
     scripts = sorted(p.name for p in tmp_path.glob("*_author.py"))
     assert scripts == ["boom_author.py", "frame_author.py", "hat_author.py", "t1_frame_author.py",
-                       "t1_hat_06_author.py", "t1_hat_08_author.py", "t1_hat_10_author.py"]
+                       "t1_hat_06_author.py", "t1_hat_08_author.py", "t1_hat_08_band8_author.py",
+                       "t1_hat_10_author.py"]
     tables = sorted(p.name for p in (tmp_path / "out").glob("*_layers.json"))
     assert tables == ["hat_layers.json", "t1_hat_06_layers.json", "t1_hat_08_band8_layers.json",
                       "t1_hat_08_layers.json", "t1_hat_10_layers.json"]

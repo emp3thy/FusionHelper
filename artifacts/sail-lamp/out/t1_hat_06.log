@@ -3,15 +3,16 @@ SUCCESS=True
 FH hat_solid: 862883.20 (want 862847.96, +0.004%)
 FH hat_shell: 69805.67 (want 69831.43, -0.037%)
 FH t1_hat_06 bbox: 238.01 x 16.00 x 67.00 mm
-FH_RESULT {"bbox_mm": [238.01, 16.0, 67.0], "faces": 18, "mass_g": 25.3, "overhang_from_mm": null, "part": "t1_hat_06", "volume_mm3": 19932.7}
+FH hat_pieces: 19932.94 (want 19932.67, +0.001%)
+FH_RESULT {"bbox_mm": [238.01, 16.0, 67.0], "black_mm3": 6845.1, "bodies": 6, "clear_mm3": 13087.5, "faces": 18, "mass_g": 25.3, "overhang_from_mm": null, "part": "t1_hat_06", "volume_mm3": 19932.7}
 FH_CHECK1 {"c":"constraints","s":"pass"}
 FH_CHECK1 {"c":"timeline","s":"pass"}
-FH_CHECK1 {"c":"interference","s":"skip","why":"fewer_than_two_bodies"}
+FH_CHECK1 {"c":"interference","s":"pass"}
 FH_CHECK1 {"c":"clearance","s":"skip","why":"none_declared"}
 FH_GUARD1 {"restore":{"hat_d":"16 mm","edge_r":"4 mm","skin":"0.6 mm","slice_z":"67 mm"}}
 FH_GUARD1 {"restore":"released"}
 FH_CHECK1 {"c":"liveness","s":"pass"}
-FH_VERDICT1 {"v":1,"status":"pass_partial","attempt":1,"units":"mm","checks":{"constraints":"pass","timeline":"pass","interference":"skip","clearance":"skip","liveness":"pass"},"model":{"bodies":1,"volume_mm3":19932.67,"bbox_mm":[238.006,16,67],"origin_mm":[-119.003,-8,0]},"stats":{"timeline":7,"params":4,"sec":8},"skipped":{"interference":"fewer_than_two_bodies","clearance":"none_declared"}}
+FH_VERDICT1 {"v":1,"status":"pass_partial","attempt":1,"units":"mm","checks":{"constraints":"pass","timeline":"pass","interference":"pass","clearance":"skip","liveness":"pass"},"model":{"bodies":6,"volume_mm3":19932.94,"bbox_mm":[238.006,16,67],"origin_mm":[-119.003,-8,0]},"stats":{"timeline":17,"params":4,"sec":37.1},"skipped":{"clearance":"none_declared"}}
 
 --- error ---
 

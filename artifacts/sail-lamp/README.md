@@ -89,15 +89,23 @@ the bottom face. Nothing leans past 45 degrees below 286 mm; above that is the
 rounded top of the headboard, 15 mm of it, which closes as short bridges and
 is not tested before the full print (spec assumption 25).
 
-The hat is one body, so the dark bands are set in the slicer by layer height.
-`out/hat_layers.json` lists where to change filament (the print starts dark;
-0.2 mm layers). The generator refuses a spec whose changes do not land on
-whole layers.
+The bands are part of the model. The shell is built as one body and checked,
+then cut at every colour change, so the hat is 21 bodies from the bed up:
+`band_01`, `sail_01`, `band_02` and so on, 11 black and 10 clear, coloured in
+Fusion. `tools/export_3mf.py` writes them as two parts, `hat_clear`
+(68 cm3) and `hat_black` (25 cm3), each already in its place. In the slicer,
+load the file as one object with two parts and give each part its filament.
+Loading it that way has not been tried in Bambu Studio yet.
+
+`out/hat_layers.json` lists the same colour changes by height (0.2 mm
+layers), as a check and as a fallback: a one-colour model with a filament
+change at each listed height gives the same print. The generator refuses a
+spec whose changes do not land on whole layers.
 
 `t1_hat_06`, `t1_hat_08` and `t1_hat_10` are the test slices: the bottom
 67 mm of the hat at 0.6, 0.8 and 1.0 mm skin (25, 34 and 42 g).
-`out/t1_hat_08_band8_layers.json` is the same 0.8 mm slice with 8 mm bands
-instead of 6: same model, different colour changes.
+`t1_hat_08_band8` is the 0.8 mm slice again with 8 mm bands instead of 6.
+Each slice is cut into its bands the same way and exported as two parts.
 
 ## The boom
 
@@ -128,10 +136,10 @@ desk.
 | Print | File | Filament | Orientation |
 |---|---|---|---|
 | Frame stub | `out/t1_frame.3mf` | Black PETG HF | Closed side down |
-| Slice, 0.6 mm skin | `out/t1_hat_06.3mf` | Translucent clear PETG and black PETG HF, changes in `out/t1_hat_06_layers.json` | Standing on its skirt |
-| Slice, 0.8 mm skin | `out/t1_hat_08.3mf` | As above, `out/t1_hat_08_layers.json` | Standing |
-| Slice, 0.8 mm skin, 8 mm band | `out/t1_hat_08.3mf` | As above, `out/t1_hat_08_band8_layers.json` | Standing |
-| Slice, 1.0 mm skin | `out/t1_hat_10.3mf` | As above, `out/t1_hat_10_layers.json` | Standing |
+| Slice, 0.6 mm skin | `out/t1_hat_06.3mf` | Part `_clear` in translucent clear PETG, part `_black` in black PETG HF | Standing on its skirt |
+| Slice, 0.8 mm skin | `out/t1_hat_08.3mf` | As above | Standing |
+| Slice, 0.8 mm skin, 8 mm band | `out/t1_hat_08_band8.3mf` | As above | Standing |
+| Slice, 1.0 mm skin | `out/t1_hat_10.3mf` | As above | Standing |
 | Boom | `out/boom.3mf` | Black PETG HF | Underside down |
 
 Materials are the owner's (2026-12-28): black PETG HF for the frame, the
@@ -143,10 +151,12 @@ back, and a clear skin lets the frame, strips and wires show through. The
 H2C prints the black and the clear from separate nozzles, so the colour
 changes need no purge.
 
-A layers file lists the heights above the bed where the slicer changes
-filament, and the layer height it was made for (0.2 mm). Each slice starts
-in the dark filament; in the slicer, add a filament change at each listed
-height. For another layer height, make the tables again with
+Each slice file holds two parts that are already in place: answer yes when
+the slicer asks whether to load it as one object with several parts, then
+set the `_black` part to the black filament and the `_clear` part to the
+clear. The matching `out/*_layers.json` lists the same colour changes as
+heights above the bed, for the layer height it was made for (0.2 mm); the
+bands must start and end on whole layers. For another layer height, make the tables again with
 `make_sail_lamp.py all --layer-h 0.1`: the generator stops, naming the
 height, if a change does not fall on a whole layer (with this design the
 changes are whole only at 0.1 and 0.2 mm).
@@ -251,6 +261,13 @@ saves them): `sail_frame`, `sail_hat`, `sail_boom`, and the test pieces
   numbers, which the verdict warned about).
 - Boom: every stage within 0.001 %; same verdict on the second execute (the
   first failed liveness on `bolt_off`, see above).
+- 2026-12-30: the owner looked at the hat and found no stripes, because the
+  bands were only a table of layer heights. The hat and the slices were
+  rebuilt with the bands cut into the model, and the 8 mm band slice became
+  a model of its own (`sail_t1_hat_08_band8`). All five built on the first
+  execute, verdict `pass_partial` with interference now checked and clean;
+  the pieces' volumes add up to the one shell's within 0.01 %. The one-body
+  hat document still open in Fusion is superseded by the 21-body one.
 - Logs, renders and 3MF files in `out/`.
 - Nothing has been printed. T1 comes first.
 - Still to write: the plan for the base (deck lid, plinth and hull), after

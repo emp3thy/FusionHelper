@@ -250,7 +250,10 @@ what the change means for the light is in section 5.3.
    further, and it ends at the mast top in a small flat cap; see assumption
    25. The battens and the headboard are colour changes by layer, in black:
    a band 6 mm tall in front of every arm and foot rail, and the top
-   20 mm. A printed stripe over the mast would need a colour change within
+   20 mm. The CAD model carries each band as a body of its own, and the
+   print file as two parts, one clear and one black (2026-12-30, after the
+   owner found no stripes on the model). A printed stripe over the mast
+   would need a colour change within
    every layer, so the hat has none; the black mast shows through the
    clear skin as a dark stripe. The sail is widest at its foot, so the hat
    passes over every arm as it is lowered, and lifts off the same way with

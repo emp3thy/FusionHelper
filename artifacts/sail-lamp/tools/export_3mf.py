@@ -9,6 +9,10 @@ The root component is exported whole: Fusion's default "Part" document can
 hold only that one component. After the export the file is opened and
 checked: one mesh object per body, and the meshes' total volume within
 0.5 % of the bodies' volume.
+
+A hat cut into its colours (bodies named band_NN and sail_NN) is then
+rewritten as two parts, <name>_clear and <name>_black, so the slicer takes
+one filament for each; see threemf.py.
 """
 import json
 import re
@@ -19,6 +23,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[2] / "tests" / "integration"))
 from mcp_client import McpClient  # noqa: E402
+import threemf  # noqa: E402
 
 EXPORT = '''
 import adsk.core, adsk.fusion, json
@@ -89,6 +94,12 @@ def main():
         raise SystemExit("object count does not match the body count")
     if abs(total - want) > 0.005 * want:
         raise SystemExit("mesh volume is more than 0.5 % from the bodies")
+    if any(n.startswith("band_") for n in result["bodies"]):
+        parts = threemf.regroup(out, out, out.stem)
+        for part, vol in parts.items():
+            print("part %s: %.1f mm3" % (part, vol))
+        if abs(sum(parts.values()) - want) > 0.005 * want:
+            raise SystemExit("the two parts' volume is more than 0.5 % from the bodies")
     print("export: PASS")
 
 

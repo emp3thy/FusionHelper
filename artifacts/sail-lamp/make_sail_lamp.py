@@ -152,8 +152,10 @@ def hat_tables(spec):
               "bbox_mm": (w, d, h),
               "no_overhang_below_mm": h if sliced else full_top - spec["head_h"]}
     outline = tuple((round(u, 4), round(z, 4)) for u, z in g.outline_pts(spec))
-    tables = [("OUTLINE", outline), ("SLICED", sliced)]
-    opts = {"max_bodies": 4, "liveness_budget_s": 120}
+    # the shell is cut at every colour change, so each band is a body of its own
+    bands = tuple(g.band_table(spec))
+    tables = [("OUTLINE", outline), ("SLICED", sliced), ("BANDS", bands)]
+    opts = {"max_bodies": len(bands) + 4, "liveness_budget_s": 120}
     return params, tables, expect, opts
 
 
@@ -268,7 +270,7 @@ BUILDS = (
     ("t1_hat_06", ["hat", "--t1", "--set", "skin=0.6"]),
     ("t1_hat_08", ["hat", "--t1"]),
     ("t1_hat_10", ["hat", "--t1", "--set", "skin=1.0"]),
-    ("t1_hat_08_band8", ["hat", "--t1", "--set", "band_h=8", "--layers-only"]),
+    ("t1_hat_08_band8", ["hat", "--t1", "--set", "band_h=8"]),
     ("boom", ["boom"]),
 )
 
