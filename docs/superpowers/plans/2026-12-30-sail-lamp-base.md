@@ -16,8 +16,8 @@ The approved design finalises the base after test T3 (the supply on a base-sized
 
 | Stage | Covers | When |
 |---|---|---|
-| **A, this plan** | The hull's outer form and shell; the deck lid with its plinth, mast slot, wire hole and bolt holes; the four deck posts; a check that the chosen supply fits; the whole lamp assembled in one Fusion document | Now |
-| B, a later plan | Transom openings for the gland and the knob, the fuse holder, vents, the aluminium plate and how it is fixed, the controller shelf, the earth bond | After T3, with those parts in hand |
+| **A, this plan** | The hull's outer form and shell; the deck lid with its plinth, mast slot, wire hole and bolt holes; the four deck posts; a check that the chosen supply fits; the plug hole, the dial hole and the controller board's pillars (the owner's requests, 2026-12-30, at default sizes); the whole lamp assembled in one Fusion document | Now |
+| B, a later plan | The fuse holder, vents, the aluminium plate and how it is fixed, the earth bond, the connector in the mast wires | After T3, with those parts in hand |
 
 Nothing in stage A depends on stage B's parts. If T3 fails, the design falls back to a squarer base of about 150 x 115 x 45 mm for the LRS-100-5; stage A's hull would then be redrawn from a changed `spec.json`, and the deck lid's plinth and holes carry over.
 
@@ -322,7 +322,74 @@ Expected: `export: PASS`. Ask the owner to save the document as `sail_deck`.
 
 - [ ] **Step 7: Run the tests, record telemetry, commit and push** with the message "Sail lamp base: the deck lid and plinth".
 
-### Task 4: The whole lamp in one Fusion document
+### Task 4: Hull fittings: the plug hole, the dial and the controller board
+
+**Confidence:** 70% (holes cut square to a leaning face and pillars that cross the waterline cut are new; the deck is rebuilt because two posts move)
+
+The owner asked for these on 2026-12-30: "there's no plug hole in the boat and I want to be able to bolt the teensy in place", then "we need to put a dial on it the dial will be a standard potentiometer". The sizes below are the builder's defaults for parts not yet in hand; each is one number in `spec.json`.
+
+| Fitting | Default | Why |
+|---|---|---|
+| Plug hole | For a PG7 cable gland: 12.5 mm, on the starboard side of the transom, centre 9.5 mm off the centreline and 28 mm up | The design's fixed mains lead through a strain-relief gland. A PG7 nut (19 mm across flats) is the largest that fits beside the dial on a transom 40 mm wide inside; an M16 gland's nut (22 mm) does not |
+| Dial | For a 16 mm potentiometer with an M7 bush: 7.2 mm, on the port side, centre 10 mm off the centreline and 28 mm up; body taken as 17 mm across | The design's pattern knob. No hole for the pot's anti-turn tab: snip the tab, or add one number later |
+| Hole shape | Both are teardrops: round below, closing to a point above at 45 degrees | A round hole's roof overhangs. The gland's flange and the dial's washer cover the point |
+| Controller board | Stripboard 44 x 28 mm on four pillars 8 mm across, holes 3 mm in from each corner, M3 bolts tapping 2.6 mm pilots 8 mm deep. Board's underside 31 mm up, its aft edge 212 mm from the stern, centred | The Teensy 4.0 has no mounting holes, so the board that carries it is what bolts down. This is the largest rectangle the bow takes with the Teensy lying fore and aft; at 31 mm up it clears the supply's output terminals below and leaves 11 mm to the lid |
+| Bow deck posts | Moved from 224 mm, 14 mm either side, to 216 mm, 21 mm either side | They stood where the board goes. Their bolts still come up through the flat of the bottom, and their pilots land under the plinth |
+
+**Files:**
+- Modify: `artifacts/sail-lamp/spec.json`, `tests/baseline_spec.json`, `hull_geom.py`, `tests/test_hull_geom.py`, `make_sail_lamp.py`, `tests/test_make.py`, `parts/hull_part.py`, `hull_author.py` and `deck_author.py` (generated), `out/hull*`, `out/deck*`
+
+**Interfaces:**
+- Consumes: Tasks 1 to 3 as built. `spec["post_y"]` becomes a list, stern then bow.
+- Produces:
+  - spec keys: `cord_hole_d` 12.5, `cord_nut_af` 19, `cord_y` -9.5, `dial_hole_d` 7.2, `dial_body_d` 17, `dial_y` 10, `fit_z` 28, `ctrl_board` [44, 28], `ctrl_x` 212, `ctrl_z` 31, `ctrl_hole_in` 3, `ctrl_boss_d` 8, `ctrl_pilot_d` 2.6, `ctrl_pilot_l` 8; `post_x` [28, 216], `post_y` [14, 21]
+  - `hull_geom.transom_holes(spec) -> {"cord": (y, z, d), "dial": (y, z, d)}`: centres on the transom's outer face, z measured up from the bed
+  - `hull_geom.ctrl_bosses(spec) -> [(x, y)] * 4`
+  - `hull_geom.check` gains: the gland's nut and the dial's body each 0.5 mm or more inside the side wall at `fit_z`, 1 mm or more from each other, below the lid and above the counter ("gland", "dial"); every corner of the board 0.8 mm or more inside the cavity at `ctrl_z`, the board's underside 5 mm or more above the stem's inner slope, the board 1 mm or more clear of every post ("board")
+  - hull report line gains `transom_holes_mm` (each hole's measured centre and width) and `ctrl_boss_top_mm`
+  - bodies and their names unchanged: `hull_under`, `hull_topsides`, `deck`
+
+- [ ] **Step 1: Write the failing tests** in `tests/test_hull_geom.py`:
+
+```python
+def test_plug_hole_and_dial_sit_either_side_of_the_transom(spec):
+    t = h.transom_holes(spec)
+    assert t["cord"] == pytest.approx((-9.5, 28.0, 12.5)) and t["dial"] == pytest.approx((10.0, 28.0, 7.2))
+    assert h.check(spec) == []
+    assert any("gland" in m for m in h.check(dict(spec, cord_hole_d=16.0, cord_nut_af=22.0)))   # an M16 nut meets the side wall
+    assert any("dial" in m for m in h.check(dict(spec, dial_y=3.0)))                             # the pot's body meets the gland's nut
+
+def test_controller_board_pillars_fit_the_bow(spec):
+    assert h.ctrl_bosses(spec) == pytest.approx([(215.0, 11.0), (215.0, -11.0), (253.0, 11.0), (253.0, -11.0)])
+    assert any("board" in m for m in h.check(dict(spec, ctrl_board=[50, 28])))    # too long: the bow closes in
+    assert any("board" in m for m in h.check(dict(spec, post_x=[28, 224], post_y=[14, 14])))   # the old posts stand in it
+
+def test_bow_posts_moved_clear_of_the_board(spec):
+    assert h.posts(spec) == pytest.approx([(28.0, 14.0), (28.0, -14.0), (216.0, 21.0), (216.0, -21.0)])
+    assert h.lid_holes(spec)["deck_pilots"] == pytest.approx(h.posts(spec))
+```
+
+and in `tests/test_make.py`: the hull's tables carry `HOLES` (the two transom holes) and `BOSSES` (four), and its parameters include `cord_hole_d`, `dial_hole_d`, `fit_z`, `ctrl_z`, `ctrl_boss_d`, `ctrl_pilot_d`.
+
+- [ ] **Step 2: Run them and watch them fail** (`AttributeError: module 'hull_geom' has no attribute 'transom_holes'`; `KeyError: 'HOLES'`).
+
+- [ ] **Step 3: Add the spec keys, the geometry and the checks; run the geometry tests: all pass.**
+
+- [ ] **Step 4: Extend `parts/hull_part.py`**, before the waterline cut:
+  - Pillars: four circles `ctrl_boss_d` at `BOSSES`, each extruded from the hull's inner surface below it (the floor aft, the stem's slope forward) up to `ctrl_z`, joined; then a pilot `ctrl_pilot_d`, `ctrl_pilot_l` deep, down from each top. Check: four tops at `ctrl_z`, volume added and removed against the tables.
+  - Transom holes: a sketch on the transom's outer face (the planar face found by predicate; axes from `sketchToModelSpace`), each hole a circle joined to a 45 degree point towards the sheer, cut through the wall only. Check: each hole's centre and width measured on the model; the wall is open at each centre and solid 2 mm outside each rim.
+  - The whole-part checks of Task 2 stay as they are, the overhang check included: no exemption for the holes.
+  - At the waterline cut the pillars' upper parts are joined back to `hull_under`, as the posts are.
+
+- [ ] **Step 5: Generate, bundle, gate and build the hull** in a new document, as in Task 2. Expected: verdict `pass` or `pass_partial`; two bodies; `downward_faces` 0; `transom_holes_mm` within 0.1 mm of the tables.
+
+- [ ] **Step 6: Regenerate, bundle, gate and build the deck** in a new document, as in Task 3 (its pilots follow the posts). Expected: the two forward pilots measured at (216, 21) and (216, -21).
+
+- [ ] **Step 7: Render and export both** (`out/hull_iso.png`, `hull_top.png`, `hull_side.png`, `out/hull_stern.png` with the `back` view, `out/hull.3mf`; the deck's files as in Task 3). The earlier hull and deck documents are superseded; list them for the owner. Ask the owner to save the new ones as `sail_hull` and `sail_deck`.
+
+- [ ] **Step 8: Run the tests, record telemetry, commit and push** with the message "Sail lamp base: plug hole, dial hole and controller board pillars".
+
+### Task 5: The whole lamp in one Fusion document
 
 **Confidence:** 65% (bringing solid bodies from five documents into one, placed, has not been done in this repo; the route and its fallback are decided below)
 
@@ -333,7 +400,7 @@ The owner asked for this on 2026-12-30: "I want to build the entire ship in a si
 - Modify: `artifacts/sail-lamp/make_sail_lamp.py`, `artifacts/sail-lamp/tests/test_make.py`, `artifacts/sail-lamp/tools/session.py`, `artifacts/sail-lamp/README.md`, `docs/superpowers/specs/2026-12-25-sail-lamp-design.md`
 
 **Interfaces:**
-- Consumes: `hull_geom.to_hull`, `sail_axis`; `sail_geom.band_table`; the five built parts (`hull`, `deck`, `boom`, `frame`, `hat`), each in its own Fusion document in print orientation; the report lines of Tasks 2 and 3.
+- Consumes: `hull_geom.to_hull`, `sail_axis`; `sail_geom.band_table`; the five built parts (`hull`, `deck`, `boom`, `frame`, `hat`), each in its own Fusion document in print orientation; the report lines of the latest hull and deck builds (Task 4).
 - Produces:
   - `lamp_geom.place(part, spec) -> ((r00, r01, r02, tx), (r10, r11, r12, ty), (r20, r21, r22, tz))`: the rigid move, in mm, that takes a part from its print coordinates to hull coordinates; `lamp_geom.PARTS = ("hull", "deck", "boom", "frame", "hat")`; `lamp_geom.bbox(spec) -> (x, y, z)` of the assembled lamp
   - `out/<part>.smt`: each part's solid bodies, written by `tools/export_smt.py`
@@ -442,11 +509,12 @@ Ask the owner to save the document as `sail_lamp`.
 
 ## Left for stage B
 
-- Transom openings: the gland for the mains lead and the pattern knob, sized from the parts.
+- The transom's two holes and the controller board's pillars are in Task 4 at default sizes; correct them from the parts in hand.
+- The supply's plate: the shell carries the bottom chamfer inside, so the floor's half-width at its ends (42 and 209 mm) is about 26.7 mm. A 3 mm plate must be about 53 mm wide there, or bevelled; a plate the supply's full 55 mm fouls by about 0.8 mm a side (calculated in Task 2, not measured).
 - The fuse holder and the earth bond to the supply's case.
 - Vents, their number and place, after T3's temperatures.
 - The aluminium plate: whether it lies on the printed floor or replaces part of it, its shape between the leaning walls, and how it and the supply are held.
-- The controller shelf in the bow and the connector in the mast wires.
+- The connector in the mast wires.
 - Whether the deck bolts tap the lid or go into heat-set inserts.
 
 ## Assumptions
