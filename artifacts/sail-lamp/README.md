@@ -311,8 +311,8 @@ which would do no harm.
 ## Fixings and assembly
 
 All the bolts are M3 with cap heads up to 5.5 mm across, and cut their own
-thread in 2.6 mm pilot holes. The lengths are calculated from `spec.json`; do
-not swap one for a longer bolt.
+thread in 2.6 mm pilot holes. The lengths are calculated from `spec.json`;
+use a longer bolt only where the table says it fits.
 
 | Bolts | Size | Goes in from | Working |
 |---|---|---|---|
