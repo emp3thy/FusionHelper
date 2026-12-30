@@ -568,7 +568,8 @@ Changes for the sail:
 
 ### 5.7 Amendment, 2026-12-30: an 11 mm strip seat and a wire groove in each arm
 
-**Status:** proposed, awaiting the owner's approval. Where a figure here
+**Status:** approved by the owner on 2026-12-30; not yet built (plan:
+`docs/superpowers/plans/2026-12-30-sail-lamp-wire-groove.md`). Where a figure here
 differs from one elsewhere in this document, this one stands; the rest of the
 text is brought into line when the parts are rebuilt.
 
@@ -803,7 +804,7 @@ now carry the hat's equivalents.
 | 41 | The owner wants the hull and deck drawn before test T3, accepting a redraw of the hull if T3 fails | Inferred from the owner's request (2026-12-30) | Nothing is lost but the hull's outline |
 | 42 | "One Fusion document" means the five parts as placed solid bodies, one component for each part (the owner asked for the components), with no parameters or drawing history in that document; each part stays editable in its own document | Builder's reading (2026-12-30) | Rebuild the parts inside one document, with all their parameters together |
 | 43 | The supply is the size its datasheet gives, 167 x 55 x 26 mm, with nothing proud at its lower corners; the calculated side clearance of 0.79 mm depends on it | Not checked on a real supply | A thinner wall or a wider hull, and the hull rebuilt |
-| 44 | "Two wire runs" means one groove on each of a tier's two arms, aft and forward of the mast | Inferred from the owner's words (2026-12-30); put to the owner, not yet confirmed | A second groove in each arm, which needs an arm taller again |
+| 44 | "Two wire runs" means one groove on each of a tier's two arms, aft and forward of the mast | Inferred from the owner's words (2026-12-30); stated to the owner with the design, which they approved without correcting it (2026-12-30) | A second groove in each arm, which needs an arm taller again |
 | 45 | The wires that run back along an arm fit a groove 2.0 x 2.5 mm: one or two wires up to about 1.2 mm across their insulation | Not checked; no wire chosen | Change the groove's size; a taller groove needs a taller arm and band |
 | 46 | A 7 mm black band on the hat hides the groove and its wire from the open side | Untested (T1) | Black wire, or a wider band |
 | 47 | The owner's strip lies flat in an 11 mm seat | The owner's figure (2026-12-30); the strip itself is not measured here | Change `step_w`; the frame, hat, boom and deck follow |
