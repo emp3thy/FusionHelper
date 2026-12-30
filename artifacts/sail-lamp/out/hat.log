@@ -1,18 +1,19 @@
 SUCCESS=True
 --- message ---
-FH hat_solid: 862883.20 (want 862847.96, +0.004%)
-FH hat_shell: 92908.05 (want 92936.83, -0.031%)
-FH hat bbox: 238.00 x 16.00 x 301.01 mm
-FH hat_pieces: 92916.95 (want 92908.05, +0.010%)
-FH_RESULT {"bbox_mm": [238.0, 16.0, 301.01], "black_mm3": 25305.3, "bodies": 21, "clear_mm3": 67602.8, "faces": 11, "mass_g": 118.0, "overhang_from_mm": 285.87, "part": "hat", "volume_mm3": 92908.1}
+FH hat_solid: 948367.43 (want 948331.16, +0.004%)
+FH hat_shell: 94124.49 (want 94158.14, -0.036%)
+FH hat bbox: 238.00 x 17.50 x 302.01 mm
+FH hat_pieces: 94140.42 (want 94140.57, -0.000%)
+FH skin live: 21 pieces, 94141.32 mm3, stepped 0.1 mm to 105810.42, back to 94141.32
+FH_RESULT {"bbox_mm": [238.0, 17.5, 302.01], "black_mm3": 29144.3, "bodies": 21, "clear_mm3": 64996.3, "faces": 11, "mass_g": 119.6, "overhang_from_mm": 286.83, "part": "hat", "volume_mm3": 94140.6}
 FH_CHECK1 {"c":"constraints","s":"pass"}
 FH_CHECK1 {"c":"timeline","s":"pass"}
 FH_CHECK1 {"c":"interference","s":"pass"}
 FH_CHECK1 {"c":"clearance","s":"skip","why":"none_declared"}
-FH_GUARD1 {"restore":{"hat_d":"16 mm","edge_r":"4 mm","skin":"0.8 mm"}}
+FH_GUARD1 {"restore":{"hat_d":"17.5 mm","edge_r":"4 mm","skin":"0.8 mm"}}
 FH_GUARD1 {"restore":"released"}
 FH_CHECK1 {"c":"liveness","s":"pass"}
-FH_VERDICT1 {"v":1,"status":"pass_partial","attempt":1,"units":"mm","checks":{"constraints":"pass","timeline":"pass","interference":"pass","clearance":"skip","liveness":"pass"},"model":{"bodies":21,"volume_mm3":92916.95,"bbox_mm":[238.006,16,301.009],"origin_mm":[-119.003,-8,0]},"stats":{"timeline":44,"params":3,"sec":30.7},"skipped":{"clearance":"none_declared"}}
+FH_VERDICT1 {"v":1,"status":"pass_partial","attempt":1,"units":"mm","checks":{"constraints":"pass","timeline":"pass","interference":"pass","clearance":"skip","liveness":"pass"},"model":{"bodies":21,"volume_mm3":94141.32,"bbox_mm":[238.006,17.5,302.009],"origin_mm":[-119.003,-8.75,0]},"stats":{"timeline":44,"params":3,"sec":60.1},"skipped":{"clearance":"none_declared"}}
 
 --- error ---
 

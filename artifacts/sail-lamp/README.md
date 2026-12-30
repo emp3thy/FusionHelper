@@ -98,8 +98,8 @@ side B (+X) the 4 mm step in an 8.5 mm arm. Both sides have the wire groove.
 
 ![Hat, standing as it prints](out/hat_iso.png)
 
-The sail: one shell, 238 x 16 x 301 mm, 0.8 mm skin, 93 cm3 (about 118 g of
-PETG), open at the bottom. It prints standing on its bottom edge with no
+The sail: one shell, 238 x 17.5 x 302 mm, 0.8 mm skin, 94 cm3 (about 120 g
+of PETG), open at the bottom. It prints standing on its bottom edge with no
 supports. The outline is fixed art from `sail_geom.outline_pts`, drawn as one
 spline; the edge of each face is rounded 4 mm and the solid is hollowed from
 the bottom face. Nothing leans past 45 degrees below 286 mm; above that is the
@@ -110,9 +110,14 @@ The bands are part of the model. The shell is built as one body and checked,
 then cut at every colour change, so the hat is 21 bodies from the bed up:
 `band_01`, `sail_01`, `band_02` and so on, 11 black and 10 clear, coloured in
 Fusion. `tools/export_3mf.py` writes them as two parts, `hat_clear`
-(68 cm3) and `hat_black` (25 cm3), each already in its place. In the slicer,
+(65 cm3) and `hat_black` (29 cm3), each already in its place. In the slicer,
 load the file as one object with two parts and give each part its filament.
 Loading it that way has not been tried in Bambu Studio yet.
+
+The script checks that the pieces add up to the whole shell within 0.01 %. It
+measures both by Fusion's most exact integration, because the default one
+reads the uncut shell 0.02 % low. It then steps the skin by 0.1 mm and back,
+and stops if a piece does not thicken or does not come back.
 
 `out/hat_layers.json` lists the same colour changes by height (0.2 mm
 layers), as a check and as a fallback: a one-colour model with a filament
@@ -120,8 +125,8 @@ change at each listed height gives the same print. The generator refuses a
 spec whose changes do not land on whole layers.
 
 `t1_hat_06`, `t1_hat_08` and `t1_hat_10` are the test slices: the bottom
-67 mm of the hat at 0.6, 0.8 and 1.0 mm skin (25, 34 and 42 g).
-`t1_hat_08_band8` is the 0.8 mm slice again with 8 mm bands instead of 6.
+68 mm of the hat at 0.6, 0.8 and 1.0 mm skin (26, 34 and 43 g).
+`t1_hat_08_band9` is the 0.8 mm slice again with 9 mm bands instead of 7.
 Each slice is cut into its bands the same way and exported as two parts.
 
 ## The boom

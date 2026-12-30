@@ -542,7 +542,9 @@ CLEAR = ("Fusion Appearance Library", "Polycarbonate (Clear)", "sail_lamp_clear"
 
 def split_bands(ctx, body, total_mm3):
     """Cut the one shell at every colour change and name the pieces. Returns
-    [(name, kind, z0, z1, mm3)] from the bed up."""
+    [(name, kind, z0, z1, mm3)] from the bed up. total_mm3 is the whole shell's
+    fine_mm3: by the default integration the uncut shell reads 0.02% low, more
+    than the check on the pieces allows."""
     root = ctx.root
     upper = body
     for k, (z0, _z1, _kind) in enumerate(BANDS[1:], start=1):
@@ -577,10 +579,40 @@ def split_bands(ctx, body, total_mm3):
         b.name = "%s_%02d" % ("band" if kind == "dark" else "sail", count[kind])
         if paint[kind]:
             b.appearance = paint[kind]
-        pieces.append((b.name, kind, z0, z1, mm3(b)))
+        pieces.append((b.name, kind, z0, z1, fine_mm3(b)))
         adsk.doEvents()
     expect_close("hat_pieces", sum(p[4] for p in pieces), total_mm3, 1e-4)
     return pieces
+
+
+def prove_skin(ctx):
+    """Step the skin, see every piece change with it, put it back. The sweep
+    tests the skin as well; this is here because it also rebuilds every piece,
+    which the sweep needs after the last fine_mm3 (see there)."""
+    def volumes():
+        return dict((b.name, mm3(b)) for b in ctx.root.bRepBodies)
+
+    before = volumes()
+    p = ctx.up.itemByName("skin")
+    was = p.expression
+    p.expression = "( %s ) + 0.1 mm" % was  # fusionhelper: allow R5 — nothing held is used again; volumes looks the bodies up afresh
+    adsk.doEvents()
+    stepped = volumes()
+    p.expression = was  # fusionhelper: allow R5 — restores the value; the bodies are looked up afresh after it
+    adsk.doEvents()
+    restored = volumes()
+    if len(before) != len(BANDS) or set(stepped) != set(before) or set(restored) != set(before):
+        raise RuntimeError("skin: the pieces changed name or number: %s, stepped %s, restored %s"
+                           % (sorted(before), sorted(stepped), sorted(restored)))
+    still = [n for n in before if stepped[n] < 1.05 * before[n]]
+    if still:
+        raise RuntimeError("skin does not thicken %s" % still)
+    off = [n for n in before if abs(restored[n] - before[n]) > 1e-6 * before[n]]
+    if off:
+        raise RuntimeError("skin: these pieces did not come back: %s" % off)
+    expect_healthy(ctx)
+    print("FH skin live: %d pieces, %.2f mm3, stepped 0.1 mm to %.2f, back to %.2f"
+          % (len(before), sum(before.values()), sum(stepped.values()), sum(restored.values())))
 
 
 def run(_context: str):
@@ -673,12 +705,15 @@ def run(_context: str):
                            % (EXPECT["no_overhang_below_mm"], low[:6]))
     high = downward_faces(body, EXPECT["no_overhang_below_mm"], 10 * body.boundingBox.maxPoint.z + 1, 240, 12)
     expect_healthy(ctx)
-    total, faces = mm3(body), body.faces.count
+    total, faces = fine_mm3(body), body.faces.count
 
     # ---- the bands: cut the shell into its colours -----------------------
     pieces = split_bands(ctx, body, total)
     expect_healthy(ctx)
     black = sum(p[4] for p in pieces if p[1] == "dark")
+    # This also rebuilds every piece, which the liveness sweep needs (see
+    # fine_mm3). No fine_mm3 after this line.
+    prove_skin(ctx)
     report(NAME, bbox_mm=[round(v, 2) for v in size], volume_mm3=round(total, 1),
            faces=faces, mass_g=round(total * 1.27e-3, 1),
            bodies=len(pieces), black_mm3=round(black, 1), clear_mm3=round(total - black, 1),
