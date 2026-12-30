@@ -30,6 +30,7 @@ spec.json -> *_geom.py ---> make_sail_lamp.py -> <name>_author.py -> bundle -> g
 | `make_sail_lamp.py` | Writes `<name>_author.py` for one part, or for the whole lamp. Refuses a spec that `check()` faults |
 | `parts/` | Hand-written build logic. Edit these, never a generated `*_author.py` |
 | `tools/session.py` | Probe Fusion, open a new document, run a bundle, take a render, list the open documents, close a superseded build |
+| `tools/closeup.py` | Take a close-up of the active document from a given point and direction. Moves the camera and changes nothing else |
 | `tools/export_3mf.py` | Export the active document as one 3MF and check its volume |
 | `tools/export_smt.py` | Write one part's solid bodies to a file, for the whole lamp |
 | `tests/` | Offline tests: `python -m pytest artifacts/sail-lamp/tests -q` |
@@ -78,6 +79,12 @@ with 1.25 mm of arm below it and 1.25 mm between it and the seat. It runs from
 the wire notch to the arm's tip. For the last 5 mm of the arm (`run_cross`)
 the wall between seat and groove is cut away, so the wire from the strip's far
 end drops into the groove. The hat's dark band hides it.
+
+To take that picture again, with the frame's document active:
+
+```
+python artifacts/sail-lamp/tools/closeup.py artifacts/sail-lamp/out/frame_groove.png 98 -262 10 0.45 0.55 0.75 45
+```
 
 ![The foot of the frame: tenon, pilot hole, channel and wire notches](out/frame_foot.png)
 
@@ -142,6 +149,12 @@ the deck. The wall between the slot and the groove is 0.7 mm for the slot's
 30 mm: the thinnest thing in the assembly.
 
 ![The middle of the boom: groove and tenon slot](out/boom_middle.png)
+
+To take that picture again, with the boom's document active:
+
+```
+python artifacts/sail-lamp/tools/closeup.py artifacts/sail-lamp/out/boom_middle.png 0 0 8 0.45 -0.55 0.75 60
+```
 
 The groove is placed from the boom's own size (`end_lip`, `side_lip`), so a
 longer boom carries its groove with it. `bolt_off` moves the two holes apart
@@ -266,7 +279,7 @@ transom is about 1.0 mm at deck level and 1.9 mm at the lid's underside.
 ![From above: the sail turned 12 degrees to starboard](out/lamp_top.png)
 
 All five parts in one Fusion document, placed, named and coloured,
-290 x 80 x 356 mm. Each part is a component of its own (the owner's request),
+290 x 80 x 357 mm. Each part is a component of its own (the owner's request),
 so it can be hidden, isolated or moved as one:
 
 | Component | Bodies |
@@ -313,18 +326,26 @@ exactly its own bodies; each part's volume against its own build; the height
 each part stands at; and that all seven bolt holes run on from one part into
 the next. A deck or hull with its posts in the old place, or a sail turned the
 wrong way, stops it. Fusion's interference check then runs over every pair of
-bodies, whichever components they are in. On 2026-12-30 it found no overlap in
-any of the 325 pairs. The verification block at the end of the script makes the
+bodies, whichever components they are in. On 2026-12-30, with the parts rebuilt
+for the 11 mm strip seat, it found no overlap in any of the 325 pairs. The
+verification block at the end of the script makes the
 same check, and it does see bodies inside components: it reported both of two
 overlaps made on purpose in a trial document, one within a component and one
 between two. The bolts, the supply, the wires and the fittings are not
 modelled, so neither check says anything about those.
 
+![The boom's forward end passing over the hull's starboard edge](out/lamp_boom_gap.png)
+
 The boom's forward end hangs over the hull's starboard edge near the bow. The
 design intends it: the plinth stands higher than the bulwark there. The gap
-between them, measured in the assembled model, is 0.80 mm, and the script stops
-if it is under 0.5 mm. A lid that sits low or a warped rim could close it,
-which would do no harm.
+between them, measured in the assembled model, is 0.77 mm (0.80 mm before the
+boom was widened to 22.5 mm), and the script stops if it is under 0.5 mm. A
+lid that sits low or a warped rim could close it, which would do no harm. To take the picture again, with the lamp's document
+active:
+
+```
+python artifacts/sail-lamp/tools/closeup.py artifacts/sail-lamp/out/lamp_boom_gap.png 264 -16 52 0.5 -1 0 24
+```
 
 ## Fixings and assembly
 
@@ -489,10 +510,42 @@ old log, and its old slot overlaps nothing.
 
 ## Status (2026-12-30)
 
-Built in Fusion, each in its own document, none of them saved yet (the owner
-saves them): `sail_frame`, `sail_hat`, `sail_boom`, `sail_hull`, `sail_deck`,
-the whole lamp `sail_lamp`, and the test pieces
-`sail_t1_frame`, `sail_t1_hat_06`, `sail_t1_hat_08`, `sail_t1_hat_10`.
+On 2026-12-30 the frame, hat, boom, deck and test pieces were rebuilt because
+the owner asked for a strip seat 11 mm wide and a groove along each arm for
+the return wire (spec section 5.7). That makes the frame 1.5 mm deeper and the
+arms and bands 1 mm taller; the hat, boom, plinth and tenon slot follow. The
+hull's design did not change: it was built again only because its document had
+been closed, and every figure agrees with the build before. The whole lamp was
+then assembled again from the five parts.
+
+Each is open in Fusion in its own document, none of them saved yet (the owner
+saves them). All eleven are current. In the order `session.py docs` lists them:
+
+| Document | Holds | Save as |
+|---|---|---|
+| 1 | Nothing | Close it |
+| 2 | Frame | `sail_frame` |
+| 3 | T1 frame stub | `sail_t1_frame` |
+| 4 | Hat, 21 bodies | `sail_hat` |
+| 5 | T1 slice, 0.6 mm skin | `sail_t1_hat_06` |
+| 6 | T1 slice, 0.8 mm skin | `sail_t1_hat_08` |
+| 7 | T1 slice, 1.0 mm skin | `sail_t1_hat_10` |
+| 8 | T1 slice, 0.8 mm skin, 9 mm bands | `sail_t1_hat_08_band9` |
+| 9 | Boom | `sail_boom` |
+| 10 | Deck | `sail_deck` |
+| 11 | Hull, two bodies | `sail_hull` |
+| 12 | The whole lamp, five components (listed with no bodies) | `sail_lamp` |
+
+Verified in Fusion: all eleven builds have the verdict `pass_partial`, with
+every check that applies passing (the logs are in `out/`). In the lamp, each
+part's volume agrees with its own build's within 0.001 %, all seven bolt holes
+line up, and no two bodies overlap.
+
+Not verified: nothing has been printed; the two-part 3MF files (hat and
+slices) have not been loaded in Bambu Studio; and whether the wire fits the
+groove, and stays hidden behind the band, is for T1.
+
+How it got here, oldest first (figures and names are those of the day):
 
 - Frame and T1 frame stub: every closed-form check within 0.001 %, verdict
   `pass_partial` (constraints, timeline and liveness pass; interference and
@@ -511,10 +564,10 @@ the whole lamp `sail_lamp`, and the test pieces
 - 2026-12-30: the owner looked at the hat and found no stripes, because the
   bands were only a table of layer heights. The hat and the slices were
   rebuilt with the bands cut into the model, and the 8 mm band slice became
-  a model of its own (`sail_t1_hat_08_band8`). All five built on the first
+  a model of its own (`sail_t1_hat_08_band8`, since replaced by
+  `sail_t1_hat_08_band9`). All five built on the first
   execute, verdict `pass_partial` with interference now checked and clean;
-  the pieces' volumes add up to the one shell's within 0.01 %. The one-body
-  hat document still open in Fusion is superseded by the 21-body one.
+  the pieces' volumes add up to the one shell's within 0.01 %.
 - 2026-12-30: the hull and the deck lid were drawn before test T3, at the
   owner's request, and the plug hole, the dial hole and the controller
   board's pillars were added. Verdict `pass_partial` for both: every check
@@ -528,10 +581,13 @@ the whole lamp `sail_lamp`, and the test pieces
   pilot before its head seated, and with the dial's hole at 7.0 mm, the
   owner's size. The deck did not change. The lamp was then assembled again
   with each part as its own component, at the owner's request. Each was right
-  on the first execute, verdict `pass_partial`. The hull and lamp documents
-  built before these, still open in Fusion, are superseded.
-- Logs, renders and 3MF files in `out/`.
-- Nothing has been printed. T1 comes first.
+  on the first execute, verdict `pass_partial`.
+- 2026-12-30: rebuilt for the 11 mm strip seat and the wire grooves, as above.
+
+What comes next:
+
+- Logs, renders and 3MF files are in `out/`. T1 is the first print; any test
+  piece printed from an earlier file is superseded.
 - The owner has given the dial's hole as 7 mm, but has not yet confirmed the
   gland, the potentiometer's body or the board.
 - Still to do on the base, after test T3 and with the parts in hand: the fuse

@@ -31,7 +31,7 @@ FH_CHECK1 {"c":"clearance","s":"skip","why":"none_declared"}
 FH_GUARD1 {"restore":{"hull_h":"46 mm","side_lean":"5.6 deg","bilge_c":"2.5 mm","hull_wall":"2 mm","wl":"15 mm","lid_t":"4 mm","post_d":"9 mm","post_aft_x":"28 mm","post_fwd_x":"216 mm","deck_bore_d":"6.5 mm","deck_bore_h":"30.5 mm","deck_clear_d":"3.4 mm","fit_z":"28 mm","cord_hole_d":"12.5 mm","cord_y":"-8.5 mm","dial_hole_d":"7 mm","dial_y":"10.75 mm","ctrl_z":"31 mm","ctrl_aft_x":"215 mm","ctrl_fwd_x":"253 mm","ctrl_boss_d":"7 mm","ctrl_pilot_d":"2.6 mm","ctrl_pilot_l":"8 mm"}}
 FH_GUARD1 {"restore":"released"}
 FH_CHECK1 {"c":"liveness","s":"pass"}
-FH_VERDICT1 {"v":1,"status":"pass_partial","attempt":1,"units":"mm","checks":{"constraints":"pass","timeline":"pass","interference":"pass","clearance":"skip","liveness":"pass"},"model":{"bodies":2,"volume_mm3":92853.05,"bbox_mm":[290,80.042,53],"origin_mm":[0,-40.021,0]},"stats":{"timeline":39,"params":26,"sec":147.6},"skipped":{"clearance":"none_declared"}}
+FH_VERDICT1 {"v":1,"status":"pass_partial","attempt":1,"units":"mm","checks":{"constraints":"pass","timeline":"pass","interference":"pass","clearance":"skip","liveness":"pass"},"model":{"bodies":2,"volume_mm3":92853.05,"bbox_mm":[290,80.042,53],"origin_mm":[0,-40.021,0]},"stats":{"timeline":39,"params":26,"sec":231.9},"skipped":{"clearance":"none_declared"}}
 
 --- error ---
 

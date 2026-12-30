@@ -1,7 +1,7 @@
 # Sail Lamp — design
 
 **Date:** 2026-12-25
-**Status:** Approved by the owner on 2026-12-28 ("I'm happy with the design"). All five printed parts and the assembled lamp are drawn in Fusion (2026-12-30, `artifacts/sail-lamp/README.md`); nothing is printed. Revised 2026-12-27 and 28: the sail is one piece, a "hat" that lowers over the wired frame, in place of two shells and loose panels. Section 8 lists the designer's calls, including two proposals the owner did not answer separately, which stand as written.
+**Status:** Approved by the owner on 2026-12-28 ("I'm happy with the design"). Amended 2026-12-30 (section 5.7, approved by the owner that day): an 11 mm strip seat and a wire groove in each arm. All five printed parts and the assembled lamp are drawn in Fusion to the amended figures (2026-12-30, `artifacts/sail-lamp/README.md`); nothing is printed. Revised 2026-12-27 and 28: the sail is one piece, a "hat" that lowers over the wired frame, in place of two shells and loose panels. Section 8 lists the designer's calls, including two proposals the owner did not answer separately, which stand as written.
 **Scope:** CAD (this repo), electronics, firmware mapping (`pixelatedleds` repo)
 
 ## 1. Intent
@@ -161,8 +161,9 @@ widest. Reach from the mast at a distance Y below the mast tip:
 lies on this curve; the arm tips stop 4 mm inside it.
 
 The design page (`artifacts/sail-lamp/design/index.html` in this repo) draws
-all of this to scale and is kept in step with this document; where they
-differ, this document rules. The page's parameter table `P` and its
+all of this to scale; where they differ, this document rules. The page has
+not been redrawn for section 5.7, so it still shows the 6 mm arms and the
+12 mm frame. The page's parameter table `P` and its
 `hullSec()` and `sheer()` functions hold the hull's lines, which this
 document gives only as proportions. Those lines are illustrative: the
 builder may refine them, provided the supply fits, the ends rise no
@@ -182,35 +183,35 @@ shallower than 45 degrees and the proportions in 5.2 hold.
 | Unlit length at each strip's outer end | 1 to 14 mm at 60/m | The price of a true curve; under 7 mm at 144/m |
 | Foot rail length | 112 mm | Closes the bottom tier and carries its strip; same section as an arm |
 | Tier pitch | 27 mm | Arm centre to arm centre |
-| Frame depth | 12 mm | Mast and arms. Designer's call |
-| Arm section | 6 mm tall x 12 mm deep | Hidden behind a dark band of the hat |
-| Strip step in arm top face | About 2.5 mm deep, 9.5 mm wide | Open towards the frame's open side, so nothing overhangs in the flat print; a lip 2.5 mm wide stands along the closed side. The strip lies about in the middle of the lamp's depth. Test T1 compares 2.5 mm with 4 mm, which needs a taller arm |
-| Return wire | Beside the strip, on the step | Towards the open side. Designer's call |
-| Mast section | 14 mm wide x 12 mm deep | A wire channel 8 mm wide and 9.5 mm deep, open on the frame's open side, between two 3 mm side walls that run the mast's whole length |
-| Wire notch at each strip | 3 mm long x 4 mm deep, as tall as the arm (6 mm) | The strip step stops at the mast's side. Four wires cross the mast wall through this notch (5 V, ground, data in, data back); it leaves 8 mm of wall under it. The owner's question on 2026-12-28: a step cut through the wall at full depth left the mast joined only by its 2.5 mm back at every arm |
+| Frame depth | 13.5 mm | Mast and arms (section 5.7) |
+| Arm section | 7 mm tall x 13.5 mm deep | Hidden behind a dark band of the hat |
+| Strip step in arm top face | 2.5 mm deep, 11 mm wide | The width is the owner's figure. Open towards the frame's open side, so nothing overhangs in the flat print; a lip 2.5 mm wide stands along the closed side. The strip lies about in the middle of the lamp's depth. Test T1 compares 2.5 mm with 4 mm, which needs a taller arm |
+| Return wire | In a groove 2.0 mm tall and 2.5 mm deep in the arm's open-side face | The owner's idea (section 5.7). From the wire notch to the arm's tip, behind the hat's dark band; at the tip the wall between strip and groove is cut away for 5 mm |
+| Mast section | 14 mm wide x 13.5 mm deep | A wire channel 8 mm wide and 11 mm deep, open on the frame's open side, between two 3 mm side walls that run the mast's whole length |
+| Wire notch at each strip | 3 mm long x 4 mm deep, as tall as the arm (7 mm) | The strip step stops at the mast's side. Four wires cross the mast wall through this notch (5 V, ground, data in, data back); it leaves 9.5 mm of wall under it. The owner's question on 2026-12-28: a step cut through the wall at full depth left the mast joined only by its 2.5 mm back at every arm |
 | Hat's top above tier 1 | 20 mm | The headboard |
 | Mast top below the hat's outer top | 3 mm | The mast stands 17 mm above the top arm, so its top corners clear the inside of the hat's cap by 1.5 mm (1.2 mm with a 1.0 mm skin). Found in review on 2026-12-28: a mast as tall as the hat's outer top held the hat 1.5 mm out of its groove |
 | Mast tenon | 14 mm long, 30 mm wide | Wider than the mast, to make room for the bolt beside the wire channel; hidden in the boom. Fills a slot through the boom and plinth and stands on the deck lid; held by one M3 bolt from under the deck |
 | Fixings | M3 bolts, none visible | Owner's decision. Mast to deck and boom to plinth: up through the deck lid from underneath. Deck to hull: up from the underside of the hull |
 | Hat skin | 0.8 mm | Two passes of a 0.4 mm nozzle. Designer's call; test T1 compares thicknesses |
-| Hat depth | 16 mm face to face | Clears the frame by 1.2 mm each side so that it slides on. Designer's call |
+| Hat depth | 17.5 mm face to face | Clears the frame by 1.2 mm each side so that it slides on. Designer's call |
 | Hat edge | Rounded, about 4 mm radius | Designer's call; any section prints, because the hat is printed standing |
-| Hat height | 301 mm | The 296 mm sail plus a 5 mm skirt that stands in the boom's groove |
-| Batten bands | 11 each side of the mast line, 6 mm tall | Dark layers of the hat in front of each arm and foot rail, running round the edge. Test T1 tries a taller band |
+| Hat height | 302 mm | The 297 mm sail plus a 5 mm skirt that stands in the boom's groove |
+| Batten bands | 11 each side of the mast line, 7 mm tall | Dark layers of the hat in front of each arm and foot rail, running round the edge. Test T1 tries a taller band |
 | Headboard | The top 20 mm of the hat, printed dark | Owner's decision (option D of four drawn on the design page): the sail's outline is one curve from foot to peak, as a yacht's mainsail reaches its masthead. It is now part of the hat, hollow, with the mast tip inside it; not lit |
-| Boom | 243 x 21 mm, 8 mm tall | Dark. A groove about 1.4 mm wide and 5 mm deep runs round its top for the hat's skirt. Designer's proposal |
-| Plinth | 180 x 21 mm, 6 mm tall | Under the boom, from 100 mm aft of the mast to 80 mm forward of it; printed onto the deck lid. It lifts the boom clear of the bulwark |
+| Boom | 243 x 22.5 mm, 8 mm tall | Dark. A groove about 1.4 mm wide and 5 mm deep runs round its top for the hat's skirt. Designer's proposal |
+| Plinth | 176 x 22.5 mm, 6 mm tall | Under the boom, from 98 mm aft of the mast to 78 mm forward of it; printed onto the deck lid. It lifts the boom clear of the bulwark |
 | Sail angle on the hull | 12 degrees about the mast | Owner asked for the sail to be rotated slightly. The designer has read that as a turn about the mast, off the hull's centreline, and picked the amount; see assumption 14 |
-| Hat mass | About 115 g | Designer's estimate: about 112,000 square mm of skin at 0.8 mm, PETG at 1.27 g per cubic cm |
+| Hat mass | About 120 g | From the volume Fusion measured, 94,141 cubic mm, with PETG at 1.27 g per cubic cm |
 
 Derived: overall width 2 x 112 + 14 = 238 mm. Frame length including tenon
-20 - 3 + 10 x 27 + 6 + 14 = 307 mm, and its width 2 x (112 - 4) + 14 = 230 mm;
-it lies flat on the bed (230 x 307 mm inside 305 x 320 mm, 6.5 mm spare each
+20 - 3 + 10 x 27 + 7 + 14 = 308 mm, and its width 2 x (112 - 4) + 14 = 230 mm;
+it lies flat on the bed (230 x 308 mm inside 305 x 320 mm, 6 mm spare each
 end). The hat stands on
-the bed: 238 x 16 mm, 301 mm tall, inside the printer's 325 mm height. Lit
-band height 27 - 6 = 21 mm. Depth budget: 0.8 skin + 1.2 clearance + 12 frame
-+ 1.2 clearance + 0.8 skin = 16 mm. Lamp height above the deck: 6 plinth +
-8 boom + 296 sail = 310 mm.
+the bed: 238 x 17.5 mm, 302 mm tall, inside the printer's 325 mm height. Lit
+band height 27 - 7 = 20 mm. Depth budget: 0.8 skin + 1.2 clearance + 13.5 frame
++ 1.2 clearance + 0.8 skin = 17.5 mm. Lamp height above the deck: 6 plinth +
+8 boom + 297 sail = 311 mm.
 
 ### 5.2 Parts
 
@@ -228,9 +229,10 @@ The design was first drawn for a white frame and a translucent white hat;
 what the change means for the light is in section 5.3.
 
 1. **Frame** — the mast with its wire channel, 20 arms and two foot rails
-   with their strip steps, and the tenon, in one piece. Black PETG HF, printed
+   with their strip steps and wire grooves, and the tenon, in one
+   piece. Black PETG HF, printed
    lying on its back with its open side up, so the wire channel and every
-   strip step are open pockets and nothing overhangs. It carries all the
+   strip step and groove are open pockets and nothing overhangs. It carries all the
    wiring and is tested bare. The hat is clear, so the frame shows through
    it: the mast and arms read as a dark mast and battens, and on the
    frame's open side the strips and the wires in the channel may show too
@@ -249,7 +251,7 @@ what the change means for the light is in section 5.3.
    most 41 degrees from upright. Inside the headboard the outline leans
    further, and it ends at the mast top in a small flat cap; see assumption
    25. The battens and the headboard are colour changes by layer, in black:
-   a band 6 mm tall in front of every arm and foot rail, and the top
+   a band 7 mm tall in front of every arm and foot rail, and the top
    20 mm. The CAD model carries each band as a body of its own, and the
    print file as two parts, one clear and one black (2026-12-30, after the
    owner found no stripes on the model). A printed stripe over the mast
@@ -346,7 +348,7 @@ what the change means for the light is in section 5.3.
      that it clears the bulwark: where the turned sail's forward end crosses
      the side of the bow, the bulwark stands 5.2 mm above the deck. With the
      8 mm boom this puts the sail's foot 14 mm above the deck and the top of
-     the lamp 310 mm above it.
+     the lamp 311 mm above it.
 
    The hull fits the bed (290 mm on the 305 mm axis). Because the sides
    round in, the aluminium plate sits inside the walls. Vented. Along its
@@ -397,7 +399,7 @@ what the change means for the light is in section 5.3.
    | Deck posts | Four, 9 mm across: 28 mm from the stern, 14 mm either side of the centreline, and 216 mm from the stern, 21 mm either side |
    | Deck bolts | M3 x 14 from under the hull, tapping 2.6 mm pilots 3.4 mm deep in the lid, in place of threaded inserts. The head's bore is 6.5 mm across and 30.5 mm high, then a 45 degree cone. By calculation a 5.5 mm head seats on the cone at 31 mm and the bolt's tip stops at 45 mm: 3 mm into the pilot, 0.4 mm short of its end and 1.0 mm below the deck |
    | Mast and sail | The mast stands 145 mm from the stern. The end of the frame with the mast bolt is the sail's forward end and points to starboard of the bow, so the frame's open side faces starboard |
-   | Holes under the mast | The tenon slot, 30.4 x 12.4 mm, goes through the plinth only and the tenon stands on the lid; through the lid, a 3.4 mm hole for the mast bolt and an 8 x 9.5 mm hole for the wires |
+   | Holes under the mast | The tenon slot, 30.4 x 13.9 mm, goes through the plinth only and the tenon stands on the lid; through the lid, a 3.4 mm hole for the mast bolt and an 8 x 11 mm hole for the wires |
    | Boom bolts | Two, M3 x 14, through lid and plinth, 60 mm either side of the mast along the sail |
    | Plug cable | A 12.5 mm hole for a PG7 gland, on the starboard side of the transom, 8.5 mm off the centreline and 28 mm up |
    | Dial | A 7.0 mm hole (the size the owner gave on 2026-12-30) for a 16 mm potentiometer with an M7 bush, on the port side, 10.75 mm off the centreline and 28 mm up. The transom is about 40 mm wide inside, so this gland and this pot are about the limit |
@@ -407,10 +409,10 @@ what the change means for the light is in section 5.3.
    The owner gave the dial's hole as 7 mm on 2026-12-30. The sizes of the
    gland, the potentiometer's body and the board are defaults the owner has
    not yet confirmed. The five parts were then put together in one Fusion
-   document (owner's request): 290 x 80 x 356 mm, with no two bodies
+   document (owner's request): 290 x 80 x 357 mm, with no two bodies
    overlapping. Each part is a component of its own there (owner's request):
    `hull`, `deck`, `boom`, `frame` and `hat`. The boom's forward end passes
-   0.80 mm above the hull's side at the starboard bow, measured in that
+   0.77 mm above the hull's side at the starboard bow, measured in that
    document. Details are in `artifacts/sail-lamp/README.md`.
 
 ### 5.3 Light path
@@ -457,10 +459,12 @@ Known limits:
   diode 3.5 mm wide whose top is 1.25 mm below the top of the band, 5.5 to
   9 mm behind the skin). On the closed side the arm's lip hides them up to
   about 35 degrees. The diodes may show through the skin as bright spots.
-  Test T1 checks this. The cheapest cure is a taller dark band, which is
+  These angles were worked out for the 9.5 mm seat drawn first and have
+  not been worked out again for the 11 mm one. Test T1 checks this. The
+  cheapest cure is a taller dark band, which is
   only a change of the layer at which the colour changes: 2 mm more hides
-  the diodes up to about 20 degrees and leaves a 19 mm lit band. The other
-  is a 4 mm step in an arm 7.5 mm tall, which makes the frame 1.5 mm longer
+  the diodes up to about 20 degrees and leaves an 18 mm lit band. The other
+  is a 4 mm step in an arm 8.5 mm tall, which makes the frame 1.5 mm longer
   and still fits the bed.
 - The mast is a dim stripe about 39 mm wide between the nearest pixels of
   the two sails (14 mm mast, two 4 mm end margins, two half pitches). The
@@ -478,8 +482,9 @@ Known limits:
   120 in total.
 - The strips lie in arms 2 to 10 and the foot rail. The top arm is a plain
   cap, so the power bus stops at the second arm.
-- Each return wire lies beside its strip on the arm's step, towards the
-  frame's open side (designer's call).
+- Each return wire lies in the groove in its arm's open-side face, behind
+  the hat's dark band, and drops into it at the arm's tip (owner's idea,
+  section 5.7).
 - Everything is laid onto the bare frame while it lies on its back. The
   frame then stands in the boom and is tested; the hat goes on last and
   comes off again whenever the wiring needs attention.
@@ -524,7 +529,8 @@ Known limits:
   A web search on 2026-12-27 (listings read, nothing bought) found 60 LEDs/m
   strip at 4 mm (SK6812 in the 3535 package, about 30 mA a pixel), 5 mm
   (Adafruit Mini Skinny NeoPixel) and 6 mm (SK6812 in the 5050 package). At
-  144 LEDs/m the narrowest found was 7 mm, which still fits the 9.5 mm step. The smaller packages draw less than the 60 mA budgeted and are
+  144 LEDs/m the narrowest found was 7 mm, which fits the 11 mm seat.
+  The smaller packages draw less than the 60 mA budgeted and are
   dimmer. Both offcuts in test T1 should use the same package, so that the
   test compares pitch and not brightness.
 - No heat limit in firmware (owner's decision, from experience: their
@@ -568,13 +574,13 @@ Changes for the sail:
 
 ### 5.7 Amendment, 2026-12-30: an 11 mm strip seat and a wire groove in each arm
 
-**Status:** approved by the owner on 2026-12-30; not yet built (plan:
-`docs/superpowers/plans/2026-12-30-sail-lamp-wire-groove.md`). Where a figure here
-differs from one elsewhere in this document, this one stands; the rest of the
-text is brought into line when the parts are rebuilt.
+**Status:** approved by the owner on 2026-12-30 and built in Fusion the same day
+(plan: `docs/superpowers/plans/2026-12-30-sail-lamp-wire-groove.md`); not
+printed. The rest of this document has been brought into line; where a figure
+here still differs from one elsewhere, this one stands.
 
 **Why.** The owner, looking at the drawn frame: the strip needs a seat 11 mm
-wide (9.5 mm is drawn), and the data wire needs a run of its own from the far
+wide (9.5 mm was drawn), and the data wire needs a run of its own from the far
 end of each arm back to the mast, because the strips are daisy-chained. The
 9.5 mm step was sized for a strip 7 mm wide or less with the wire lying beside
 it; an 11 mm seat leaves the wire nowhere to go.
@@ -610,8 +616,10 @@ Chosen by the owner: **C**.
 
 All of these pass the fit rules in `sail_geom.check` and `hull_geom.check`
 (run on 2026-12-30 with the new figures). The frame, the hat, the boom and the
-deck are rebuilt and the whole lamp assembled again. Test T1's pieces follow
-the new figures; any printed before this are superseded.
+deck were rebuilt on 2026-12-30 and the whole lamp assembled again: no two
+bodies overlap, and the wider boom passes 0.77 mm above the hull's side at the
+starboard bow (0.80 mm before). Test T1's pieces follow the new figures; any
+printed before this are superseded.
 
 **Left to the builder:** the groove's exact size once the real wire is in
 hand; the shape of the crossing at the tip.
@@ -623,9 +631,10 @@ hand; the shape of the crossing at the tip.
   to drop over it, printed standing up with its dark bands, plus the boom
   with its groove (the slice is as wide as the sail's foot, so the test
   uses the whole boom, and the stub's tenon is cut to the boom's 8 mm). One side of the frame has the 2.5 mm
-  strip step, the other a 4 mm step in an arm made 1.5 mm taller. Try a
+  strip step in the 7 mm arm, the other a 4 mm step in an arm 8.5 mm tall;
+  both have the wire groove. Try a
   60/m and a 144/m offcut, and slices with a 0.6, 0.8 and 1.0 mm skin and
-  with a 6 mm and an 8 mm band. The owner judges it by eye, seated at a
+  with a 7 mm and a 9 mm band. The owner judges it by eye, seated at a
   desk with the piece at arm's length. Settles: step depth, pixel pitch,
   skin thickness, band height, whether the dark bands are dark enough with
   light behind them, how the layer lines look on a lit face, how far
@@ -633,7 +642,8 @@ hand; the shape of the crossing at the tip.
   brighter the foot of a band is than its top, how bright a face is with
   and without a white card held against the other face, whether the diodes
   show through the skin from above, how much of the frame, the strips and
-  the wires shows through the clear skin from each side, whether the frame
+  the wires shows through the clear skin from each side, whether the return
+  wire fits its groove and stays hidden behind the band, whether the frame
   prints cleanly
   without supports, whether the slice slides on and off easily, and
   whether it stands in the groove without rocking. It does not test the
@@ -717,10 +727,10 @@ designer:
   to the deck. The owner asked for a seat that carries the hat's weight, is
   stable, looks good and lets the hat come off; the boom is the designer's
   answer and has not been confirmed in so many words.
-- The lamp is 310 mm tall, 7 mm more than before, because of the boom.
-- The skin is 0.8 mm thick, the hat is 16 mm from face to face, and it
+- The lamp stands 311 mm above the deck, 8 mm of it the boom.
+- The skin is 0.8 mm thick, the hat is 17.5 mm from face to face, and it
   clears the frame by 1.2 mm each side.
-- The frame is one flat print 12 mm deep, open on one side, with the strip
+- The frame is one flat print 13.5 mm deep, open on one side, with the strip
   on a step that opens to that side.
 - The battens and headboard are black colour changes by layer. The black
   mast shows through the clear skin as a dark stripe.
@@ -761,7 +771,7 @@ now carry the hat's equivalents.
 
 | # | Assumption | Status | Cost if wrong |
 |---|---|---|---|
-| 1 | A tier 21 mm tall, lit from a strip on its floor, makes the skin on each face glow evenly enough to read as a row of cells | Untested (T1) | A thicker skin, or a diffusing film inside the hat |
+| 1 | A tier 20 mm tall, lit from a strip on its floor, makes the skin on each face glow evenly enough to read as a row of cells | Untested (T1) | A thicker skin, or a diffusing film inside the hat |
 | 2 | 60 LEDs/m gives acceptable blending | Untested (T1) | Switch to 144/m: 228 pixels, a 31 x 10 grid, more current, same joint count |
 | 3 | A 0.8 mm skin diffuses well enough and lets enough light through | Untested (T1). The skin is now clear, not translucent white, so it is expected to diffuse less | Change the skin thickness, which is one slicer setting |
 | 4 | The frame prints flat on its back with no supports, the wire channel and strip steps being open pockets | Untested (T1) | Chamfer whatever overhangs |
@@ -769,7 +779,7 @@ now carry the hat's equivalents.
 | 6 | The effects have no hard-coded 60 x 60 sizes that break at 13 x 10 | Partly checked: effects use the grid-size constants in 114 places; literals not audited | Per-effect fixes, or a shorter allow-list |
 | 7 | Enough of the effects still read at 10 rows to be worth it | Untested (T2) | Lamp falls back to simple gradients and ripples; finer rows would need a redesign |
 | 8 | Teensy 4.0 with FastLED drives 92-228 pixels from one pin through a 74AHCT125 | Standard practice, not tested here | Different pin or driver; small firmware change |
-| 9 | The bed takes a 230 x 307 mm frame lying flat, and the printer's height takes a 301 mm hat with colour changes by layer | From research notes, not tested | Shorten the tenon, close up the tier pitch a little, or split the frame at an arm |
+| 9 | The bed takes a 230 x 308 mm frame lying flat, and the printer's height takes a 302 mm hat with colour changes by layer | From research notes, not tested | Shorten the tenon, close up the tier pitch a little, or split the frame at an arm |
 | 10 | Strip heat is not a problem in PETG HF | Owner's experience with a 400-LED PETG HF wall lamp; not measured on this design | Lower the brightness |
 | 11 | The lamp is lit on both faces through a one-piece hat | Decided by the owner (2026-12-27): the lamp can be seen from either side, and the sail is one piece put on like a hat | Loose panels in a two-shell frame, as first designed |
 | 12 | A slim supply rated on a 380 mm square aluminium plate stays cool on a base-sized plate at about a third of its rating or less | Designer's judgement; untested (T3) | LRS-100-5 in a squarer base of about 150 x 115 x 45 mm |
@@ -778,16 +788,16 @@ now carry the hat's equivalents.
 | 15 | "Base the design on" sailing yachts means the hull takes their proportions and lines (deck outline, raked stem, counter and leaning transom, sheer, waterline) while the sail stays as designed | Confirmed by the owner: just the base (2026-12-27) | Reworking the sail towards a yacht rig is a separate redesign |
 | 16 | A fixed mains lead through a gland, with a fuse inside, is acceptable in place of a plug-in inlet | Confirmed by the owner: fixed cord (2026-12-27) | A wider, upright transom about 60 mm across that takes a fused inlet, which looks less like a yacht |
 | 17 | The hull prints upright with no supports when its stem and counter rise at 45 degrees | Untested | Steepen the ends, or print the hull in two halves split along the keel line |
-| 18 | The hat prints standing up, 301 mm tall on a footprint of 238 x 16 mm, with no supports | The owner is confident ("the print will be fine"); not printed | Print it in two halves flat on the bed and join them down the edge, which adds a seam and needs stiffening ribs, or thicken the skin |
+| 18 | The hat prints standing up, 302 mm tall on a footprint of 238 x 17.5 mm, with no supports | The owner is confident ("the print will be fine"); not printed | Print it in two halves flat on the bed and join them down the edge, which adds a seam and needs stiffening ribs, or thicken the skin |
 | 19 | Each face is bright enough with the light shared between two faces and the edge | Untested (T1); the designer's rough guess is about half a one-sided lamp's brightness | Raise the brightness in firmware (the supply has the headroom), or use the denser strip |
 | 20 | The hat stands in the boom's groove by its own weight, without rocking, and lifts off easily | The owner agreed that only its weight holds it (2026-12-27); the fit is untested (T1) | A deeper groove, or a light catch |
 | 21 | Dark bands printed into a 0.8 mm skin are dark enough with light behind them | Untested (T1); a black arm now stands behind each band, which helps | A darker filament, or more passes in the band's layers |
 | 22 | One face showing the picture mirrored is acceptable | Not raised with the owner as a question; stated on the design page | Nothing fixes it in a lamp lit by one set of pixels; effects that depend on left and right would be left off the allow-list |
-| 23 | The return wire stays beside the strip on the arm's step | Untested (T1) | A groove for it, or a dab of glue |
+| 23 | The return wire stays in the groove in the arm's open-side face | Untested (T1) | A dab of glue |
 | 24 | Light passing between tiers through the 1.2 mm gap does not blur the bands too much | Untested (T1) | Less clearance, or a thin flexible fin along each arm |
-| 25 | The top of the hat closes without supports: about the top 15 mm of the outline leans past 45 degrees, closing as short bridges between the two faces, and ends in a flat cap about 14 x 8 mm | Untested | Leave a small hole closed by a printed cap, or blunt the peak |
+| 25 | The top of the hat closes without supports: about the top 15 mm of the outline leans past 45 degrees, closing as short bridges between the two faces, and ends in a flat cap about 14 x 9.5 mm | Untested | Leave a small hole closed by a printed cap, or blunt the peak |
 | 26 | Fine horizontal layer lines on the lit faces are acceptable in place of the flat-on-the-bed finish | Told to the owner as the cost of the hat before they chose it; not seen on a print | The hat in two halves printed flat on the bed |
-| 27 | A boom on a 180 mm plinth holds the frame and hat steady when the lamp is knocked or moved | Designer's judgement; untested | A longer plinth, or pegs from the boom into the deck |
+| 27 | A boom on a 176 mm plinth holds the frame and hat steady when the lamp is knocked or moved | Designer's judgement; untested | A longer plinth, or pegs from the boom into the deck |
 | 28 | A deck lid 266.5 x 74.6 mm with the plinth printed on it stays flat enough to seat on its four posts, and four M3 bolts from under the hull hold it and the mast firmly | Untested | Ribs under the lid, or more bolts |
 | 29 | One M3 bolt into the foot of the mast, with the foot rails seated on the boom, holds the frame steady and still lets it come out | Untested | A second bolt through the side of the plinth, or glue and a frame that stays on the deck |
 | 30 | "Off" as the pattern knob's first position is enough; the lamp needs no mains switch and no brightness control | Proposed three times and not answered separately; the owner approved the design with it written in (2026-12-28) | A switch or a second knob on the transom, which changes the stern |
