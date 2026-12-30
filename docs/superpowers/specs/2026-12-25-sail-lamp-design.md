@@ -525,7 +525,9 @@ Known limits:
   mains lead held by a strain-relief gland, an earth bond to the supply case
   and covered terminals.
 - 1000 uF capacitor across the supply in the base.
-- Narrow 5 V RGB addressable strip (6 mm wide or less), bought for this build.
+- Narrow 5 V RGB addressable strip that lies flat in the 11 mm seat (section
+  5.7), bought for this build. The strip itself has not been measured here
+  (assumption 47).
   A web search on 2026-12-27 (listings read, nothing bought) found 60 LEDs/m
   strip at 4 mm (SK6812 in the 3535 package, about 30 mA a pixel), 5 mm
   (Adafruit Mini Skinny NeoPixel) and 6 mm (SK6812 in the 5050 package). At
@@ -576,7 +578,9 @@ Changes for the sail:
 
 **Status:** approved by the owner on 2026-12-30 and built in Fusion the same day
 (plan: `docs/superpowers/plans/2026-12-30-sail-lamp-wire-groove.md`); not
-printed. The rest of this document has been brought into line; where a figure
+printed. The rest of this document has been brought into line, except the
+sight-line angles in section 5.3 and assumption 13, which were worked out for
+the 9.5 mm seat and have not been recalculated; where a figure
 here still differs from one elsewhere, this one stands.
 
 **Why.** The owner, looking at the drawn frame: the strip needs a seat 11 mm
@@ -602,7 +606,7 @@ Chosen by the owner: **C**.
 | Strip seat width (`step_w`) | 9.5 mm | 11 mm | The owner's figure |
 | Frame depth (`frame_d`) | 12 mm | 13.5 mm | The 2.5 mm lip on the closed side stays |
 | Arm and foot rail height (`arm_h`) | 6 mm | 7 mm | 2.5 mm strip step, then 4.5 mm of arm holding the groove |
-| Wire groove | none | 2.0 mm tall, 2.5 mm deep, in the open-side face of every arm and foot rail that carries a strip (20 in all) | 1.25 mm of arm above it and below it. It runs from the mast's wire notch to the arm's tip and is an open pocket in the flat print, so nothing overhangs. Room for two thin wires |
+| Wire groove | none | 2.0 mm tall, 2.5 mm deep, in the open-side face of every arm and foot rail that carries a strip (20 in all) | 1.25 mm of arm above it and below it. It runs from the mast's wire notch to the arm's tip and is an open pocket in the flat print, so nothing overhangs. Room for the one return wire each arm needs; two wires 1.2 mm across would fit only one behind the other, not side by side. No wire has been measured (assumption 45) |
 | Crossing at the tip | none | The wall between the seat and the groove is cut away for the last 5 mm of the arm | The wire drops from the strip's end into the groove there |
 | Hat's dark bands (`band_h`) | 6 mm | 7 mm | Each band covers its arm and the groove; the lit band between two dark ones is 20 mm (was 21) |
 | Mast wire channel and the lid's wire hole | 8 x 9.5 mm | 8 x 11 mm | The channel is as deep as the strip seat |
@@ -774,7 +778,7 @@ now carry the hat's equivalents.
 | 1 | A tier 20 mm tall, lit from a strip on its floor, makes the skin on each face glow evenly enough to read as a row of cells | Untested (T1) | A thicker skin, or a diffusing film inside the hat |
 | 2 | 60 LEDs/m gives acceptable blending | Untested (T1) | Switch to 144/m: 228 pixels, a 31 x 10 grid, more current, same joint count |
 | 3 | A 0.8 mm skin diffuses well enough and lets enough light through | Untested (T1). The skin is now clear, not translucent white, so it is expected to diffuse less | Change the skin thickness, which is one slicer setting |
-| 4 | The frame prints flat on its back with no supports, the wire channel and strip steps being open pockets | Untested (T1) | Chamfer whatever overhangs |
+| 4 | The frame prints flat on its back with no supports, the wire channel, strip steps and wire grooves being open pockets | Untested (T1) | Chamfer whatever overhangs |
 | 5 | Narrow 5 V RGB strip is available at the chosen density | Partly checked by web search, 2026-12-27; nothing bought. Found at 60 LEDs/m in 4, 5 and 6 mm widths; at 144 LEDs/m only at 7 mm, which fits the step | A wider step in a deeper frame and hat |
 | 6 | The effects have no hard-coded 60 x 60 sizes that break at 13 x 10 | Partly checked: effects use the grid-size constants in 114 places; literals not audited | Per-effect fixes, or a shorter allow-list |
 | 7 | Enough of the effects still read at 10 rows to be worth it | Untested (T2) | Lamp falls back to simple gradients and ripples; finer rows would need a redesign |
@@ -783,7 +787,7 @@ now carry the hat's equivalents.
 | 10 | Strip heat is not a problem in PETG HF | Owner's experience with a 400-LED PETG HF wall lamp; not measured on this design | Lower the brightness |
 | 11 | The lamp is lit on both faces through a one-piece hat | Decided by the owner (2026-12-27): the lamp can be seen from either side, and the sail is one piece put on like a hat | Loose panels in a two-shell frame, as first designed |
 | 12 | A slim supply rated on a 380 mm square aluminium plate stays cool on a base-sized plate at about a third of its rating or less | Designer's judgement; untested (T3) | LRS-100-5 in a squarer base of about 150 x 115 x 45 mm |
-| 13 | Diodes at the foot of each tier do not show as bright spots through the skin from a normal seated view of a desk lamp | Untested (T1); the arithmetic says they come into view over the band from about 8 degrees above level on the frame's open side | A dark band 2 mm taller (hidden up to about 20 degrees), a 4 mm step in a taller arm, or a thicker skin |
+| 13 | Diodes at the foot of each tier do not show as bright spots through the skin from a normal seated view of a desk lamp | Untested (T1); the arithmetic says they come into view over the band from about 8 degrees above level on the frame's open side. Both angles in this row were worked out for the 9.5 mm seat (section 5.3) and have not been recalculated for 11 mm | A dark band 2 mm taller (hidden up to about 20 degrees), a 4 mm step in a taller arm, or a thicker skin |
 | 14 | "Rotate the sail slightly" means a turn of about 12 degrees about the mast, relative to the hull | Confirmed by the owner (2026-12-27) | A different angle is one parameter; a lean (raked mast) instead would change the boom and the bed fit |
 | 15 | "Base the design on" sailing yachts means the hull takes their proportions and lines (deck outline, raked stem, counter and leaning transom, sheer, waterline) while the sail stays as designed | Confirmed by the owner: just the base (2026-12-27) | Reworking the sail towards a yacht rig is a separate redesign |
 | 16 | A fixed mains lead through a gland, with a fuse inside, is acceptable in place of a plug-in inlet | Confirmed by the owner: fixed cord (2026-12-27) | A wider, upright transom about 60 mm across that takes a fused inlet, which looks less like a yacht |

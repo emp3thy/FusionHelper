@@ -391,6 +391,36 @@ def test_run_rectangles_cut_the_groove_and_the_wall_at_the_tip(overrides):
         cx, hx, cy, hy = (_mm(e, params) for e in r)
         return (cx - hx, cy - hy, cx + hx, cy + hy)
 
+    # The areas below cannot see a groove drawn too high: its crossing, drawn
+    # from the groove's lower edge to the arm's top, makes up the difference.
+    # So each groove and each wall is also compared, place for place, with the
+    # rectangles sail_geom.check() vouches for. Those have v = 0 at the sail's
+    # foot; the frame's document has Y = 0 at the mast's top. The shift is
+    # therefore the height of the mast's top above the foot, which the script
+    # writes as frame_l less the tenon.
+    rects = g.frame_rects(spec)
+    mast_top = rects["body"][0][3]
+    assert params["frame_l"] - params["tenon_l"] == pytest.approx(mast_top)
+
+    def in_sail(r):
+        u0, y0, u1, y1 = box(r)
+        return (u0, y0 + mast_top, u1, y1 + mast_top)
+
+    def near(v):
+        return pytest.approx(v, abs=1e-3, rel=0)      # len_NN is written to four decimals
+
+    grooves = [r for r in rects["run"] if r[3] - r[1] == near(spec["run_h"])]
+    walls = [r for r in rects["run"] if r not in grooves]
+    drawn = [in_sail(r) for r in ns["RUN_A_RECTS"] + ns["RUN_B_RECTS"]]
+    crossings = [in_sail(r) for r in ns["CROSS_A_RECTS"] + ns["CROSS_B_RECTS"]]
+    assert len(drawn) == len(grooves) == len(walls) == len(crossings) > 0
+    for want in grooves:
+        assert sum(got == near(want) for got in drawn) == 1, "no groove drawn at %r" % (want,)
+    for u0, v0, u1, v1 in walls:
+        over = [c for c in crossings if (c[0], c[2]) == near((u0, u1))
+                and c[1] <= v0 + 1e-3 and c[3] >= v1 - 1e-3]
+        assert len(over) == 1, "no crossing drawn over the wall at %r" % ((u0, v0, u1, v1),)
+
     hm, steps, runs = spec["mast_w"] / 2, [], []
     for side in "AB":
         step, run, cross = (ns["%s_%s_RECTS" % (kind, side)] for kind in ("CUT", "RUN", "CROSS"))

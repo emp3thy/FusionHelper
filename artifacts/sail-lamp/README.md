@@ -80,7 +80,9 @@ the wire notch to the arm's tip. For the last 5 mm of the arm (`run_cross`)
 the wall between seat and groove is cut away, so the wire from the strip's far
 end drops into the groove. The hat's dark band hides it.
 
-To take that picture again, with the frame's document active:
+To take that picture again, with the frame's document active (these are the
+numbers it was taken with, but by an earlier script; this command itself has
+not been run):
 
 ```
 python artifacts/sail-lamp/tools/closeup.py artifacts/sail-lamp/out/frame_groove.png 98 -262 10 0.45 0.55 0.75 45
@@ -150,7 +152,10 @@ the deck. The wall between the slot and the groove is 0.7 mm for the slot's
 
 ![The middle of the boom: groove and tenon slot](out/boom_middle.png)
 
-To take that picture again, with the boom's document active:
+To take that picture again, with the boom's document active and its sketches
+and construction planes hidden first, which `closeup.py` does not do (these are
+the numbers it was taken with, but by an earlier script; this command itself
+has not been run):
 
 ```
 python artifacts/sail-lamp/tools/closeup.py artifacts/sail-lamp/out/boom_middle.png 0 0 8 0.45 -0.55 0.75 60
