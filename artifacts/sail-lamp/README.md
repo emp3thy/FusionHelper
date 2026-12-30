@@ -7,25 +7,31 @@ stands in a groove round a boom. Design:
 `docs/superpowers/specs/2026-12-25-sail-lamp-design.md`. Design page:
 `design/index.html`.
 
-This folder holds the sail assembly: frame, hat and boom, and the pieces for
-test T1. The base (deck and hull) and the firmware are separate work.
+This folder holds the sail assembly (frame, hat and boom), the base (hull and
+deck lid), the whole lamp put together from those five parts, and the pieces
+for test T1. The base's remaining fittings and the firmware are separate work.
+
+![The whole lamp](out/lamp_iso.png)
 
 ## How the pieces fit
 
 ```
-spec.json -> sail_geom.py -> make_sail_lamp.py -> <name>_author.py -> bundle -> gate -> Fusion
+spec.json -> *_geom.py ---> make_sail_lamp.py -> <name>_author.py -> bundle -> gate -> Fusion
 (the one     (tables and     (+ parts/common_part.py,   (generated)
  design)      checks)          parts/<part>_part.py)
 ```
 
 | File | What |
 |---|---|
-| `spec.json` | Every number of the sail assembly. Change the design here |
+| `spec.json` | Every number of the design. Change it here |
 | `sail_geom.py` | Pure geometry: the outline, the rows of arms, pixel counts, clearances, the colour-change table, closed-form volumes, and `check()`, which says why a spec cannot be built |
-| `make_sail_lamp.py` | Writes `<name>_author.py` for one part. Refuses a spec that `check()` faults |
+| `hull_geom.py` | The same for the base: the hull's lines, the lid, posts, plinth, holes and board pillars, the supply's clearances, and its own `check()` |
+| `lamp_geom.py` | Where each part sits in the assembled lamp: one rigid move per part, the bodies' names and colours, the bolts |
+| `make_sail_lamp.py` | Writes `<name>_author.py` for one part, or for the whole lamp. Refuses a spec that `check()` faults |
 | `parts/` | Hand-written build logic. Edit these, never a generated `*_author.py` |
 | `tools/session.py` | Probe Fusion, open a new document, run a bundle, take a render, list the open documents, close a superseded build |
 | `tools/export_3mf.py` | Export the active document as one 3MF and check its volume |
+| `tools/export_smt.py` | Write one part's solid bodies to a file, for the whole lamp |
 | `tests/` | Offline tests: `python -m pytest artifacts/sail-lamp/tests -q` |
 | `out/` | Renders, logs, 3MF files |
 
@@ -46,7 +52,7 @@ python artifacts/sail-lamp/tools/export_3mf.py artifacts/sail-lamp/out/frame.3mf
 ```
 
 The script stops with a named error if a measured number disagrees with
-`sail_geom.py`: volumes after each stage, the bounding box, where the pilot
+`sail_geom.py` (`hull_geom.py` for the hull and deck): volumes after each stage, the bounding box, where the pilot
 hole landed, any face that overhangs past 45 degrees. Test pieces add `--t1`;
 single values are overridden with `--set key=value`.
 
@@ -127,6 +133,128 @@ symmetrically, which no whole-body measure can see, so Fusion's liveness
 sweep is told to skip it and the script steps it and reads the holes back
 instead (`FH bolt_off live` in the log).
 
+## The hull
+
+![Hull, as it prints](out/hull_iso.png)
+
+A small yacht hull, 290 x 80 x 53 mm, 93 cm3 (about 118 g), white PETG HF,
+printed upright with no supports: no downward face leans past 45 degrees. The
+side is 46 mm high at its lowest and 53 mm at the bow. Wall and floor are
+2.0 mm. The sides lean in 5.6 degrees towards the bottom, with a 45 degree
+chamfer 2.5 mm tall along the bottom edge of the two sides.
+
+It is two bodies, cut at the 15 mm waterline: `hull_under` and
+`hull_topsides`. Both are white for now; the slicer can give the underside
+another filament without a rebuild. Print them together as one object: the
+feet of the two forward board pillars stand partly on each body.
+
+Four posts, 9 mm across, rise from the floor to 42 mm and carry the lid: two
+at 28 mm from the stern, 14 mm either side of the centreline, and two at
+216 mm, 21 mm either side. An M3 x 14 bolt goes up each one from under the
+hull (a 6.5 mm bore to 31 mm for the head, a 45 degree cone, then 3.4 mm) and
+taps a 2.6 mm pilot hole, 3.4 mm deep, in the underside of the lid.
+
+The supply (167 x 55 x 26 mm) has its bay between 42 and 209 mm from the
+stern, on a 3 mm plate. Its lower corners clear the leaning walls by 0.79 mm
+aft and 0.82 mm forward, measured across the hull, with 11 mm under the lid.
+By calculation, a 3 mm plate must be about 53 mm wide at the supply's ends,
+or bevelled: one the full 55 mm wide would foul the chamfer inside the hull.
+
+## The fittings
+
+![The transom: dial hole to port, plug hole to starboard](out/hull_stern.png)
+
+The owner asked for these three on 2026-12-30. The sizes are defaults until
+the owner confirms the gland, the potentiometer and the board; each is one
+number in `spec.json`.
+
+| Fitting | Default | Keys |
+|---|---|---|
+| Plug cable | 12.5 mm hole for a PG7 cable gland (a lead up to about 6.5 mm across), starboard side of the transom, 8.5 mm off the centreline, 28 mm up | `cord_hole_d`, `cord_y`, `fit_z`, `cord_nut_af` |
+| Dial | 7.2 mm hole for a 16 mm potentiometer with an M7 bush, port side, 10.75 mm off the centreline, 28 mm up | `dial_hole_d`, `dial_y`, `dial_body_d` |
+| Controller board | Four pillars 7 mm across with 2.6 mm pilots 8 mm deep for M3 bolts, tops 31 mm up, for a stripboard 44 x 28 mm with holes 3 mm in from each corner | `ctrl_board`, `ctrl_x`, `ctrl_z`, `ctrl_hole_in`, `ctrl_boss_d`, `ctrl_pilot_d`, `ctrl_pilot_l` |
+
+- The Teensy 4.0 has no mounting holes, so the board that carries it (with
+  the level shifter and capacitor) is what bolts down. Its aft edge is 212 mm
+  from the stern, just forward of the supply.
+- The two transom holes are teardrops, round below and closing to a point
+  above at 45 degrees, so they print without supports. The gland's flange and
+  the dial's washer cover the point.
+- Fit the gland before the potentiometer: once the pot is in, the gland's nut
+  cannot be turned. Hold the nut and turn the gland's body.
+- By calculation the nut clears the starboard side by 0.85 mm, the pot's body
+  clears the port side by 0.51 mm, and the two are 1.25 mm apart. The 0.51 mm
+  is the tightest clearance in the base: try the real pot before a full
+  print. An M16 gland's nut does not fit beside the dial.
+- There is no hole for the pot's anti-turn tab: snip the tab, or add one.
+- Outside, a knob wider than about 20 mm overlaps the gland's flange.
+
+## The deck
+
+![Deck lid with the plinth, as it prints](out/deck_iso.png)
+
+The lid and the plinth in one body, 266.5 x 74.6 x 10 mm, 86 cm3 (about
+109 g), white PETG HF, printed underside down with no supports. The lid is
+4 mm thick and rests on the four posts only, its top at 46 mm. The plinth,
+180 x 21 x 6 mm, is turned 12 degrees about the mast (145 mm from the stern),
+its forward end to starboard of the bow.
+
+- Through the plinth: the tenon slot, 30.4 x 12.4 mm. The tenon stands on
+  the lid.
+- Through the lid under the slot: a 3.4 mm hole for the mast bolt, 10 mm
+  forward of the mast along the sail, and an 8 x 9.5 mm hole for the wires,
+  1.25 mm towards the frame's open side, which faces starboard.
+- Through both: two 3.4 mm holes for the boom bolts (M3 x 14), 60 mm either
+  side of the mast along the sail.
+
+![The underside of the lid](out/deck_below.png)
+
+The lid sits 0.29 to 0.30 mm inside the hull on each side, measured on both
+parts at the lid's underside. Its ends stop 0.3 mm inside the end walls. The
+transom leans forward and the lid drops straight in, so the gap to the
+transom is about 1.0 mm at deck level and 1.9 mm at the lid's underside.
+
+## The whole lamp
+
+![From the side](out/lamp_side.png)
+
+![From above: the sail turned 12 degrees to starboard](out/lamp_top.png)
+
+All five parts in one Fusion document, placed, named and coloured: 26 bodies,
+290 x 80 x 356 mm. Nothing is drawn in it. `tools/export_smt.py` writes each
+part's bodies to `out/<part>.smt` from that part's own open document, and the
+lamp's script reads the five files and moves each part to its place. To change
+a part, change and build that part, then assemble the lamp again.
+
+With the five parts open in Fusion:
+
+```
+python artifacts/sail-lamp/tools/export_smt.py hull artifacts/sail-lamp/out/hull.smt
+python artifacts/sail-lamp/tools/export_smt.py deck artifacts/sail-lamp/out/deck.smt
+python artifacts/sail-lamp/tools/export_smt.py boom artifacts/sail-lamp/out/boom.smt
+python artifacts/sail-lamp/tools/export_smt.py frame artifacts/sail-lamp/out/frame.smt
+python artifacts/sail-lamp/tools/export_smt.py hat artifacts/sail-lamp/out/hat.smt
+python artifacts/sail-lamp/make_sail_lamp.py lamp
+python -m fusionhelper.bundle artifacts/sail-lamp/lamp_author.py
+python -m fusionhelper.preflight artifacts/sail-lamp/lamp_author.bundled.py     # must exit 0
+python artifacts/sail-lamp/tools/session.py newdoc
+python artifacts/sail-lamp/tools/session.py run artifacts/sail-lamp/lamp_author.bundled.py
+```
+
+If several open documents hold the same part, the last one listed by
+`session.py docs` is taken, and the tool says so. The `.smt` files are not
+committed. The volumes the lamp expects come from each part's log in `out/`:
+after rebuilding a part, copy its `<name>_author.bundled.log` to
+`out/<part>.log` before generating the lamp's script.
+
+The script checks each part's volume against its own build, the height each
+part stands at, and that all seven bolt holes run on from one part into the
+next; a deck or hull with its posts in the old place, or a sail turned the
+wrong way, stops it. Fusion's interference check then runs over every pair of
+bodies. On 2026-12-30 it found no overlap in any of the 325 pairs. The bolts,
+the supply, the wires and the fittings are not modelled, so it says nothing
+about those.
+
 ## T1 print sheet
 
 Six prints. Beyond them the test needs only the strip offcuts, a controller
@@ -198,6 +326,16 @@ length (spec section 6):
 
 T1 does not test the full-height print.
 
+## Base print sheet
+
+For a fit check of the base, apart from T1. Check the potentiometer against
+the transom's clearances first (see "The fittings").
+
+| Print | File | Filament | Orientation |
+|---|---|---|---|
+| Hull | `out/hull.3mf` | White PETG HF, both bodies, as one object | Upright, flat bottom down |
+| Deck lid and plinth | `out/deck.3mf` | White PETG HF | Underside down, plinth up |
+
 ## After T1
 
 Each result is one value in `spec.json`:
@@ -239,12 +377,14 @@ python artifacts/sail-lamp/tools/session.py run artifacts/sail-lamp/frame_author
 python artifacts/sail-lamp/tools/export_3mf.py artifacts/sail-lamp/out/frame.3mf
 ```
 
-The generator refuses a combination that cannot be built and says why.
+The generator refuses a combination that cannot be built and says why. Then
+assemble the lamp again (see "The whole lamp").
 
-## Status (2026-12-28)
+## Status (2026-12-30)
 
 Built in Fusion, each in its own document, none of them saved yet (the owner
-saves them): `sail_frame`, `sail_hat`, `sail_boom`, and the test pieces
+saves them): `sail_frame`, `sail_hat`, `sail_boom`, `sail_hull`, `sail_deck`,
+the whole lamp `sail_lamp`, and the test pieces
 `sail_t1_frame`, `sail_t1_hat_06`, `sail_t1_hat_08`, `sail_t1_hat_10`.
 
 - Frame and T1 frame stub: every closed-form check within 0.001 %, verdict
@@ -268,8 +408,21 @@ saves them): `sail_frame`, `sail_hat`, `sail_boom`, and the test pieces
   execute, verdict `pass_partial` with interference now checked and clean;
   the pieces' volumes add up to the one shell's within 0.01 %. The one-body
   hat document still open in Fusion is superseded by the 21-body one.
+- 2026-12-30: the hull and the deck lid were drawn before test T3, at the
+  owner's request, and the plug hole, the dial hole and the controller
+  board's pillars were added. Verdict `pass_partial` for both: every check
+  that applies passes.
+- 2026-12-30: the whole lamp was assembled in one document on the first
+  execute, verdict `pass_partial`: constraints, timeline and interference
+  pass; liveness is off because the document has no parameters. Every part's
+  volume is within 0.02 % of its own build's, and no two bodies overlap.
 - Logs, renders and 3MF files in `out/`.
 - Nothing has been printed. T1 comes first.
-- Still to write: the plan for the base (deck lid, plinth and hull), after
-  test T3 and with the supply, gland and knob in hand; and the plan for the
-  firmware, in the `pixelatedleds` repo.
+- The owner has not yet confirmed the gland, the potentiometer or the board.
+- Still to do on the base, after test T3 and with the parts in hand: the fuse
+  holder, the earth bond, the vents, the aluminium plate and how it and the
+  supply are held, the connector in the mast wires, whether the deck bolts
+  tap the lid or go into heat-set inserts, and the fittings' real sizes. If
+  T3 fails, the hull is redrawn for the squarer fallback supply; the deck's
+  plinth and holes carry over.
+- Still to write: the plan for the firmware, in the `pixelatedleds` repo.

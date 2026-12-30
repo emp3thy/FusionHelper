@@ -5,14 +5,17 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import hull_geom as hg  # noqa: E402
+import lamp_geom as lg  # noqa: E402
 import make_sail_lamp as m  # noqa: E402
 import sail_geom as g  # noqa: E402
+import session  # noqa: E402
 
 BASE = Path(__file__).with_name("baseline_spec.json")      # the design these tests describe
 
 
-@pytest.mark.parametrize("part", ["frame", "hat", "boom", "hull", "deck"])
+@pytest.mark.parametrize("part", ["frame", "hat", "boom", "hull", "deck", "lamp"])
 def test_generated_script_is_whole(part):
     text = m.render(part, g.load_spec(BASE), part)
     compile(text, part + "_author.py", "exec")
@@ -220,6 +223,51 @@ def test_deck_is_checked_by_its_own_geometry(tmp_path, capsys):
     assert not list(tmp_path.iterdir())
 
 
+def test_lamp_tables_place_every_part():
+    ns = {}
+    spec = g.load_spec(BASE)
+    exec(m.render("lamp", spec, "lamp").split("import adsk.core")[0], ns)
+    assert tuple(ns["PLACES"]) == lg.PARTS
+    for part, rows in ns["PLACES"].items():
+        for got, want in zip(rows, lg.place(part, spec), strict=True):
+            assert got == pytest.approx(want)
+    assert [tuple(b) for b in ns["BODIES"]] == lg.bodies(spec)
+    assert len(ns["BOLTS"]) == 7
+    # nothing in it is parametric, and every body goes through the interference check
+    assert ns["PARAMS"] == () and ns["FH_OPTS"]["liveness"] is False
+    assert ns["FH_OPTS"]["max_bodies"] >= len(ns["BODIES"]) and ns["INTERFERENCE_ALLOWED"] == []
+    heights = dict((h[0], h[1:]) for h in ns["HEIGHTS"])
+    assert heights["frame_foot"] == ("frame", "low", 46.0) and heights["frame_top"] == ("frame", "high", 353.0)
+    assert heights["boom_underside"] == ("boom", "low", 52.0) and heights["plinth_top"] == ("deck", "high", 52.0)
+    assert heights["hat_foot"] == ("hat", "low", 55.0) and heights["hat_top"] == ("hat", "high", 356.0)
+    assert ns["EXPECT"]["bbox_mm"] == pytest.approx(lg.bbox(spec), abs=1e-3)
+
+
+def test_lamp_expects_what_each_part_measured_when_it_was_built(tmp_path):
+    line = 'FH_RESULT {"part": "%s", "volume_mm3": %s}'
+    for part, size in (("deck", 10.5), ("boom", 20.0), ("frame", 30.0), ("hat", 40.0)):
+        (tmp_path / (part + ".log")).write_text("SUCCESS=True\n" + line % (part, size) + "\n", encoding="utf-8")
+    (tmp_path / "hull.log").write_text(
+        'FH_RESULT {"pieces_mm3": {"hull_topsides": 1.0, "hull_under": 2.0}, "volume_mm3": 3.0}\n', encoding="utf-8")
+    assert m.built_volumes(tmp_path) == (
+        {"hull": 3.0, "deck": 10.5, "boom": 20.0, "frame": 30.0, "hat": 40.0},
+        {"hull_topsides": 1.0, "hull_under": 2.0})
+    (tmp_path / "boom.log").write_text("SUCCESS=False\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="boom.log"):
+        m.built_volumes(tmp_path)
+
+
+def test_the_smt_folder_is_filled_in_only_when_the_lamp_is_sent():
+    text = m.render("lamp", g.load_spec(BASE), "lamp")
+    assert text.count('\nSMT_DIR = ""') == 1
+    ns = {}
+    line = [ln for ln in session.with_smt_dir(text, Path("C:/some where/out")).splitlines() if ln.startswith("SMT_DIR")]
+    exec(line[0], ns)
+    assert ns["SMT_DIR"] == "C:/some where/out"
+    other = m.render("boom", g.load_spec(BASE), "boom")
+    assert session.with_smt_dir(other, Path("C:/out")) == other
+
+
 COMMITTED = [(name, args) for name, args in m.BUILDS if "--layers-only" not in args]
 
 
@@ -239,7 +287,7 @@ def test_all_writes_every_script_and_layer_table(tmp_path):
     assert m.main(["all", "--spec", str(BASE), "--out-dir", str(tmp_path)]) == 0
     scripts = sorted(p.name for p in tmp_path.glob("*_author.py"))
     assert scripts == ["boom_author.py", "deck_author.py", "frame_author.py", "hat_author.py", "hull_author.py",
-                       "t1_frame_author.py",
+                       "lamp_author.py", "t1_frame_author.py",
                        "t1_hat_06_author.py", "t1_hat_08_author.py", "t1_hat_08_band8_author.py",
                        "t1_hat_10_author.py"]
     tables = sorted(p.name for p in (tmp_path / "out").glob("*_layers.json"))

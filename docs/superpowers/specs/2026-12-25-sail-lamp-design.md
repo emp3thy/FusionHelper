@@ -383,6 +383,32 @@ what the change means for the light is in section 5.3.
      away from the mains lead, to the board.
    - There is no battery; the lamp runs from the mains.
 
+   As built in CAD (2026-12-30). The owner asked for the hull and deck before
+   test T3, and for a plug hole, a dial (a standard potentiometer) and a way
+   to bolt the Teensy in place. These are the builder's calls; where they
+   differ from the text above, they replace it:
+
+   | Call | Value |
+   |---|---|
+   | Sides | One lean of 5.6 degrees, inward towards the bottom, in place of the design page's four-point section; a 45 degree chamfer 2.5 mm tall along the bottom edge of the two sides |
+   | Wall and floor | 2.0 mm. The supply's lower corners clear the walls by 0.79 mm aft and 0.82 mm forward, measured across the hull |
+   | Waterline | The hull is cut into two bodies 15 mm up, `hull_under` and `hull_topsides`, both white for now; the slicer can give the lower one another filament |
+   | Deck lid | 4 mm thick, its top at 46 mm, 0.3 mm inside the hull on each side; it rests on four posts, with no ledge. The gap to the transom is about 1.0 mm at deck level, because the transom leans forward and the lid drops straight in |
+   | Deck posts | Four, 9 mm across: 28 mm from the stern, 14 mm either side of the centreline, and 216 mm from the stern, 21 mm either side |
+   | Deck bolts | M3 x 14 from under the hull, tapping 2.6 mm pilots 3.4 mm deep in the lid, in place of threaded inserts |
+   | Mast and sail | The mast stands 145 mm from the stern. The end of the frame with the mast bolt is the sail's forward end and points to starboard of the bow, so the frame's open side faces starboard |
+   | Holes under the mast | The tenon slot, 30.4 x 12.4 mm, goes through the plinth only and the tenon stands on the lid; through the lid, a 3.4 mm hole for the mast bolt and an 8 x 9.5 mm hole for the wires |
+   | Boom bolts | Two, M3 x 14, through lid and plinth, 60 mm either side of the mast along the sail |
+   | Plug cable | A 12.5 mm hole for a PG7 gland, on the starboard side of the transom, 8.5 mm off the centreline and 28 mm up |
+   | Dial | A 7.2 mm hole for a 16 mm potentiometer with an M7 bush, on the port side, 10.75 mm off the centreline and 28 mm up. The transom is about 40 mm wide inside, so this gland and this pot are about the limit |
+   | Transom holes | Teardrops, closing to a point above at 45 degrees, so they print without supports; the gland's flange and the dial's washer cover the point |
+   | Controller board | A stripboard 44 x 28 mm, its aft edge 212 mm from the stern, on four pillars 7 mm across with their tops 31 mm up, held by M3 bolts tapping 2.6 mm pilots, in place of a shelf near deck level. The Teensy 4.0 has no mounting holes, so the board that carries it is what bolts down |
+
+   The gland, potentiometer and board sizes are defaults the owner has not
+   yet confirmed. The five parts were then put together in one Fusion
+   document (owner's request): 290 x 80 x 356 mm, with no two bodies
+   overlapping. Details are in `artifacts/sail-lamp/README.md`.
+
 ### 5.3 Light path
 
 Each tier is a shallow box: an arm above, an arm below, the mast
@@ -576,11 +602,17 @@ Changes for the sail:
   bolts hold the boom to the plinth.
 - The length of each M3 bolt, and whether it cuts its own thread or goes
   into an insert.
-- Wall thickness and vents of the hull; the number and position of the deck
-  bolts and their posts; the connector in the mast wires; the fuse holder; the exact knob
-  position on the transom.
-- How the waterline is made: two filament colours changed by layer, or
-  paint.
+- In the base, after test T3 and with the parts in hand (the rest of the base
+  was decided on 2026-12-30, section 5.2 part 4): the fuse holder; the earth
+  bond to the supply's case; the vents; the aluminium plate and how it and the
+  supply are held; the connector in the mast wires; whether the deck bolts tap
+  the lid or go into heat-set inserts; and the real sizes of the gland, the
+  potentiometer and the controller board. By calculation, a 3 mm plate must be
+  about 53 mm wide at the supply's ends, or bevelled, to clear the chamfer
+  inside the hull. If T3 fails, the hull is redrawn for the squarer fallback
+  supply; the deck's plinth and holes carry over.
+- How the waterline is made: two filaments (the hull is already two bodies,
+  cut at the waterline) or paint. Both bodies are white for now.
 - Whether a small USB socket in the hull is worth adding, so that new
   effects can be loaded without unbolting the deck.
 - Connector or solder at each strip feed; wire gauges.
@@ -697,3 +729,10 @@ now carry the hat's equivalents.
 | 32 | Black arms leave each tier bright and even enough, though they absorb light that white arms would have bounced back | The owner's choice of material (2026-12-28); untested (T1) | Turn the brightness up (the supply has the headroom), line the arms' faces with white tape or paint, or print the frame in white |
 | 33 | A clear skin with black bands looks right lit and unlit: its layer lines scatter enough light, and what shows through of the frame, strips and wires is acceptable | The owner's choice of material (2026-12-28); untested (T1) | A thicker skin, black wires and a cover over the channel, or a translucent white hat |
 | 34 | Black PETG HF and translucent clear PETG bond cleanly within one print | Not tested; both are PETG. The H2C prints each from its own nozzle, so the colour changes need no purge (owner, 2026-12-28) | Bands in a dark filament of the same PETG as the hat |
+| 35 | Slab sides with one lean and a chamfered bottom edge read as "curved and sleek"; the curve is in the deck outline and the sheer | Designer's judgement; the design page drew a four-point section | A second, steeper lean below 6 mm, or a softer chamfer |
+| 36 | A 2.0 mm wall is stiff enough for a 290 mm hull in PETG HF | Untested | 2.4 mm, which leaves the supply about 0.4 mm a side |
+| 37 | Four posts hold a 4 mm lid flat and steady under the sail | Untested | Two more rests amidships beside the supply, or ribs under the lid |
+| 38 | An M3 bolt tapping 3 mm of PETG holds the lid | Untested | Heat-set inserts: one diameter in `spec.json` |
+| 39 | The frame's end with the mast bolt is the sail's forward end, so the frame's open side faces starboard | Builder's call | Mirror `bolt_u` and `wire_off` in the deck |
+| 40 | A PG7 gland, a 16 mm potentiometer with an M7 bush and a 44 x 28 mm board are what the owner will fit | Builder's defaults; the owner was asked and has not yet answered (2026-12-30) | Change the numbers in `spec.json` and rebuild the hull |
+| 41 | The owner wants the hull and deck drawn before test T3, accepting a redraw of the hull if T3 fails | Inferred from the owner's request (2026-12-30) | Nothing is lost but the hull's outline |

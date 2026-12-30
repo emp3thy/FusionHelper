@@ -3,8 +3,9 @@ part builds, so they carry no verification stub.
 
     python tools/session.py probe
     python tools/session.py newdoc
-    python tools/session.py run <bundled.py>        log saved beside it as .log
-    python tools/session.py shot <out.png> <front|back|stern|top|below|iso>
+    python tools/session.py run <bundled.py>        log saved beside it as .log; a script with an
+                                                    SMT_DIR is told where out/ is
+    python tools/session.py shot <out.png> <front|back|stern|bow|top|below|iso>
     python tools/session.py docs                    every open document and what it holds
     python tools/session.py close <body> <mm3>      close never-saved documents holding only
                                                     that body at that volume (a superseded build)
@@ -66,6 +67,7 @@ VIEWS = {
     "front": ((0, -1, 0), (0, 0, 1)),
     "back": ((0, 1, 0), (0, 0, 1)),
     "stern": ((-1, 0, 0), (0, 0, 1)),        # from aft, for the hull (X runs stern to bow)
+    "bow": ((1, 0, 0), (0, 0, 1)),           # from forward
     "top": ((0, 0, 1), (0, 1, 0)),
     "below": ((0.25, -0.45, -1), (0, 0, 1)),
     "iso": ((0.55, -1, 0.6), (0, 0, 1)),
@@ -104,13 +106,19 @@ def run(_context: str):
 '''
 
 
+def with_smt_dir(text, folder):
+    """The script with the folder of its SMT files filled in, if it reads any:
+    a path on this machine, so it goes into what is sent and not into a file."""
+    return text.replace('\nSMT_DIR = ""', "\nSMT_DIR = %r" % folder.as_posix(), 1)
+
+
 def main():
     cmd = sys.argv[1]
     c = McpClient(URL)
     c.initialize()
     if cmd == "run":
         path = Path(sys.argv[2])
-        r = c.execute(path.read_text(encoding="utf-8"))
+        r = c.execute(with_smt_dir(path.read_text(encoding="utf-8"), path.resolve().parent / "out"))
         log = path.with_suffix(".log")
         log.write_text("SUCCESS=%s\n--- message ---\n%s\n--- error ---\n%s\n"
                        % (r.success, r.message, r.error), encoding="utf-8")

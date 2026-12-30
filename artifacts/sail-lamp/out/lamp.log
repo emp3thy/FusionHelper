@@ -1,0 +1,37 @@
+SUCCESS=True
+--- message ---
+FH hull: 92792.94 (want 92793.50, -0.001%)
+FH deck: 86126.37 (want 86126.40, -0.000%)
+FH boom: 33964.13 (want 33964.10, +0.000%)
+FH frame: 119947.47 (want 119947.50, -0.000%)
+FH hat: 92919.73 (want 92908.10, +0.013%)
+FH hull_topsides: 40247.51 (want 40247.50, +0.000%)
+FH hull_under: 52545.42 (want 52545.40, +0.000%)
+FH lamp bbox: [290.0, 80.042, 356.009] (want [290.0, 80.042, 356.0])
+FH lamp stands on the bed, stern at nought: [0.0, 0.0] (want [0.0, 0.0])
+FH frame_foot: [46.0] (want [46.0])
+FH frame_top: [353.0] (want [353.0])
+FH boom_underside: [52.0] (want [52.0])
+FH plinth_top: [52.0] (want [52.0])
+FH hat_foot: [55.0] (want [55.0])
+FH hat_top: [356.009] (want [356.0])
+FH lid_under_tenon: [46.0] (want [46.0])
+FH groove_floor: [55.0] (want [55.0])
+FH bolt (28.00, 14.00): the hole runs on from hull_under into deck at 42 mm
+FH bolt (28.00, -14.00): the hole runs on from hull_under into deck at 42 mm
+FH bolt (216.00, 21.00): the hole runs on from hull_under into deck at 42 mm
+FH bolt (216.00, -21.00): the hole runs on from hull_under into deck at 42 mm
+FH bolt (154.78, -2.08): the hole runs on from deck into frame at 46 mm
+FH bolt (86.31, 12.47): the hole runs on from deck into boom at 52 mm
+FH bolt (203.69, -12.47): the hole runs on from deck into boom at 52 mm
+FH overlaps: 0 of 325 pairs
+FH_RESULT {"bbox_mm": [290.0, 80.04, 356.01], "bodies": 26, "bolts_in_line": 7, "heights_mm": {"boom_underside": 52.0, "frame_foot": 46.0, "frame_top": 353.0, "groove_floor": 55.0, "hat_foot": 55.0, "hat_top": 356.009, "lid_under_tenon": 46.0, "plinth_top": 52.0}, "overlaps": 0, "pairs_tested": 325, "part": "lamp", "volume_mm3": {"boom": 33964.1, "deck": 86126.4, "frame": 119947.5, "hat": 92919.7, "hull": 92792.9}}
+FH_CHECK1 {"c":"constraints","s":"pass"}
+FH_CHECK1 {"c":"timeline","s":"pass"}
+FH_CHECK1 {"c":"interference","s":"pass"}
+FH_CHECK1 {"c":"clearance","s":"skip","why":"none_declared"}
+FH_CHECK1 {"c":"liveness","s":"skip","why":"disabled"}
+FH_VERDICT1 {"v":1,"status":"pass_partial","attempt":1,"units":"mm","checks":{"constraints":"pass","timeline":"pass","interference":"pass","clearance":"skip","liveness":"skip"},"model":{"bodies":26,"volume_mm3":425748.34,"bbox_mm":[290,80.042,356.009],"origin_mm":[0,-40.021,0]},"stats":{"timeline":1,"params":0,"sec":2.8},"skipped":{"clearance":"none_declared","liveness":"disabled"}}
+
+--- error ---
+

@@ -1,15 +1,17 @@
-"""Generate a Fusion authoring script for one part of the sail lamp.
+"""Generate a Fusion authoring script for one part of the sail lamp, or for
+the whole lamp put together from its built parts.
 
-    python artifacts/sail-lamp/make_sail_lamp.py <frame|hat|boom|hull|deck>
+    python artifacts/sail-lamp/make_sail_lamp.py <frame|hat|boom|hull|deck|lamp>
         [--t1] [--set key=value ...] [--name NAME] [--out-dir DIR] [--layers-only]
 
 Reads spec.json, applies the T1 test-piece overrides (--t1) and any --set
 overrides, refuses a spec that sail_geom.check() faults (hull_geom.check()
-for the hull and the deck), and writes
+for the hull and the deck, both for the lamp), and writes
 <NAME>_author.py: generated tables in front of parts/common_part.py and
 parts/<part>_part.py, which hold the hand-written build logic. NAME defaults
 to the part, or t1_<part> with --t1. For the hat it also writes
 out/<NAME>_layers.json, the heights at which the slicer changes filament.
+The lamp's script expects the volumes in out/<part>.log, each part's own build.
 
 Then bundle and gate the result, as three separate commands:
 
@@ -26,11 +28,12 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import hull_geom  # noqa: E402
+import lamp_geom  # noqa: E402
 import sail_geom as g  # noqa: E402
 
-PARTS = ("frame", "hat", "boom", "hull", "deck")
+PARTS = ("frame", "hat", "boom", "hull", "deck", "lamp")
 # the module that works a part out, and whose check() can refuse it
-GEOMETRY = {"frame": g, "hat": g, "boom": g, "hull": hull_geom, "deck": hull_geom}
+GEOMETRY = {"frame": g, "hat": g, "boom": g, "hull": hull_geom, "deck": hull_geom, "lamp": lamp_geom}
 LAP = "1 mm"          # how far rectangles overlap, so no two edges coincide
 
 
@@ -381,8 +384,56 @@ def deck_tables(spec):
     return params, tables, expect, opts
 
 
+# ---- the whole lamp --------------------------------------------------------
+
+def built_volumes(folder=HERE / "out"):
+    """What each part's own build measured, read from its log: mm3 by part,
+    and by body for the hull's two pieces."""
+    parts, pieces = {}, {}
+    for part in lamp_geom.PARTS:
+        path = Path(folder) / ("%s.log" % part)
+        lines = [ln for ln in path.read_text(encoding="utf-8").splitlines() if ln.startswith("FH_RESULT ")]
+        if not lines:
+            raise ValueError("%s has no FH_RESULT line: build the %s first" % (path.name, part))
+        said = json.loads(lines[-1][len("FH_RESULT "):])
+        parts[part] = said["volume_mm3"]
+        pieces.update(said.get("pieces_mm3", {}))
+    return parts, pieces
+
+
+def lamp_tables(spec):
+    deck, seat = spec["hull_h"], spec["hull_h"] + spec["plinth_h"]
+    groove = seat + spec["boom_h"] - spec["groove_d"]
+    hat = seat + spec["boom_h"] - spec["skirt"]
+    top = hat + g.hat_bbox(spec)[2]
+    # where the tenon stands on the lid, clear of the wire hole and the mast
+    # bolt, and the middle of the hat's skirt at the sail's forward end
+    tenon = hull_geom.to_hull(spec, -0.4 * spec["tenon_w"], 0.0)
+    skirt = hull_geom.to_hull(spec, g.hat_bbox(spec)[0] / 2 - spec["skin"] / 2, 0.0)
+    parts, pieces = built_volumes()
+    expect = {"volume_mm3": parts, "pieces_mm3": pieces,
+              "bbox_mm": tuple(round(v, 4) for v in lamp_geom.bbox(spec))}
+    tables = [
+        # each part's turn and shift: three rows of (r, r, r, mm)
+        ("PLACES", dict((part, lamp_geom.place(part, spec)) for part in lamp_geom.PARTS)),
+        # part, body, its lowest point as it prints, colour
+        ("BODIES", tuple(lamp_geom.bodies(spec))),
+        # what, part, which end of it, height
+        ("HEIGHTS", (("frame_foot", "frame", "low", deck), ("frame_top", "frame", "high", top - spec["top_gap"]),
+                     ("boom_underside", "boom", "low", seat), ("plinth_top", "deck", "high", seat),
+                     ("hat_foot", "hat", "low", hat), ("hat_top", "hat", "high", top))),
+        # what, body, x, y, the open height to look down from, height
+        ("SEATS", (("lid_under_tenon", "deck") + tenon + (seat - 1, deck),
+                   ("groove_floor", "boom") + skirt + (seat + spec["boom_h"] - 1, groove))),
+        # body below, body above, x, y, height where they meet
+        ("BOLTS", tuple(lamp_geom.bolts(spec))),
+    ]
+    # it has no parameters, so there is nothing for the liveness sweep to step
+    return [], tables, expect, {"max_bodies": 40, "liveness": False}
+
+
 TABLES = {"frame": frame_tables, "hat": hat_tables, "boom": boom_tables, "hull": hull_tables,
-          "deck": deck_tables}
+          "deck": deck_tables, "lamp": lamp_tables}
 
 
 # ---- rendering -----------------------------------------------------------
@@ -448,6 +499,7 @@ BUILDS = (
     ("boom", ["boom"]),
     ("hull", ["hull"]),
     ("deck", ["deck"]),
+    ("lamp", ["lamp"]),
 )
 
 
