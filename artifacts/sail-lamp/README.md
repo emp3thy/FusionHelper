@@ -348,7 +348,7 @@ Each result is one value in `spec.json`:
 | Band height | `band_h` | 6.0 |
 | Wires too tight in the notch | `notch_w` (up to 6.0) | 4.0 deep, as tall as the arm |
 | Slice too tight or loose in the groove | `groove_c` | 0.3 each side |
-| Tenon too tight or loose in the slot | `slot_c` | 0.2 each side |
+| Tenon too tight or loose in the slot | `slot_c`; it also sets the slot in the deck's plinth, so rebuild the deck as well as the boom | 0.2 each side |
 
 Write every script and layer table again, then run the tests. The generator
 says which build it cannot make and why; a refused test piece (for example
@@ -367,7 +367,8 @@ python -m pytest artifacts/sail-lamp/tests -q
 does not have is refused. `--layers-only` writes a hat's layer table without
 its script.
 
-Then, for each of `frame`, `hat` and `boom`, each in a new empty document:
+Then, for each of `frame`, `hat` and `boom`, and for `deck` too if `slot_c`
+changed, each in a new empty document:
 
 ```
 python -m fusionhelper.bundle artifacts/sail-lamp/frame_author.py
@@ -377,8 +378,12 @@ python artifacts/sail-lamp/tools/session.py run artifacts/sail-lamp/frame_author
 python artifacts/sail-lamp/tools/export_3mf.py artifacts/sail-lamp/out/frame.3mf
 ```
 
-The generator refuses a combination that cannot be built and says why. Then
-assemble the lamp again (see "The whole lamp").
+The generator refuses a combination that cannot be built and says why.
+
+Copy each rebuilt part's new log, `<name>_author.bundled.log`, to
+`out/<part>.log`, then assemble the lamp again (see "The whole lamp"). The
+lamp cannot tell that a deck was left out: an old deck still matches its own
+old log, and its tighter slot overlaps nothing.
 
 ## Status (2026-12-30)
 
