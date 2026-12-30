@@ -29,6 +29,11 @@ MIN_PSU_SIDE = 0.75              # "0.8 mm" to one figure: the lines give 0.79 a
 MIN_PSU_TOP = 5.0
 MIN_LID_EDGE = 1.5               # plinth, post or hole to the lid's edge
 MIN_BOLT_CLEAR = 6.0             # post's side to a boom bolt's centre
+MIN_FIT_SIDE = 0.5               # the gland's nut or the dial's body to the side wall
+MIN_FIT_APART = 1.0              # those two from each other
+MIN_BOARD_SIDE = 0.8             # the controller board's corners to the cavity's side
+MIN_BOARD_UNDER = 5.0            # its underside to the stem's inner slope
+MIN_BOARD_POST = 1.0             # its edge to a deck post
 MAX_HULL_L = 300.0
 
 
@@ -131,7 +136,7 @@ def _end_walls(spec, z_aft, z_fwd, inset):
     def shift(p, q):
         return inset * math.hypot(q[0] - p[0], q[1] - p[1]) / abs(q[1] - p[1])
 
-    foot, top = (0.0, spec["wl"]), (TRANSOM_X, sheer(spec, TRANSOM_X))
+    foot, top = transom(spec)
     aft = TRANSOM_X * (z_aft - foot[1]) / (top[1] - foot[1]) + shift(foot, top)
     stem = _stem(spec)
     p, q = next((p, q) for p, q in zip(stem, stem[1:]) if z_fwd <= q[1])
@@ -170,7 +175,67 @@ def plinth_corners(spec):
 
 
 def posts(spec):
-    return [(x, y) for x in spec["post_x"] for y in (spec["post_y"], -spec["post_y"])]
+    return [(x, side * y) for x, y in zip(spec["post_x"], spec["post_y"]) for side in (1, -1)]
+
+
+def transom(spec):
+    """The transom's outer face in the side view: its foot and its rim."""
+    return (0.0, spec["wl"]), (TRANSOM_X, sheer(spec, TRANSOM_X))
+
+
+def transom_lean(spec):
+    """How far the transom leans forward from upright, in degrees."""
+    foot, rim = transom(spec)
+    return math.degrees(math.atan2(rim[0] - foot[0], rim[1] - foot[1]))
+
+
+def transom_holes(spec):
+    """The mains lead's hole and the dial's as (y, z, diameter): centres on
+    the transom's outer face, z up from the bed."""
+    return {"cord": (spec["cord_y"], spec["fit_z"], spec["cord_hole_d"]),
+            "dial": (spec["dial_y"], spec["fit_z"], spec["dial_hole_d"])}
+
+
+def ctrl_bosses(spec):
+    """Centres of the controller board's pillars, aft pair first."""
+    (length, width), inset = spec["ctrl_board"], spec["ctrl_hole_in"]
+    x0, y = spec["ctrl_x"], width / 2 - inset
+    return [(x, side * y) for x in (x0 + inset, x0 + length - inset) for side in (1, -1)]
+
+
+def _stem_inside(spec):
+    """The stem's inner face in the side view, as the corners of a line that
+    starts on the floor: each part hull_wall inside the outer one, square to
+    it."""
+    wall, stem = spec["hull_wall"], _stem(spec)
+    lines = [(0.0, wall)]                                  # z = slope * x + c, the floor first
+    for p, q in zip(stem, stem[1:]):
+        slope = (q[1] - p[1]) / (q[0] - p[0])
+        lines.append((slope, p[1] - slope * p[0] + wall * math.hypot(1.0, slope)))
+    corners = []
+    for (m0, c0), (m1, c1) in zip(lines, lines[1:]):
+        x = (c0 - c1) / (m1 - m0)
+        corners.append((x, m0 * x + c0))
+    slope, c = lines[-1]
+    return corners + [(spec["hull_l"], slope * spec["hull_l"] + c)]
+
+
+def inner_floor(spec, x):
+    """Height of the hull's inner surface on the centreline at x, forward of
+    the counter: the floor, then the stem's slope."""
+    line = _stem_inside(spec)
+    return y_on(line, x) if x > line[0][0] else spec["hull_wall"]
+
+
+def boss_volume(spec, n=200):
+    """The four pillars, from the hull's inner surface up to the board."""
+    r = spec["ctrl_boss_d"] / 2
+    total = 0.0
+    for x, _y in ctrl_bosses(spec):
+        for i in range(n):
+            dx = r * (2 * (i + 0.5) / n - 1)
+            total += 2 * math.sqrt(r * r - dx * dx) * (2 * r / n) * (spec["ctrl_z"] - inner_floor(spec, x + dx))
+    return total
 
 
 def lid_holes(spec):
@@ -330,6 +395,62 @@ def _check_lid(spec):
     return out
 
 
+def _check_transom(spec):
+    """Room behind the transom for the gland's nut and the dial's body,
+    across the hull at the height of their centres. The nut counts as
+    cord_nut_af wide and its corners as pointing up and down. There is no room
+    to turn it: it sits with one flat along the side wall, which leans in
+    below, and the gland's body is screwed into it."""
+    out = []
+    lean, wall = math.radians(transom_lean(spec)), spec["hull_wall"]
+    z = spec["fit_z"]
+    # the inner face at that height, where the hull is narrowest
+    x = (z - spec["wl"]) * math.tan(lean) + wall / math.cos(lean)
+    side = y_on(outline_at(spec, z, inset=wall, n=1000), x)
+    nut, body = spec["cord_nut_af"] / 2, spec["dial_body_d"] / 2
+    holes = transom_holes(spec)
+    fittings = (("gland's nut", holes["cord"][0], nut, 2 * nut / math.sqrt(3)),
+                ("dial's body", holes["dial"][0], body, body))
+    lid = spec["hull_h"] - spec["lid_t"]
+    for name, y, half, tall in fittings:
+        room = side - abs(y) - half
+        if room < MIN_FIT_SIDE:
+            out.append("%s is %.2f mm from the side wall, under %g" % (name, room, MIN_FIT_SIDE))
+        # square to the transom, through the wall to its inner face
+        mid = z - wall * math.sin(lean)
+        top, low = mid + tall * math.cos(lean), mid - tall * math.cos(lean)
+        if top > lid:
+            out.append("%s reaches %.1f mm up, past the lid's underside at %g" % (name, top, lid))
+        # the counter's inner face, met where that point of the transom's is
+        x_low = (low - spec["wl"]) * math.tan(lean) + wall / math.cos(lean)
+        counter = spec["wl"] * (1 - x_low / COUNTER_X) + wall * math.hypot(1.0, spec["wl"] / COUNTER_X)
+        if low < counter:
+            out.append("%s reaches %.1f mm down, into the counter at %.1f" % (name, low, counter))
+    apart = abs(holes["dial"][0] - holes["cord"][0]) - nut - body
+    if apart < MIN_FIT_APART:
+        out.append("dial's body is %.2f mm from the gland's nut, under %g" % (apart, MIN_FIT_APART))
+    return out
+
+
+def _check_board(spec):
+    out = []
+    length, width = spec["ctrl_board"]
+    x0, x1, half, z = spec["ctrl_x"], spec["ctrl_x"] + length, width / 2, spec["ctrl_z"]
+    cavity = _closed(outline_at(spec, z, inset=spec["hull_wall"], n=1000))
+    room = min(_edge_room(cavity, (x, y)) for x in (x0, x1) for y in (half, -half))
+    if room < MIN_BOARD_SIDE:
+        out.append("controller board's corner is %.2f mm inside the hull, under %g" % (room, MIN_BOARD_SIDE))
+    under = z - inner_floor(spec, x1)
+    if under < MIN_BOARD_UNDER:
+        out.append("controller board is %.1f mm above the stem's inner slope, under %g" % (under, MIN_BOARD_UNDER))
+    for x, y in posts(spec):
+        gap = math.hypot(max(x0 - x, x - x1, 0.0), max(abs(y) - half, 0.0)) - spec["post_d"] / 2
+        if gap < MIN_BOARD_POST:
+            out.append("controller board is %.1f mm from the post at (%g, %g), under %g"
+                       % (gap, x, y, MIN_BOARD_POST))
+    return out
+
+
 def check(spec):
     """What stops the base being built; empty when nothing does."""
     out = _check_ends(spec)
@@ -339,7 +460,7 @@ def check(spec):
                    % (gap["side"], MIN_PSU_SIDE))
     if gap["top"] < MIN_PSU_TOP:
         out.append("supply is %.1f mm under the lid, under %g" % (gap["top"], MIN_PSU_TOP))
-    out += _check_lid(spec)
+    out += _check_lid(spec) + _check_transom(spec) + _check_board(spec)
     if spec["hull_l"] > MAX_HULL_L:
         out.append("hull is %g mm long, more than the %g the bed takes" % (spec["hull_l"], MAX_HULL_L))
     return out

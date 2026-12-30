@@ -9,7 +9,7 @@ FH_ATTEMPT = 1
 FH_OPTS = {"max_bodies": 4, "liveness_budget_s": 300}
 INTERFERENCE_ALLOWED = []
 CLEARANCES = []
-EXPECT_DEAD = ("boom_bolt_off", "post_y")
+EXPECT_DEAD = ("boom_bolt_off", "post_aft_y", "post_fwd_y")
 NAME = "deck"
 SPEC = {
     "pitch": 16.67,
@@ -70,8 +70,8 @@ SPEC = {
     "lid_t": 4.0,
     "lid_fit": 0.3,
     "post_d": 9.0,
-    "post_x": (28.0, 224.0),
-    "post_y": 14.0,
+    "post_x": (28.0, 216.0),
+    "post_y": (14.0, 21.0),
     "deck_bore_d": 6.5,
     "deck_bore_h": 31.0,
     "deck_clear_d": 3.4,
@@ -88,6 +88,20 @@ SPEC = {
     "psu": (167.0, 55.0, 26.0),
     "psu_x": 42.0,
     "plate_t": 3.0,
+    "cord_hole_d": 12.5,
+    "cord_nut_af": 19.0,
+    "cord_y": -9.5,
+    "dial_hole_d": 7.2,
+    "dial_body_d": 17.0,
+    "dial_y": 10.0,
+    "fit_z": 28.0,
+    "ctrl_board": (44.0, 28.0),
+    "ctrl_x": 212.0,
+    "ctrl_z": 31.0,
+    "ctrl_hole_in": 3.0,
+    "ctrl_boss_d": 8.0,
+    "ctrl_pilot_d": 2.6,
+    "ctrl_pilot_l": 8.0,
 }
 # (name, expression, unit, note)
 PARAMS = (
@@ -108,8 +122,9 @@ PARAMS = (
     ("wire_v", "9.5 mm", "mm", "wire hole through the sail"),
     ("wire_off", "1.25 mm", "mm", "wire hole's centre, towards the frame's open side"),
     ("post_aft_x", "28 mm", "mm", "aft pair of posts, forward of the stern"),
-    ("post_fwd_x", "224 mm", "mm", "forward pair of posts, forward of the stern"),
-    ("post_y", "14 mm", "mm", "posts either side of the centreline"),
+    ("post_fwd_x", "216 mm", "mm", "forward pair of posts, forward of the stern"),
+    ("post_aft_y", "14 mm", "mm", "aft pair of posts, either side of the centreline"),
+    ("post_fwd_y", "21 mm", "mm", "forward pair of posts, either side of the centreline"),
     ("deck_pilot_d", "2.6 mm", "mm", "pilot hole an M3 bolt taps for itself"),
     ("deck_pilot_l", "3.4 mm", "mm", "pilot depth up from the lid's underside"),
 )
@@ -365,13 +380,13 @@ HOLES = {
     "mast_bolt": (154.7815, -2.0791),
     "wire": (144.7401, -1.2227),
     "boom_bolts": ((86.3111, 12.4747), (203.6889, -12.4747)),
-    "deck_pilots": ((28.0, 14.0), (28.0, -14.0), (224.0, 14.0), (224.0, -14.0)),
+    "deck_pilots": ((28.0, 14.0), (28.0, -14.0), (216.0, 21.0), (216.0, -21.0)),
 }
 POSTS = (
-    (28.0, 14.0, "post_aft_x", "post_y"),
-    (28.0, -14.0, "post_aft_x", "post_y"),
-    (224.0, 14.0, "post_fwd_x", "post_y"),
-    (224.0, -14.0, "post_fwd_x", "post_y"),
+    (28.0, 14.0, "post_aft_x", "post_aft_y"),
+    (28.0, -14.0, "post_aft_x", "post_aft_y"),
+    (216.0, 21.0, "post_fwd_x", "post_fwd_y"),
+    (216.0, -21.0, "post_fwd_x", "post_fwd_y"),
 )
 LID_X = (42.0, 145.0, 209.0)
 PLINTH_SIDES = ("plinth_aft", "plinth_l - plinth_aft", "plinth_w / 2", "plinth_w / 2")
@@ -679,6 +694,14 @@ def prove_symmetric(ctx, name, read_mm):
         raise RuntimeError("%s: what it places did not come back: %s" % (name, restored))
     expect_healthy(ctx)
     print("FH %s live: at %s, stepped 1 mm to %s" % (name, restored, stepped))
+
+
+def prove_posts(ctx, dia):
+    """Each pair of deck posts moves apart with its own spacing. dia is the
+    bore on the posts' centres to read them by."""
+    amid_mm = 5 * (ctx.val("post_aft_x") + ctx.val("post_fwd_x"))
+    for name, fwd in (("post_aft_y", False), ("post_fwd_y", True)):
+        prove_symmetric(ctx, name, lambda: [y for x, y, _top in bores_mm(ctx, dia) if (x > amid_mm) == fwd])
 
 
 def appearance(ctx, lib_name, name, local):
@@ -1061,7 +1084,7 @@ def run(_context: str):
     tall_mm = 10 * ev_cm(ctx, "lid_t + plinth_h")
     prove_symmetric(ctx, "boom_bolt_off", lambda: [
         sail_mm(ctx, x, y)[0] for x, y, z in bores_mm(ctx, "deck_clear_d") if abs(z - tall_mm) < 1e-3])
-    prove_symmetric(ctx, "post_y", lambda: [y for _x, y, _top in bores_mm(ctx, "deck_pilot_d")])
+    prove_posts(ctx, "deck_pilot_d")
     report(NAME, bbox_mm=[round(v, 2) for v in size], volume_mm3=round(total, 1), faces=faces,
            mass_g=round(total * 1.27e-3, 1), lid_half_mm=[round(v, 3) for v in half],
            centres_mm=centres, bridged_ceilings=len(low))

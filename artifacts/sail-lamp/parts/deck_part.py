@@ -362,7 +362,7 @@ def run(_context: str):
     tall_mm = 10 * ev_cm(ctx, "lid_t + plinth_h")
     prove_symmetric(ctx, "boom_bolt_off", lambda: [
         sail_mm(ctx, x, y)[0] for x, y, z in bores_mm(ctx, "deck_clear_d") if abs(z - tall_mm) < 1e-3])
-    prove_symmetric(ctx, "post_y", lambda: [y for _x, y, _top in bores_mm(ctx, "deck_pilot_d")])
+    prove_posts(ctx, "deck_pilot_d")
     report(NAME, bbox_mm=[round(v, 2) for v in size], volume_mm3=round(total, 1), faces=faces,
            mass_g=round(total * 1.27e-3, 1), lid_half_mm=[round(v, 3) for v in half],
            centres_mm=centres, bridged_ceilings=len(low))

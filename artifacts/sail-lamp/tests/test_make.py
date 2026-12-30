@@ -104,8 +104,8 @@ def test_boom_tables_follow_the_spec():
 def test_only_symmetric_spacings_are_exempt_from_the_liveness_sweep():
     # Moving two holes apart symmetrically changes no volume, area, centroid or
     # box, so the sweep would call these dead: the boom's bolt_off, the hull's
-    # post_y, and in the deck the holes that match both. Those
-    # scripts prove them live themselves; every other parameter of every part stays in the sweep.
+    # two pairs of posts and its board pillars, and in the deck the holes that
+    # match the boom and the posts. Those scripts prove them live themselves; every other parameter of every part stays in the sweep.
     def dead(part):
         ns = {}
         text = m.render(part, g.load_spec(BASE), part)
@@ -113,8 +113,8 @@ def test_only_symmetric_spacings_are_exempt_from_the_liveness_sweep():
         exec(text.split("import adsk.core")[0], ns)
         assert "expect_dead" not in ns["FH_OPTS"]
         return tuple(ns["EXPECT_DEAD"])
-    assert dead("boom") == ("bolt_off",) and dead("hull") == ("post_y",)
-    assert dead("deck") == ("boom_bolt_off", "post_y")
+    assert dead("boom") == ("bolt_off",) and dead("hull") == ("post_aft_y", "post_fwd_y", "ctrl_y")
+    assert dead("deck") == ("boom_bolt_off", "post_aft_y", "post_fwd_y")
     assert dead("frame") == () and dead("hat") == ()
 
 
@@ -134,6 +134,28 @@ def test_hull_tables_follow_the_spec():
     cavity = hg.outline_at(spec, 42.0, inset=2.0, n=2000)
     for x, half in zip(ns["CAVITY_X"], ns["EXPECT"]["cavity_42_mm"]):
         assert half == pytest.approx(min(cavity, key=lambda p: abs(p[0] - x))[1], abs=0.05)
+
+
+def test_hull_tables_carry_the_fittings():
+    ns = {}
+    spec = g.load_spec(BASE)
+    exec(m.render("hull", spec, "hull").split("import adsk.core")[0], ns)
+    p = dict((x[0], x[1]) for x in ns["PARAMS"])
+    assert (p["cord_hole_d"], p["dial_hole_d"], p["fit_z"]) == ("12.5 mm", "7.2 mm", "28 mm")
+    assert (p["ctrl_z"], p["ctrl_boss_d"], p["ctrl_pilot_d"]) == ("31 mm", "8 mm", "2.6 mm")
+    # name, centre (y, z), and the parameters that place and size it
+    assert [(h[0], h[1], h[2]) for h in ns["HOLES"]] == [("cord", -9.5, 28.0), ("dial", 10.0, 28.0)]
+    assert [h[3:] for h in ns["HOLES"]] == [("cord_y", "cord_hole_d"), ("dial_y", "dial_hole_d")]
+    assert [b[:2] for b in ns["BOSSES"]] == hg.ctrl_bosses(spec)
+    assert all(p[n] == "%g mm" % abs(v) for b in ns["BOSSES"] for v, n in zip(b[:2], b[2:]))
+    # a teardrop is three quarters of its circle and a square on the radius
+    e = ns["EXPECT"]
+    assert e["transom_holes_mm3"] == pytest.approx(
+        2 * sum(0.75 * 3.14159265 * r * r + r * r for r in (6.25, 3.6)), rel=1e-4)
+    assert e["ctrl_pilots_mm3"] == pytest.approx(4 * 3.14159265 * 1.3 ** 2 * 8, rel=1e-4)
+    # each pair of posts has a spacing of its own
+    assert (p["post_aft_y"], p["post_fwd_y"]) == ("14 mm", "21 mm")
+    assert [q[3] for q in ns["POSTS"]] == ["post_aft_y", "post_aft_y", "post_fwd_y", "post_fwd_y"]
 
 
 def test_hull_is_a_build():

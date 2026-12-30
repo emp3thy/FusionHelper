@@ -223,11 +223,22 @@ def _stations(spec):
 
 def _posts_table(spec):
     """Each deck post's centre, and the parameters that place it."""
-    return tuple((x, y, "post_aft_x" if x == spec["post_x"][0] else "post_fwd_x", "post_y")
-                 for x, y in hull_geom.posts(spec))
+    return tuple((x, y, "post_%s_x" % end, "post_%s_y" % end)
+                 for (x, y), end in zip(hull_geom.posts(spec), ("aft", "aft", "fwd", "fwd")))
+
+
+def _posts_params(spec):
+    (aft_x, fwd_x), (aft_y, fwd_y) = spec["post_x"], spec["post_y"]
+    return [
+        ("post_aft_x", mm(aft_x), "mm", "aft pair of posts, forward of the stern"),
+        ("post_fwd_x", mm(fwd_x), "mm", "forward pair of posts, forward of the stern"),
+        ("post_aft_y", mm(aft_y), "mm", "aft pair of posts, either side of the centreline"),
+        ("post_fwd_y", mm(fwd_y), "mm", "forward pair of posts, either side of the centreline"),
+    ]
 
 
 def hull_tables(spec):
+    bosses = hull_geom.ctrl_bosses(spec)
     params = [
         ("hull_h", mm(spec["hull_h"]), "mm", "the side's lowest point above the bed"),
         ("side_lean", "%g deg" % spec["side_lean"], "deg", "lean of the sides, inward towards the bottom"),
@@ -236,12 +247,22 @@ def hull_tables(spec):
         ("wl", mm(spec["wl"]), "mm", "waterline: where the hull is cut into its two bodies"),
         ("lid_t", mm(spec["lid_t"]), "mm", "deck lid; its underside rests on the posts"),
         ("post_d", mm(spec["post_d"]), "mm", "deck posts"),
-        ("post_aft_x", mm(spec["post_x"][0]), "mm", "aft pair of posts, forward of the stern"),
-        ("post_fwd_x", mm(spec["post_x"][1]), "mm", "forward pair of posts, forward of the stern"),
-        ("post_y", mm(spec["post_y"]), "mm", "posts either side of the centreline"),
+        *_posts_params(spec),
         ("deck_bore_d", mm(spec["deck_bore_d"]), "mm", "bore for the bolt's head, up from the bed"),
         ("deck_bore_h", mm(spec["deck_bore_h"]), "mm", "height of that bore"),
         ("deck_clear_d", mm(spec["deck_clear_d"]), "mm", "clearance hole for an M3 bolt, on through the post"),
+        ("fit_z", mm(spec["fit_z"]), "mm", "centres of the two transom holes above the bed, on the outer face"),
+        ("cord_hole_d", mm(spec["cord_hole_d"]), "mm", "hole for the mains lead's cable gland"),
+        ("cord_y", mm(spec["cord_y"]), "mm", "that hole's centre; starboard is minus"),
+        ("dial_hole_d", mm(spec["dial_hole_d"]), "mm", "hole for the potentiometer's bush"),
+        ("dial_y", mm(spec["dial_y"]), "mm", "that hole's centre; port is plus"),
+        ("ctrl_z", mm(spec["ctrl_z"]), "mm", "top of the controller board's pillars, the board's underside"),
+        ("ctrl_aft_x", mm(bosses[0][0]), "mm", "aft pair of pillars, forward of the stern"),
+        ("ctrl_fwd_x", mm(bosses[-1][0]), "mm", "forward pair of pillars, forward of the stern"),
+        ("ctrl_y", mm(bosses[0][1]), "mm", "pillars either side of the centreline"),
+        ("ctrl_boss_d", mm(spec["ctrl_boss_d"]), "mm", "pillars"),
+        ("ctrl_pilot_d", mm(spec["ctrl_pilot_d"]), "mm", "pilot hole an M3 bolt taps for itself"),
+        ("ctrl_pilot_l", mm(spec["ctrl_pilot_l"]), "mm", "pilot depth down from the pillar's top"),
     ]
     half = [(round(x, 4) + 0.0, round(y, 4)) for x, y in hull_geom.outline_at(spec, 0.0, n=61)]
     bottom = half + [(x, -y) for x, y in reversed(half[:-1])]
@@ -253,10 +274,17 @@ def hull_tables(spec):
     bore = (r_bore ** 2 * spec["deck_bore_h"]
             + cone * (r_bore ** 2 + r_bore * r_clear + r_clear ** 2) / 3
             + r_clear ** 2 * (lid_z - spec["deck_bore_h"] - cone))
+    holes = hull_geom.transom_holes(spec)
     e = hull_geom.expect(spec)
     expect = {"hull_outer_mm3": round(e["hull_outer_mm3"], 3),
               "posts_mm3": round(n * math.pi * (spec["post_d"] / 2) ** 2 * (lid_z - spec["hull_wall"]), 3),
               "bores_mm3": round(n * math.pi * bore, 3),
+              "ctrl_bosses_mm3": round(hull_geom.boss_volume(spec), 3),
+              "ctrl_pilots_mm3": round(len(bosses) * math.pi * (spec["ctrl_pilot_d"] / 2) ** 2
+                                       * spec["ctrl_pilot_l"], 3),
+              # a teardrop: three quarters of the circle and a square on its radius
+              "transom_holes_mm3": round(spec["hull_wall"] * sum(
+                  (0.75 * math.pi + 1) * (d / 2) ** 2 for _y, _z, d in holes.values()), 3),
               "bbox_mm": tuple(round(v, 4) for v in e["hull_bbox_mm"]),
               "cavity_42_mm": tuple(round(hull_geom.y_on(cavity, x), 4) for x in cavity_x),
               "end_wall_mm": (spec["hull_wall"], spec["hull_wall"])}
@@ -264,15 +292,23 @@ def hull_tables(spec):
         ("BOTTOM", tuple(bottom)),
         ("PROFILE", tuple((round(x, 4), round(z, 4)) for x, z in hull_geom.profile(spec))),
         ("POSTS", _posts_table(spec)),
+        # name, centre (y, z), and the parameters for its y and its diameter
+        ("HOLES", tuple((k, y, z, k + "_y", k + "_hole_d") for k, (y, z, _d) in holes.items())),
+        # a hole's centre above the transom's foot, measured up the face
+        ("HOLE_UP", "( fit_z - %s ) / cos( %.6f deg )"
+         % (mm(hull_geom.transom(spec)[0][1]), hull_geom.transom_lean(spec))),
+        ("BOSSES", tuple((x, y, "ctrl_%s_x" % end, "ctrl_y")
+                         for (x, y), end in zip(bosses, ("aft", "aft", "fwd", "fwd")))),
         ("CAVITY_X", cavity_x),
         # past the sheer's highest point, and past both sides: the profile cuts it
         ("TALL", "hull_h + %s" % mm(spec["sheer_bow"] + 1)),
         ("ACROSS", mm(3 * spec["hull_b"])),
     ]
-    # post_y moves the posts apart symmetrically, which the liveness sweep
-    # cannot see; the hull script steps it and reads the bores back, as the
-    # boom's does for bolt_off.
-    opts = {"max_bodies": 6, "liveness_budget_s": 180, "expect_dead": ("post_y",)}
+    # these move a pair of posts, or the pillars, apart symmetrically, which
+    # the liveness sweep cannot see; the hull script steps each and reads the
+    # bores back, as the boom's does for bolt_off.
+    opts = {"max_bodies": 6, "liveness_budget_s": 300,
+            "expect_dead": ("post_aft_y", "post_fwd_y", "ctrl_y")}
     return params, tables, expect, opts
 
 
@@ -297,9 +333,7 @@ def deck_tables(spec):
         ("wire_u", mm(wire_u), "mm", "wire hole along the sail"),
         ("wire_v", mm(wire_v), "mm", "wire hole through the sail"),
         ("wire_off", mm(spec["wire_off"]), "mm", "wire hole's centre, towards the frame's open side"),
-        ("post_aft_x", mm(spec["post_x"][0]), "mm", "aft pair of posts, forward of the stern"),
-        ("post_fwd_x", mm(spec["post_x"][1]), "mm", "forward pair of posts, forward of the stern"),
-        ("post_y", mm(spec["post_y"]), "mm", "posts either side of the centreline"),
+        *_posts_params(spec),
         ("deck_pilot_d", mm(spec["deck_pilot_d"]), "mm", "pilot hole an M3 bolt taps for itself"),
         ("deck_pilot_l", mm(spec["deck_pilot_l"]), "mm", "pilot depth up from the lid's underside"),
     ]
@@ -341,9 +375,9 @@ def deck_tables(spec):
                         "frame_d / 2 + slot_c", "frame_d / 2 + slot_c")),
         ("WIRE_SIDES", ("wire_u / 2", "wire_u / 2", "wire_v / 2 + wire_off", "wire_v / 2 - wire_off")),
     ]
-    # both move holes apart symmetrically, which the liveness sweep cannot
+    # these move holes apart symmetrically, which the liveness sweep cannot
     # see; the deck script steps them and reads the holes back
-    opts = {"max_bodies": 4, "liveness_budget_s": 300, "expect_dead": ("boom_bolt_off", "post_y")}
+    opts = {"max_bodies": 4, "liveness_budget_s": 300, "expect_dead": ("boom_bolt_off", "post_aft_y", "post_fwd_y")}
     return params, tables, expect, opts
 
 

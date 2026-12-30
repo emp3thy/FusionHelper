@@ -100,3 +100,36 @@ def test_expected_volumes(spec):
     assert 0.5 * 290 * 80 * 46 < e["hull_outer_mm3"] < 290 * 80 * 46
     assert 0.5 * 267 * 75 * 4 < e["lid_mm3"] < 267 * 75 * 4
     assert e["deck_bbox_mm"][2] == pytest.approx(10.0)
+
+
+def test_plug_hole_and_dial_sit_either_side_of_the_transom(spec):
+    t = h.transom_holes(spec)
+    assert t["cord"] == pytest.approx((-9.5, 28.0, 12.5)) and t["dial"] == pytest.approx((10.0, 28.0, 7.2))
+    assert h.check(spec) == []
+    assert any("gland" in m for m in h.check(dict(spec, cord_hole_d=16.0, cord_nut_af=22.0)))   # an M16 nut meets the side wall
+    assert any("dial" in m for m in h.check(dict(spec, dial_y=3.0)))                             # the pot's body meets the gland's nut
+
+
+def test_transom_fittings_keep_between_the_counter_and_the_lid(spec):
+    assert any("gland" in m and "lid" in m for m in h.check(dict(spec, fit_z=34.0)))
+    assert any("gland" in m and "counter" in m for m in h.check(dict(spec, fit_z=25.0)))
+
+
+def test_controller_board_pillars_fit_the_bow(spec):
+    assert h.ctrl_bosses(spec) == pytest.approx([(215.0, 11.0), (215.0, -11.0), (253.0, 11.0), (253.0, -11.0)])
+    assert any("board" in m for m in h.check(dict(spec, ctrl_board=[50, 28])))    # too long: the bow closes in
+    assert any("board" in m for m in h.check(dict(spec, post_x=[28, 224], post_y=[14, 14])))   # the old posts stand in it
+    assert any("board" in m and "stem" in m for m in h.check(dict(spec, ctrl_z=22.0)))
+
+
+def test_pillars_stand_on_the_floor_aft_and_on_the_stem_forward(spec):
+    assert h.inner_floor(spec, 215.0) == pytest.approx(2.0)
+    # square to a 45 degree slope, 2 mm of wall is 2.8 mm of height
+    assert h.inner_floor(spec, 253.0) == pytest.approx(13.0 + 2.83, abs=0.1)
+    aft, fwd = math.pi * 16 * (31 - 2), math.pi * 16 * (31 - h.inner_floor(spec, 253.0))
+    assert h.boss_volume(spec) == pytest.approx(2 * aft + 2 * fwd, rel=0.005)
+
+
+def test_bow_posts_moved_clear_of_the_board(spec):
+    assert h.posts(spec) == pytest.approx([(28.0, 14.0), (28.0, -14.0), (216.0, 21.0), (216.0, -21.0)])
+    assert h.lid_holes(spec)["deck_pilots"] == pytest.approx(h.posts(spec))

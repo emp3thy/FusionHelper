@@ -70,8 +70,8 @@ SPEC = {
     "lid_t": 4.0,
     "lid_fit": 0.3,
     "post_d": 9.0,
-    "post_x": (28.0, 224.0),
-    "post_y": 14.0,
+    "post_x": (28.0, 216.0),
+    "post_y": (14.0, 21.0),
     "deck_bore_d": 6.5,
     "deck_bore_h": 31.0,
     "deck_clear_d": 3.4,
@@ -88,6 +88,20 @@ SPEC = {
     "psu": (167.0, 55.0, 26.0),
     "psu_x": 42.0,
     "plate_t": 3.0,
+    "cord_hole_d": 12.5,
+    "cord_nut_af": 19.0,
+    "cord_y": -9.5,
+    "dial_hole_d": 7.2,
+    "dial_body_d": 17.0,
+    "dial_y": 10.0,
+    "fit_z": 28.0,
+    "ctrl_board": (44.0, 28.0),
+    "ctrl_x": 212.0,
+    "ctrl_z": 31.0,
+    "ctrl_hole_in": 3.0,
+    "ctrl_boss_d": 8.0,
+    "ctrl_pilot_d": 2.6,
+    "ctrl_pilot_l": 8.0,
 }
 # (name, expression, unit, note)
 PARAMS = (
@@ -442,6 +456,14 @@ def prove_symmetric(ctx, name, read_mm):
         raise RuntimeError("%s: what it places did not come back: %s" % (name, restored))
     expect_healthy(ctx)
     print("FH %s live: at %s, stepped 1 mm to %s" % (name, restored, stepped))
+
+
+def prove_posts(ctx, dia):
+    """Each pair of deck posts moves apart with its own spacing. dia is the
+    bore on the posts' centres to read them by."""
+    amid_mm = 5 * (ctx.val("post_aft_x") + ctx.val("post_fwd_x"))
+    for name, fwd in (("post_aft_y", False), ("post_fwd_y", True)):
+        prove_symmetric(ctx, name, lambda: [y for x, y, _top in bores_mm(ctx, dia) if (x > amid_mm) == fwd])
 
 
 def appearance(ctx, lib_name, name, local):

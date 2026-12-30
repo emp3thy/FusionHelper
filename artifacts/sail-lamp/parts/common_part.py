@@ -288,6 +288,14 @@ def prove_symmetric(ctx, name, read_mm):
     print("FH %s live: at %s, stepped 1 mm to %s" % (name, restored, stepped))
 
 
+def prove_posts(ctx, dia):
+    """Each pair of deck posts moves apart with its own spacing. dia is the
+    bore on the posts' centres to read them by."""
+    amid_mm = 5 * (ctx.val("post_aft_x") + ctx.val("post_fwd_x"))
+    for name, fwd in (("post_aft_y", False), ("post_fwd_y", True)):
+        prove_symmetric(ctx, name, lambda: [y for x, y, _top in bores_mm(ctx, dia) if (x > amid_mm) == fwd])
+
+
 def appearance(ctx, lib_name, name, local):
     """The design's copy of a library appearance, or None when this Fusion
     has no such library or appearance: colour is for the eye only."""
