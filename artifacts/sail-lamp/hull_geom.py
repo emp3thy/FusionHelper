@@ -182,7 +182,7 @@ def lid_holes(spec):
             "deck_pilots": posts(spec)}
 
 
-def _y_on(half, x):
+def y_on(half, x):
     """Half width of a sampled outline at x, zero off its ends."""
     for (x0, y0), (x1, y1) in zip(half, half[1:]):
         if x0 <= x <= x1:
@@ -196,7 +196,7 @@ def psu_clearance(spec):
     length, width, height = spec["psu"]
     z = spec["hull_wall"] + spec["plate_t"]
     cavity = outline_at(spec, z, inset=spec["hull_wall"], n=1000)
-    side = min(_y_on(cavity, x) for x in (spec["psu_x"], spec["psu_x"] + length)) - width / 2
+    side = min(y_on(cavity, x) for x in (spec["psu_x"], spec["psu_x"] + length)) - width / 2
     return {"side": side, "top": spec["hull_h"] - spec["lid_t"] - (z + height)}
 
 

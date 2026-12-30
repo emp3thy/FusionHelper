@@ -1,11 +1,11 @@
 """Generate a Fusion authoring script for one part of the sail lamp.
 
-    python artifacts/sail-lamp/make_sail_lamp.py <frame|hat|boom|hull>
+    python artifacts/sail-lamp/make_sail_lamp.py <frame|hat|boom|hull|deck>
         [--t1] [--set key=value ...] [--name NAME] [--out-dir DIR] [--layers-only]
 
 Reads spec.json, applies the T1 test-piece overrides (--t1) and any --set
 overrides, refuses a spec that sail_geom.check() faults (hull_geom.check()
-for the hull), and writes
+for the hull and the deck), and writes
 <NAME>_author.py: generated tables in front of parts/common_part.py and
 parts/<part>_part.py, which hold the hand-written build logic. NAME defaults
 to the part, or t1_<part> with --t1. For the hat it also writes
@@ -28,7 +28,9 @@ sys.path.insert(0, str(HERE))
 import hull_geom  # noqa: E402
 import sail_geom as g  # noqa: E402
 
-PARTS = ("frame", "hat", "boom", "hull")
+PARTS = ("frame", "hat", "boom", "hull", "deck")
+# the module that works a part out, and whose check() can refuse it
+GEOMETRY = {"frame": g, "hat": g, "boom": g, "hull": hull_geom, "deck": hull_geom}
 LAP = "1 mm"          # how far rectangles overlap, so no two edges coincide
 
 
@@ -213,6 +215,18 @@ def boom_tables(spec):
 
 # ---- hull ----------------------------------------------------------------
 
+def _stations(spec):
+    """Where the hull's cavity and the lid are both measured across: the
+    supply's aft end, the mast, the supply's forward end."""
+    return spec["psu_x"], spec["mast_x"], spec["psu_x"] + spec["psu"][0]
+
+
+def _posts_table(spec):
+    """Each deck post's centre, and the parameters that place it."""
+    return tuple((x, y, "post_aft_x" if x == spec["post_x"][0] else "post_fwd_x", "post_y")
+                 for x, y in hull_geom.posts(spec))
+
+
 def hull_tables(spec):
     params = [
         ("hull_h", mm(spec["hull_h"]), "mm", "the side's lowest point above the bed"),
@@ -231,8 +245,7 @@ def hull_tables(spec):
     ]
     half = [(round(x, 4) + 0.0, round(y, 4)) for x, y in hull_geom.outline_at(spec, 0.0, n=61)]
     bottom = half + [(x, -y) for x, y in reversed(half[:-1])]
-    # the supply's aft end, the mast, the supply's forward end
-    cavity_x = (spec["psu_x"], spec["mast_x"], spec["psu_x"] + spec["psu"][0])
+    cavity_x = _stations(spec)
     lid_z = spec["hull_h"] - spec["lid_t"]
     cavity = hull_geom.outline_at(spec, lid_z, inset=spec["hull_wall"], n=1000)
     r_bore, r_clear, n = spec["deck_bore_d"] / 2, spec["deck_clear_d"] / 2, len(hull_geom.posts(spec))
@@ -245,14 +258,12 @@ def hull_tables(spec):
               "posts_mm3": round(n * math.pi * (spec["post_d"] / 2) ** 2 * (lid_z - spec["hull_wall"]), 3),
               "bores_mm3": round(n * math.pi * bore, 3),
               "bbox_mm": tuple(round(v, 4) for v in e["hull_bbox_mm"]),
-              "cavity_42_mm": tuple(round(hull_geom._y_on(cavity, x), 4) for x in cavity_x),
+              "cavity_42_mm": tuple(round(hull_geom.y_on(cavity, x), 4) for x in cavity_x),
               "end_wall_mm": (spec["hull_wall"], spec["hull_wall"])}
     tables = [
         ("BOTTOM", tuple(bottom)),
         ("PROFILE", tuple((round(x, 4), round(z, 4)) for x, z in hull_geom.profile(spec))),
-        # centre, and the parameters that place it
-        ("POSTS", tuple((x, y, "post_aft_x" if x == spec["post_x"][0] else "post_fwd_x", "post_y")
-                        for x, y in hull_geom.posts(spec))),
+        ("POSTS", _posts_table(spec)),
         ("CAVITY_X", cavity_x),
         # past the sheer's highest point, and past both sides: the profile cuts it
         ("TALL", "hull_h + %s" % mm(spec["sheer_bow"] + 1)),
@@ -265,7 +276,79 @@ def hull_tables(spec):
     return params, tables, expect, opts
 
 
-TABLES = {"frame": frame_tables, "hat": hat_tables, "boom": boom_tables, "hull": hull_tables}
+# ---- deck ----------------------------------------------------------------
+
+def deck_tables(spec):
+    wire_u, wire_v = spec["wire_hole"]
+    params = [
+        ("lid_t", mm(spec["lid_t"]), "mm", "the lid's thickness"),
+        ("mast_x", mm(spec["mast_x"]), "mm", "the mast, forward of the stern"),
+        ("yaw", "%g deg" % spec["yaw"], "deg", "the sail's forward end, to starboard of the bow"),
+        ("plinth_l", mm(spec["plinth_l"]), "mm", "plinth length along the sail"),
+        ("plinth_aft", mm(spec["plinth_aft"]), "mm", "how much of that lies aft of the mast"),
+        ("plinth_w", mm(spec["plinth_w"]), "mm", "plinth width"),
+        ("plinth_h", mm(spec["plinth_h"]), "mm", "plinth height above the lid"),
+        ("tenon_w", mm(spec["tenon_w"]), "mm", "the frame's tenon, along the sail"),
+        ("frame_d", mm(spec["frame_d"]), "mm", "the frame's tenon, through the sail"),
+        ("slot_c", mm(spec["slot_c"]), "mm", "slot clearance each side of the tenon"),
+        ("bolt_u", mm(spec["bolt_u"]), "mm", "mast bolt, forward of the mast's centreline"),
+        ("boom_bolt_off", mm(spec["boom_bolt_off"]), "mm", "boom bolts either side of the mast"),
+        ("deck_clear_d", mm(spec["deck_clear_d"]), "mm", "clearance hole for an M3 bolt"),
+        ("wire_u", mm(wire_u), "mm", "wire hole along the sail"),
+        ("wire_v", mm(wire_v), "mm", "wire hole through the sail"),
+        ("wire_off", mm(spec["wire_off"]), "mm", "wire hole's centre, towards the frame's open side"),
+        ("post_aft_x", mm(spec["post_x"][0]), "mm", "aft pair of posts, forward of the stern"),
+        ("post_fwd_x", mm(spec["post_x"][1]), "mm", "forward pair of posts, forward of the stern"),
+        ("post_y", mm(spec["post_y"]), "mm", "posts either side of the centreline"),
+        ("deck_pilot_d", mm(spec["deck_pilot_d"]), "mm", "pilot hole an M3 bolt taps for itself"),
+        ("deck_pilot_l", mm(spec["deck_pilot_l"]), "mm", "pilot depth up from the lid's underside"),
+    ]
+
+    def r4(points):
+        return tuple((round(x, 4), round(y, 4)) for x, y in points)
+
+    def corners(u0, u1, v0, v1):
+        return r4(hull_geom.to_hull(spec, u, v) for u, v in ((u0, v0), (u1, v0), (u1, v1), (u0, v1)))
+
+    half = r4(hull_geom.lid_outline(spec))
+    holes = hull_geom.lid_holes(spec)
+    x_at, lid_t, tall = _stations(spec), spec["lid_t"], spec["lid_t"] + spec["plinth_h"]
+    slot_u, slot_v = spec["tenon_w"] / 2 + spec["slot_c"], spec["frame_d"] / 2 + spec["slot_c"]
+    off = spec["wire_off"]
+    clear, pilot = (math.pi * (spec[k] / 2) ** 2 for k in ("deck_clear_d", "deck_pilot_d"))
+    e = hull_geom.expect(spec)
+    expect = {"lid_mm3": round(e["lid_mm3"], 3),
+              "plinth_mm3": round(e["plinth_mm3"], 3),
+              "slot_mm3": round(4 * slot_u * slot_v * spec["plinth_h"], 3),
+              "mast_bolt_mm3": round(clear * lid_t, 3),
+              "wire_mm3": round(wire_u * wire_v * lid_t, 3),
+              "boom_bolts_mm3": round(len(holes["boom_bolts"]) * clear * tall, 3),
+              "deck_pilots_mm3": round(len(holes["deck_pilots"]) * pilot * spec["deck_pilot_l"], 3),
+              "bbox_mm": tuple(round(v, 4) for v in e["deck_bbox_mm"]),
+              "lid_half_mm": tuple(round(hull_geom.y_on(half, x), 4) for x in x_at),
+              "slot_corners_mm": corners(-slot_u, slot_u, -slot_v, slot_v),
+              "wire_corners_mm": corners(-wire_u / 2, wire_u / 2, -wire_v / 2 - off, wire_v / 2 - off)}
+    tables = [
+        ("LID", half + tuple((x, -y) for x, y in reversed(half))),
+        ("PLINTH", r4(hull_geom.plinth_corners(spec))),
+        ("HOLES", {"mast_bolt": r4([holes["mast_bolt"]])[0], "wire": r4([holes["wire"]])[0],
+                   "boom_bolts": r4(holes["boom_bolts"]), "deck_pilots": r4(holes["deck_pilots"])}),
+        ("POSTS", _posts_table(spec)),
+        ("LID_X", x_at),
+        # how far each side lies from the mast: aft, forward, to starboard, to port
+        ("PLINTH_SIDES", ("plinth_aft", "plinth_l - plinth_aft", "plinth_w / 2", "plinth_w / 2")),
+        ("SLOT_SIDES", ("tenon_w / 2 + slot_c", "tenon_w / 2 + slot_c",
+                        "frame_d / 2 + slot_c", "frame_d / 2 + slot_c")),
+        ("WIRE_SIDES", ("wire_u / 2", "wire_u / 2", "wire_v / 2 + wire_off", "wire_v / 2 - wire_off")),
+    ]
+    # both move holes apart symmetrically, which the liveness sweep cannot
+    # see; the deck script steps them and reads the holes back
+    opts = {"max_bodies": 4, "liveness_budget_s": 300, "expect_dead": ("boom_bolt_off", "post_y")}
+    return params, tables, expect, opts
+
+
+TABLES = {"frame": frame_tables, "hat": hat_tables, "boom": boom_tables, "hull": hull_tables,
+          "deck": deck_tables}
 
 
 # ---- rendering -----------------------------------------------------------
@@ -300,7 +383,7 @@ def render(part, spec, name):
            'Build it in a new, empty Fusion document. The tables below come from\n'
            '%s.py; the build logic after them is parts/common_part.py and\n'
            'parts/%s_part.py, pasted in.\n"""\n'
-           % (part, name, part, "hull_geom" if part == "hull" else "sail_geom", part),
+           % (part, name, part, GEOMETRY[part].__name__, part),
            "FH_ATTEMPT = 1\n",
            "FH_OPTS = %s\n" % _py(opts),
            "INTERFERENCE_ALLOWED = []\n",
@@ -330,6 +413,7 @@ BUILDS = (
     ("t1_hat_08_band8", ["hat", "--t1", "--set", "band_h=8"]),
     ("boom", ["boom"]),
     ("hull", ["hull"]),
+    ("deck", ["deck"]),
 )
 
 
@@ -384,7 +468,7 @@ def main(argv=None):
             return 2
         overrides[pair[0]] = pair[1]
     spec = g.load_spec(a.spec, overrides=overrides)
-    problems = (hull_geom if a.part == "hull" else g).check(spec)
+    problems = GEOMETRY[a.part].check(spec)
     if problems:
         for p in problems:
             print("%s: cannot build: %s" % (name, p))

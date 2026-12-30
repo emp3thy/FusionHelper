@@ -12,7 +12,7 @@ import sail_geom as g  # noqa: E402
 BASE = Path(__file__).with_name("baseline_spec.json")      # the design these tests describe
 
 
-@pytest.mark.parametrize("part", ["frame", "hat", "boom", "hull"])
+@pytest.mark.parametrize("part", ["frame", "hat", "boom", "hull", "deck"])
 def test_generated_script_is_whole(part):
     text = m.render(part, g.load_spec(BASE), part)
     compile(text, part + "_author.py", "exec")
@@ -103,7 +103,8 @@ def test_boom_tables_follow_the_spec():
 
 def test_only_symmetric_spacings_are_exempt_from_the_liveness_sweep():
     # Moving two holes apart symmetrically changes no volume, area, centroid or
-    # box, so the sweep would call bolt_off (and the hull's post_y) dead. Those
+    # box, so the sweep would call these dead: the boom's bolt_off, the hull's
+    # post_y, and in the deck the holes that match both. Those
     # scripts prove them live themselves; every other parameter of every part stays in the sweep.
     def dead(part):
         ns = {}
@@ -113,6 +114,7 @@ def test_only_symmetric_spacings_are_exempt_from_the_liveness_sweep():
         assert "expect_dead" not in ns["FH_OPTS"]
         return tuple(ns["EXPECT_DEAD"])
     assert dead("boom") == ("bolt_off",) and dead("hull") == ("post_y",)
+    assert dead("deck") == ("boom_bolt_off", "post_y")
     assert dead("frame") == () and dead("hat") == ()
 
 
@@ -145,6 +147,57 @@ def test_hull_is_checked_by_its_own_geometry(tmp_path, capsys):
     assert not list(tmp_path.iterdir())
 
 
+def test_deck_tables_follow_the_spec():
+    ns = {}
+    exec(m.render("deck", g.load_spec(BASE), "deck").split("import adsk.core")[0], ns)
+    p = dict((x[0], x[1]) for x in ns["PARAMS"])
+    assert (p["lid_t"], p["plinth_h"], p["yaw"]) == ("4 mm", "6 mm", "12 deg")
+    assert len(ns["LID"]) > 100 and len(ns["PLINTH"]) == 4
+    assert set(ns["HOLES"]) == {"mast_bolt", "wire", "boom_bolts", "deck_pilots"}
+    assert ns["EXPECT"]["bbox_mm"][2] == pytest.approx(10.0)
+
+
+def test_deck_lid_is_the_outline_the_geometry_gives():
+    ns = {}
+    spec = g.load_spec(BASE)
+    exec(m.render("deck", spec, "deck").split("import adsk.core")[0], ns)
+    assert set((x, -y) for x, y in ns["LID"]) == set(ns["LID"])       # both sides
+    assert ns["LID_X"] == (42.0, 145.0, 209.0)                        # the stations the hull measures
+    # 0.3 mm inside the cavity, which is 2 mm inside the outline
+    lid = hg.outline_at(spec, 42.0, inset=2.3, n=2000)
+    for x, half in zip(ns["LID_X"], ns["EXPECT"]["lid_half_mm"]):
+        assert half == pytest.approx(min(lid, key=lambda p: abs(p[0] - x))[1], abs=0.05)
+
+
+def test_deck_holes_are_on_the_right_side_of_the_mast():
+    # the bow is at +x and starboard at -y; the sail's forward end and the
+    # frame's open side both lie to starboard
+    ns = {}
+    exec(m.render("deck", g.load_spec(BASE), "deck").split("import adsk.core")[0], ns)
+    (bx, by), (wx, wy) = ns["HOLES"]["mast_bolt"], ns["HOLES"]["wire"]
+    assert bx > 145 and by < 0
+    assert (wx, wy) == pytest.approx((144.740, -1.223), abs=0.001)
+    aft, fwd = ns["HOLES"]["boom_bolts"]
+    assert aft[1] > 0 > fwd[1] and fwd[0] > aft[0]
+    # all of the wire hole and the mast bolt lie within the slot, so the
+    # tenon stands on the lid round them
+    e = ns["EXPECT"]
+    assert len(e["wire_corners_mm"]) == len(e["slot_corners_mm"]) == 4
+    assert sum(x for x, _ in e["wire_corners_mm"]) / 4 == pytest.approx(wx, abs=0.001)
+    assert sum(y for _, y in e["wire_corners_mm"]) / 4 == pytest.approx(wy, abs=0.001)
+
+
+def test_deck_is_a_build():
+    assert "deck" in dict(m.BUILDS)
+
+
+def test_deck_is_checked_by_its_own_geometry(tmp_path, capsys):
+    # a plinth this long runs off the lid: only hull_geom sees it
+    assert m.main(["deck", "--spec", str(BASE), "--set", "plinth_l=260", "--out-dir", str(tmp_path)]) == 1
+    assert "plinth corner" in capsys.readouterr().out
+    assert not list(tmp_path.iterdir())
+
+
 COMMITTED = [(name, args) for name, args in m.BUILDS if "--layers-only" not in args]
 
 
@@ -163,7 +216,7 @@ def test_committed_script_is_what_the_generator_writes(tmp_path, name, args):
 def test_all_writes_every_script_and_layer_table(tmp_path):
     assert m.main(["all", "--spec", str(BASE), "--out-dir", str(tmp_path)]) == 0
     scripts = sorted(p.name for p in tmp_path.glob("*_author.py"))
-    assert scripts == ["boom_author.py", "frame_author.py", "hat_author.py", "hull_author.py",
+    assert scripts == ["boom_author.py", "deck_author.py", "frame_author.py", "hat_author.py", "hull_author.py",
                        "t1_frame_author.py",
                        "t1_hat_06_author.py", "t1_hat_08_author.py", "t1_hat_08_band8_author.py",
                        "t1_hat_10_author.py"]
