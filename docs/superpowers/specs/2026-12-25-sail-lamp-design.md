@@ -566,6 +566,55 @@ Changes for the sail:
 - One new static effect: white at the foot fading to blue at the top, after
   the sculpture's night lighting (designer's call; drop if unwanted).
 
+### 5.7 Amendment, 2026-12-30: an 11 mm strip seat and a wire groove in each arm
+
+**Status:** proposed, awaiting the owner's approval. Where a figure here
+differs from one elsewhere in this document, this one stands; the rest of the
+text is brought into line when the parts are rebuilt.
+
+**Why.** The owner, looking at the drawn frame: the strip needs a seat 11 mm
+wide (9.5 mm is drawn), and the data wire needs a run of its own from the far
+end of each arm back to the mast, because the strips are daisy-chained. The
+9.5 mm step was sized for a strip 7 mm wide or less with the wire lying beside
+it; an 11 mm seat leaves the wire nowhere to go.
+
+**Approaches.**
+
+| | Approach | Frame depth | Trade-off |
+|---|---|---|---|
+| A | A trough beside the strip, on the open side | 16 mm | Wire reachable with the strip in place; the sail 4 mm thicker, the boom and plinth 4 mm wider |
+| B | A trough cut under the strip's outer edge | 13.5 mm | Sail 1.5 mm thicker; the wire is laid first and covered by the strip |
+| **C** | **A groove along the arm's side face, behind the hat's black band** | **13.5 mm** | **The owner's idea. Sail 1.5 mm thicker, the wire reachable with the strip in place and hidden by the band; the arm and the band grow 1 mm taller to leave material round the groove** |
+
+Chosen by the owner: **C**.
+
+**The design.**
+
+| What | Was | Now | Note |
+|---|---|---|---|
+| Strip seat width (`step_w`) | 9.5 mm | 11 mm | The owner's figure |
+| Frame depth (`frame_d`) | 12 mm | 13.5 mm | The 2.5 mm lip on the closed side stays |
+| Arm and foot rail height (`arm_h`) | 6 mm | 7 mm | 2.5 mm strip step, then 4.5 mm of arm holding the groove |
+| Wire groove | none | 2.0 mm tall, 2.5 mm deep, in the open-side face of every arm and foot rail that carries a strip (20 in all) | 1.25 mm of arm above it and below it. It runs from the mast's wire notch to the arm's tip and is an open pocket in the flat print, so nothing overhangs. Room for two thin wires |
+| Crossing at the tip | none | The wall between the seat and the groove is cut away for the last 5 mm of the arm | The wire drops from the strip's end into the groove there |
+| Hat's dark bands (`band_h`) | 6 mm | 7 mm | Each band covers its arm and the groove; the lit band between two dark ones is 20 mm (was 21) |
+| Mast wire channel and the lid's wire hole | 8 x 9.5 mm | 8 x 11 mm | The channel is as deep as the strip seat |
+| Hat depth (`hat_d`) | 16 mm | 17.5 mm | Same 1.2 mm clearance to the frame each side |
+| Boom and plinth width | 21 mm | 22.5 mm | |
+| Plinth length | 180 mm | 176 mm | 2 mm off each end, to stay 1.5 mm inside the lid's edge; hidden under the boom |
+| Tenon and its slot, across the sail | 12 mm (slot 12.4) | 13.5 mm (slot 13.9) | |
+| Frame, flat | 230 x 307 x 12 mm | 230 x 308 x 13.5 mm | Fits the bed |
+| Hat height; lamp height | 301 mm; 356 mm | 302 mm; 357 mm | |
+| Hull | | unchanged | |
+
+All of these pass the fit rules in `sail_geom.check` and `hull_geom.check`
+(run on 2026-12-30 with the new figures). The frame, the hat, the boom and the
+deck are rebuilt and the whole lamp assembled again. Test T1's pieces follow
+the new figures; any printed before this are superseded.
+
+**Left to the builder:** the groove's exact size once the real wire is in
+hand; the shape of the crossing at the tip.
+
 ## 6. Tests before the full build
 
 - **T1 — two-tier test piece.** A stub of the frame (a length of mast with
@@ -754,3 +803,7 @@ now carry the hat's equivalents.
 | 41 | The owner wants the hull and deck drawn before test T3, accepting a redraw of the hull if T3 fails | Inferred from the owner's request (2026-12-30) | Nothing is lost but the hull's outline |
 | 42 | "One Fusion document" means the five parts as placed solid bodies, one component for each part (the owner asked for the components), with no parameters or drawing history in that document; each part stays editable in its own document | Builder's reading (2026-12-30) | Rebuild the parts inside one document, with all their parameters together |
 | 43 | The supply is the size its datasheet gives, 167 x 55 x 26 mm, with nothing proud at its lower corners; the calculated side clearance of 0.79 mm depends on it | Not checked on a real supply | A thinner wall or a wider hull, and the hull rebuilt |
+| 44 | "Two wire runs" means one groove on each of a tier's two arms, aft and forward of the mast | Inferred from the owner's words (2026-12-30); put to the owner, not yet confirmed | A second groove in each arm, which needs an arm taller again |
+| 45 | The wires that run back along an arm fit a groove 2.0 x 2.5 mm: one or two wires up to about 1.2 mm across their insulation | Not checked; no wire chosen | Change the groove's size; a taller groove needs a taller arm and band |
+| 46 | A 7 mm black band on the hat hides the groove and its wire from the open side | Untested (T1) | Black wire, or a wider band |
+| 47 | The owner's strip lies flat in an 11 mm seat | The owner's figure (2026-12-30); the strip itself is not measured here | Change `step_w`; the frame, hat, boom and deck follow |
