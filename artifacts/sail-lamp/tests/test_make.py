@@ -35,7 +35,7 @@ def test_frame_tables_follow_the_spec():
     assert names[:4] == ["frame_d", "mast_w", "chan_w", "step_w"]
     assert [n for n in names if n.startswith("len_")] == ["len_%02d" % i for i in range(1, 12)]
     assert dict((p[0], p[1]) for p in ns["PARAMS"])["len_11"] == "108.0000 mm"
-    assert ns["EXPECT"]["bbox_mm"] == (230.0, 307.0, 12.0)
+    assert ns["EXPECT"]["bbox_mm"] == (230.0, 308.0, 13.5)
 
 
 def test_t1_frame_has_three_rows_and_no_bolt():
@@ -45,7 +45,7 @@ def test_t1_frame_has_three_rows_and_no_bolt():
     names = [p[0] for p in ns["PARAMS"]]
     assert [n for n in names if n.startswith("len_")] == ["len_09", "len_10", "len_11"]
     assert "pilot_d" not in names
-    assert dict((p[0], p[1]) for p in ns["PARAMS"])["arm_h_b"] == "7.5 mm"
+    assert dict((p[0], p[1]) for p in ns["PARAMS"])["arm_h_b"] == "8.5 mm"
 
 
 def test_generator_refuses_an_unbuildable_spec(tmp_path, capsys):
@@ -58,10 +58,10 @@ def test_hat_tables_follow_the_spec():
     ns = {}
     exec(m.render("hat", g.load_spec(BASE), "hat").split("import adsk.core")[0], ns)
     assert [p[0] for p in ns["PARAMS"]] == ["hat_d", "edge_r", "skin"]
-    assert ns["OUTLINE"][0] == pytest.approx((7.0, 301.0))
-    assert ns["OUTLINE"][-1] == pytest.approx((119.0, 11.0))
-    assert ns["EXPECT"]["bbox_mm"] == (238.0, 16.0, 301.0)
-    assert ns["EXPECT"]["no_overhang_below_mm"] == 281.0
+    assert ns["OUTLINE"][0] == pytest.approx((7.0, 302.0))
+    assert ns["OUTLINE"][-1] == pytest.approx((119.0, 12.0))
+    assert ns["EXPECT"]["bbox_mm"] == (238.0, 17.5, 302.0)
+    assert ns["EXPECT"]["no_overhang_below_mm"] == 282.0
 
 
 def test_hat_carries_its_bands_to_cut_into_bodies():
@@ -70,37 +70,37 @@ def test_hat_carries_its_bands_to_cut_into_bodies():
     ns = {}
     exec(m.render("hat", g.load_spec(BASE), "hat").split("import adsk.core")[0], ns)
     assert tuple(ns["BANDS"]) == tuple(g.band_table(g.load_spec(BASE)))
-    assert ns["BANDS"][0] == (0.0, 11.0, "dark") and ns["BANDS"][-1] == (275.0, 301.0, "dark")
+    assert ns["BANDS"][0] == (0.0, 12.0, "dark") and ns["BANDS"][-1] == (275.0, 302.0, "dark")
     assert ns["FH_OPTS"]["max_bodies"] >= len(ns["BANDS"])
 
 
-def test_the_8_mm_band_slice_is_a_model_of_its_own(tmp_path):
+def test_the_9_mm_band_slice_is_a_model_of_its_own(tmp_path):
     # With the bands in the model, a different band height is a different model.
-    args = dict(m.BUILDS)["t1_hat_08_band8"]
+    args = dict(m.BUILDS)["t1_hat_08_band9"]
     assert "--layers-only" not in args
-    assert m.main(args + ["--spec", str(BASE), "--name", "t1_hat_08_band8", "--out-dir", str(tmp_path)]) == 0
+    assert m.main(args + ["--spec", str(BASE), "--name", "t1_hat_08_band9", "--out-dir", str(tmp_path)]) == 0
     ns = {}
-    exec((tmp_path / "t1_hat_08_band8_author.py").read_text(encoding="utf-8").split("import adsk.core")[0], ns)
-    assert (32.0, 40.0, "dark") in ns["BANDS"]
-    assert ns["BANDS"][-1] == (59.0, 67.0, "dark")
+    exec((tmp_path / "t1_hat_08_band9_author.py").read_text(encoding="utf-8").split("import adsk.core")[0], ns)
+    assert (32.0, 41.0, "dark") in ns["BANDS"]
+    assert ns["BANDS"][-1] == (59.0, 68.0, "dark")
 
 
 def test_hat_slice_and_layer_file(tmp_path):
     assert m.main(["hat", "--spec", str(BASE), "--t1", "--set", "skin=0.6", "--name", "t1_hat_06", "--out-dir", str(tmp_path)]) == 0
     text = (tmp_path / "t1_hat_06_author.py").read_text(encoding="utf-8")
-    assert '("slice_z", "67 mm"' in text and '("skin", "0.6 mm"' in text
+    assert '("slice_z", "68 mm"' in text and '("skin", "0.6 mm"' in text
     import json
     layers = json.loads((tmp_path / "out" / "t1_hat_06_layers.json").read_text(encoding="utf-8"))
-    assert [c["z"] for c in layers["changes"]] == [11.0, 32.0, 38.0, 59.0, 65.0]
+    assert [c["z"] for c in layers["changes"]] == [12.0, 32.0, 39.0, 59.0, 66.0]
 
 
 def test_boom_tables_follow_the_spec():
     ns = {}
     exec(m.render("boom", g.load_spec(BASE), "boom").split("import adsk.core")[0], ns)
     p = dict((x[0], x[1]) for x in ns["PARAMS"])
-    assert (p["boom_l"], p["boom_w"], p["boom_h"]) == ("243 mm", "21 mm", "8 mm")
+    assert (p["boom_l"], p["boom_w"], p["boom_h"]) == ("243 mm", "22.5 mm", "8 mm")
     assert (p["groove_c"], p["groove_d"], p["slot_c"]) == ("0.3 mm", "5 mm", "0.2 mm")
-    assert ns["EXPECT"]["bbox_mm"] == (243.0, 21.0, 8.0)
+    assert ns["EXPECT"]["bbox_mm"] == (243.0, 22.5, 8.0)
     assert ns["EXPECT"]["groove_w_mm"] == pytest.approx(1.4)
 
 
@@ -237,9 +237,9 @@ def test_lamp_tables_place_every_part():
     assert ns["PARAMS"] == () and ns["FH_OPTS"]["liveness"] is False
     assert ns["FH_OPTS"]["max_bodies"] >= len(ns["BODIES"]) and ns["INTERFERENCE_ALLOWED"] == []
     heights = dict((h[0], h[1:]) for h in ns["HEIGHTS"])
-    assert heights["frame_foot"] == ("frame", "low", 46.0) and heights["frame_top"] == ("frame", "high", 353.0)
+    assert heights["frame_foot"] == ("frame", "low", 46.0) and heights["frame_top"] == ("frame", "high", 354.0)
     assert heights["boom_underside"] == ("boom", "low", 52.0) and heights["plinth_top"] == ("deck", "high", 52.0)
-    assert heights["hat_foot"] == ("hat", "low", 55.0) and heights["hat_top"] == ("hat", "high", 356.0)
+    assert heights["hat_foot"] == ("hat", "low", 55.0) and heights["hat_top"] == ("hat", "high", 357.0)
     assert ns["EXPECT"]["bbox_mm"] == pytest.approx(lg.bbox(spec), abs=1e-3)
 
 
@@ -299,10 +299,10 @@ def test_all_writes_every_script_and_layer_table(tmp_path):
     scripts = sorted(p.name for p in tmp_path.glob("*_author.py"))
     assert scripts == ["boom_author.py", "deck_author.py", "frame_author.py", "hat_author.py", "hull_author.py",
                        "lamp_author.py", "t1_frame_author.py",
-                       "t1_hat_06_author.py", "t1_hat_08_author.py", "t1_hat_08_band8_author.py",
+                       "t1_hat_06_author.py", "t1_hat_08_author.py", "t1_hat_08_band9_author.py",
                        "t1_hat_10_author.py"]
     tables = sorted(p.name for p in (tmp_path / "out").glob("*_layers.json"))
-    assert tables == ["hat_layers.json", "t1_hat_06_layers.json", "t1_hat_08_band8_layers.json",
+    assert tables == ["hat_layers.json", "t1_hat_06_layers.json", "t1_hat_08_band9_layers.json",
                       "t1_hat_08_layers.json", "t1_hat_10_layers.json"]
 
 
@@ -322,8 +322,8 @@ def test_layer_height_is_the_slicers_not_always_a_fifth_of_a_millimetre(tmp_path
     args = ["hat", "--spec", str(BASE), "--out-dir", str(tmp_path), "--layers-only"]
     assert m.main(args + ["--layer-h", "0.1"]) == 0
     table = json.loads((tmp_path / "out" / "hat_layers.json").read_text(encoding="utf-8"))
-    assert table["layer_h"] == 0.1 and table["changes"][0] == {"z": 11.0, "to": "lit"}
-    with pytest.raises(ValueError, match="11 mm is not a whole number of 0.12 mm layers"):
+    assert table["layer_h"] == 0.1 and table["changes"][0] == {"z": 12.0, "to": "lit"}
+    with pytest.raises(ValueError, match="32 mm is not a whole number of 0.12 mm layers"):
         m.main(args + ["--layer-h", "0.12"])
 
 

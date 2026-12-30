@@ -33,17 +33,17 @@ def test_hull_stays_and_the_deck_is_lifted(spec):
 def test_hat_stands_in_the_groove_turned_with_the_sail(spec):
     a = math.radians(12)
     assert move(lg.place("hat", spec), (0.0, 0.0, 0.0)) == pytest.approx((145.0, 0.0, 55.0))
-    assert move(lg.place("hat", spec), (100.0, 0.0, 301.0)) == pytest.approx(
-        (145 + 100 * math.cos(a), -100 * math.sin(a), 356.0))
+    assert move(lg.place("hat", spec), (100.0, 0.0, 302.0)) == pytest.approx(
+        (145 + 100 * math.cos(a), -100 * math.sin(a), 357.0))
 
 
 def test_frame_stands_on_the_deck_with_its_open_side_to_starboard(spec):
     a = math.radians(12)
-    assert move(lg.place("frame", spec), (0.0, -307.0, 6.0)) == pytest.approx((145.0, 0.0, 46.0))   # tenon's foot, mid-depth
-    assert move(lg.place("frame", spec), (0.0, 0.0, 6.0))[2] == pytest.approx(353.0)                # mast top, 3 below the hat's
-    open_side = move(lg.place("frame", spec), (0.0, -100.0, 12.0))
-    assert (open_side[0], open_side[1]) == pytest.approx((145 - 6 * math.sin(a), -6 * math.cos(a)))
-    bolt = move(lg.place("frame", spec), (10.0, -307.0, 6.0))
+    assert move(lg.place("frame", spec), (0.0, -308.0, 6.75)) == pytest.approx((145.0, 0.0, 46.0))   # tenon's foot, mid-depth
+    assert move(lg.place("frame", spec), (0.0, 0.0, 6.75))[2] == pytest.approx(354.0)                # mast top, 3 below the hat's
+    open_side = move(lg.place("frame", spec), (0.0, -100.0, 13.5))
+    assert (open_side[0], open_side[1]) == pytest.approx((145 - 6.75 * math.sin(a), -6.75 * math.cos(a)))
+    bolt = move(lg.place("frame", spec), (10.0, -308.0, 6.75))
     assert (bolt[0], bolt[1]) == pytest.approx(h.lid_holes(spec)["mast_bolt"])
 
 
@@ -65,7 +65,7 @@ def test_every_move_is_rigid(spec):
 
 
 def test_lamp_height(spec):
-    assert lg.bbox(spec)[2] == pytest.approx(356.0, abs=0.05)
+    assert lg.bbox(spec)[2] == pytest.approx(357.0, abs=0.05)
 
 
 def test_the_hull_is_longer_and_wider_than_the_turned_sail(spec):
@@ -100,7 +100,7 @@ def test_every_bolt_joins_two_parts_where_they_meet(spec):
     assert [(r[0], r[1], r[4]) for r in rows] == (
         [("hull_under", "deck", 42.0)] * 4 + [("deck", "frame", 46.0)] + [("deck", "boom", 52.0)] * 2)
     assert [r[2:4] for r in rows[:4]] == h.posts(spec)
-    assert rows[4][2:4] == pytest.approx(move(lg.place("frame", spec), (10.0, -307.0, 6.0))[:2])
+    assert rows[4][2:4] == pytest.approx(move(lg.place("frame", spec), (10.0, -308.0, 6.75))[:2])
     assert rows[6][2:4] == pytest.approx(move(lg.place("boom", spec), (60.0, 0.0, 0.0))[:2])
 
 

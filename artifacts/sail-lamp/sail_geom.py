@@ -39,9 +39,10 @@ def load_spec(path=None, overrides=None):
 def t1_overrides():
     """The two-tier test piece: the bottom three crossbars, side B with the
     deeper step in a taller arm, a tenon as long as the boom is tall, and a
-    hat slice cut 2 mm above the third crossbar from the bottom."""
-    return {"first_row": 9, "tenon_l": 8.0, "arm_h_b": 7.5, "step_d_b": 4.0,
-            "slice_v": 62.0, "mast_bolt": False}
+    hat slice cut 2 mm above side A's arm on the third crossbar from the
+    bottom."""
+    return {"first_row": 9, "tenon_l": 8.0, "arm_h_b": 8.5, "step_d_b": 4.0,
+            "slice_v": 63.0, "mast_bolt": False}
 
 
 # ---- the outline ---------------------------------------------------------

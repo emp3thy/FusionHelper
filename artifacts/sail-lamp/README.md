@@ -348,7 +348,7 @@ desk.
 | Frame stub | `out/t1_frame.3mf` | Black PETG HF | Closed side down |
 | Slice, 0.6 mm skin | `out/t1_hat_06.3mf` | Part `_clear` in translucent clear PETG, part `_black` in black PETG HF | Standing on its skirt |
 | Slice, 0.8 mm skin | `out/t1_hat_08.3mf` | As above | Standing |
-| Slice, 0.8 mm skin, 8 mm band | `out/t1_hat_08_band8.3mf` | As above | Standing |
+| Slice, 0.8 mm skin, 9 mm band | `out/t1_hat_08_band9.3mf` | As above | Standing |
 | Slice, 1.0 mm skin | `out/t1_hat_10.3mf` | As above | Standing |
 | Boom | `out/boom.3mf` | Black PETG HF | Underside down |
 
@@ -374,11 +374,11 @@ changes are whole only at 0.1 and 0.2 mm).
 The boom's groove is cut for the 0.8 mm skin. Judge how the slice slides on
 and stands only with the 0.8 mm slice: the 1.0 mm slice has 0.1 mm of room
 on its inside and may bind, the 0.6 mm slice has 0.5 mm and will rattle.
-Side B's arm is 7.5 mm tall, so a 6 mm band leaves 1.5 mm of the arm
-showing above it; judge side B with the 8 mm band table.
+Side B's arm is 8.5 mm tall, so a 7 mm band leaves 1.5 mm of the arm
+showing above it; judge side B with the 9 mm band.
 
 The stub: side A (the -X side as it lies on the bed) has the 2.5 mm strip
-step in a 6 mm arm; side B has the 4 mm step in a 7.5 mm arm. Its tenon is
+step in a 7 mm arm; side B has the 4 mm step in an 8.5 mm arm. Its tenon is
 8 mm, so it sits in the boom with the boom flat on the desk. Fit a 60/m
 offcut and a 144/m offcut of the same LED package, one tier each, and lead
 the wires through the notches into the mast channel.
@@ -389,7 +389,7 @@ length (spec section 6):
 - step depth: 2.5 mm against 4 mm
 - pixel pitch: 60/m against 144/m, and how far neighbouring pixels blend
 - skin thickness: 0.6, 0.8 or 1.0 mm
-- band height: 6 mm against 8 mm, and whether the dark bands are dark enough
+- band height: 7 mm against 9 mm, and whether the dark bands are dark enough
   with light behind them
 - how the layer lines look on a lit face
 - how much light passes between tiers
@@ -402,6 +402,8 @@ length (spec section 6):
 - whether the tiers are bright and even enough with black arms
 - whether the frame prints cleanly without supports
 - whether the wires pass through the notches in the mast wall
+- whether the return wire lies in the groove and drops into it at the arm's tip
+- whether the slice passes over a wired arm without catching the wire
 - whether the slice slides on and off easily, and whether it stands in the
   groove without rocking
 - whether the tenon is a close fit in the slot
@@ -425,9 +427,9 @@ Each result is one value in `spec.json`:
 | Result | Key | Now |
 |---|---|---|
 | 144/m strip chosen | `pitch` | 16.67 (60/m); 6.94 for 144/m |
-| 4 mm step chosen | `step_d` and `step_d_b` to 4.0, `arm_h` and `arm_h_b` to 7.5, and `band_h` to 8.0 so the band covers the taller arm | 2.5 in a 6 mm arm |
+| 4 mm step chosen | `step_d` and `step_d_b` to 4.0, `arm_h` and `arm_h_b` to 8.5, and `band_h` to 9.0 so the band covers the taller arm | 2.5 in a 7 mm arm |
 | Skin | `skin` | 0.8 |
-| Band height | `band_h` | 6.0 |
+| Band height | `band_h` | 7.0 |
 | Wires too tight in the notch | `notch_w` (up to 6.0) | 4.0 deep, as tall as the arm |
 | Slice too tight or loose in the groove | `groove_c` | 0.3 each side |
 | Tenon too tight or loose in the slot | `slot_c`; it also sets the slot in the deck's plinth, so rebuild the deck as well as the boom | 0.2 each side |

@@ -40,10 +40,16 @@ def test_pixels_per_tier(spec):
 
 
 def test_sizes_fit_the_printer(spec):
-    assert g.sail_h(spec) == 296.0
-    assert g.frame_bbox(spec) == (230.0, 307.0, 12.0)
-    assert g.hat_bbox(spec) == (238.0, 16.0, 301.0)
+    assert g.sail_h(spec) == 297.0
+    assert g.frame_bbox(spec) == (230.0, 308.0, 13.5)
+    assert g.hat_bbox(spec) == (238.0, 17.5, 302.0)
     assert g.check(spec) == []
+
+
+def test_strip_seat_is_11_mm_with_the_lip_kept(spec):
+    assert spec["step_w"] == 11.0                             # the owner's figure, 2026-12-30
+    assert spec["frame_d"] - spec["step_w"] == 2.5            # the lip on the closed side
+    assert (spec["hat_d"] - spec["frame_d"]) / 2 - spec["skin"] == pytest.approx(1.2)
 
 
 def test_outline_lean(spec):
@@ -64,22 +70,22 @@ def test_hat_passes_over_the_frame(spec):
 
 def test_outline_points(spec):
     pts = g.outline_pts(spec)
-    assert pts[0] == pytest.approx((7.0, 301.0))
-    assert pts[-1] == pytest.approx((119.0, 11.0))
+    assert pts[0] == pytest.approx((7.0, 302.0))
+    assert pts[-1] == pytest.approx((119.0, 12.0))
     assert all(a[0] < b[0] and a[1] > b[1] for a, b in zip(pts, pts[1:]))
 
 
 def test_band_table(spec):
     t = g.band_table(spec)
     dark = [(a, b) for a, b, c in t if c == "dark"]
-    assert dark == [(0.0, 11.0)] + [(32.0 + 27 * k, 38.0 + 27 * k) for k in range(9)] + [(275.0, 301.0)]
-    assert all(b - a == 21.0 for a, b, c in t if c == "lit")
-    tall = g.band_table(g.load_spec(BASE, overrides={"band_h": 8.0}))
-    assert all(b - a == 19.0 for a, b, c in tall if c == "lit")
+    assert dark == [(0.0, 12.0)] + [(32.0 + 27 * k, 39.0 + 27 * k) for k in range(9)] + [(275.0, 302.0)]
+    assert all(b - a == 20.0 for a, b, c in t if c == "lit")
+    tall = g.band_table(g.load_spec(BASE, overrides={"band_h": 9.0}))
+    assert all(b - a == 18.0 for a, b, c in tall if c == "lit")
 
 
 def test_band_table_refuses_a_height_between_layers(spec):
-    with pytest.raises(ValueError, match="11"):
+    with pytest.raises(ValueError, match="39"):
         g.band_table(spec, layer_h=0.16)
     assert g.band_table(spec, layer_h=0.1)
 
@@ -94,21 +100,21 @@ def test_frame_rects_and_expectations(spec):
     assert len(fr["body"]) == 24          # mast, tenon, 22 arms and foot rails
     assert len(fr["cut"]) == 21           # channel and 20 strip steps
     e = g.expect(spec)
-    assert e["frame_body_mm3"] == pytest.approx(g.rect_union_area(fr["body"]) * 12.0)
-    assert e["frame_cut_mm3"] == pytest.approx(g.rect_union_area(fr["cut"]) * 9.5)
+    assert e["frame_body_mm3"] == pytest.approx(g.rect_union_area(fr["body"]) * 13.5)
+    assert e["frame_cut_mm3"] == pytest.approx(g.rect_union_area(fr["cut"]) * 11.0)
     assert 85_000 < e["hat_shell_mm3"] < 98_000       # the spec's 115 g at 1.27 g/cm3, near enough
 
 
 def test_t1_overrides_make_the_test_piece():
     s = g.load_spec(BASE, overrides=g.t1_overrides())
     assert [r["i"] for r in g.rows(s)] == [9, 10, 11]
-    assert g.frame_bbox(s) == (230.0, 69.5, 12.0)     # 8 tenon + 54 + side B's 7.5 mm arm
-    assert g.hat_bbox(s) == (238.0, 16.0, 67.0)
+    assert g.frame_bbox(s) == (230.0, 70.5, 13.5)     # 8 tenon + 54 + side B's 8.5 mm arm
+    assert g.hat_bbox(s) == (238.0, 17.5, 68.0)
     assert g.check(s) == []
 
 
 @pytest.mark.parametrize("pitch,step,skin,band", list(itertools.product(
-    (16.67, 6.94), ((2.5, 6.0), (4.0, 7.5)), (0.6, 0.8, 1.0), (6.0, 8.0))))
+    (16.67, 6.94), ((2.5, 7.0), (4.0, 8.5)), (0.6, 0.8, 1.0), (7.0, 9.0))))
 def test_every_t1_outcome_is_buildable(pitch, step, skin, band):
     s = g.load_spec(BASE, overrides={"pitch": pitch, "step_d": step[0], "step_d_b": step[0],
                                "arm_h": step[1], "arm_h_b": step[1], "skin": skin, "band_h": band})
@@ -130,13 +136,13 @@ def test_mast_keeps_its_walls_at_every_arm(spec):
     assert len(fr["notch"]) == 20                      # one wire notch per strip
     for u0, v0, u1, v1 in fr["notch"]:
         assert sorted((abs(u0), abs(u1))) == [wall_in, wall_out]
-        assert v1 - v0 == pytest.approx(6.0)      # the arm's whole height: four wires cross here
+        assert v1 - v0 == pytest.approx(7.0)      # the arm's whole height: four wires cross here
     e = g.expect(spec)
-    assert e["frame_notch_mm3"] == pytest.approx(20 * 3.0 * 6.0 * 4.0)
+    assert e["frame_notch_mm3"] == pytest.approx(20 * 3.0 * 7.0 * 4.0)
     stub = g.frame_rects(g.load_spec(BASE, overrides=g.t1_overrides()))["notch"]
-    assert sorted(set(round(v1 - v0, 3) for _u0, v0, _u1, v1 in stub)) == [6.0, 7.5]   # side A, side B
+    assert sorted(set(round(v1 - v0, 3) for _u0, v0, _u1, v1 in stub)) == [7.0, 8.5]   # side A, side B
     assert spec["frame_d"] - spec["notch_w"] >= 8.0    # wall left under each notch
-    assert any("notch" in m for m in g.check(g.load_spec(BASE, overrides={"notch_w": 7.0})))
+    assert any("notch" in m for m in g.check(g.load_spec(BASE, overrides={"notch_w": 8.0})))
 
 
 def test_boom_stage_volumes_add_up(spec):
@@ -145,7 +151,7 @@ def test_boom_stage_volumes_add_up(spec):
     e = g.expect(spec)
     block = spec["boom_l"] * spec["boom_w"] * spec["boom_h"]
     assert e["boom_ends_mm3"] == pytest.approx((4 - 3.141592653589793) * 6.5 ** 2 * 8.0)
-    assert e["boom_slot_mm3"] == pytest.approx(30.4 * 12.4 * 8.0)
+    assert e["boom_slot_mm3"] == pytest.approx(30.4 * 13.9 * 8.0)
     assert e["boom_pilot_mm3"] == pytest.approx(2 * 3.141592653589793 * 1.3 ** 2 * 6.0)
     assert 3200.0 < e["boom_groove_mm3"] < 3600.0      # a 1.4 mm ring about 505 mm round, 5 mm deep
     assert e["boom_mm3"] == pytest.approx(block - e["boom_ends_mm3"] - e["boom_groove_mm3"]

@@ -499,7 +499,7 @@ BUILDS = (
     ("t1_hat_06", ["hat", "--t1", "--set", "skin=0.6"]),
     ("t1_hat_08", ["hat", "--t1"]),
     ("t1_hat_10", ["hat", "--t1", "--set", "skin=1.0"]),
-    ("t1_hat_08_band8", ["hat", "--t1", "--set", "band_h=8"]),
+    ("t1_hat_08_band9", ["hat", "--t1", "--set", "band_h=9"]),
     ("boom", ["boom"]),
     ("hull", ["hull"]),
     ("deck", ["deck"]),

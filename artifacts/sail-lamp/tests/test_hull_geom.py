@@ -60,6 +60,15 @@ def test_lid_drops_into_the_cavity(spec):
     assert max(y for _, y in h.outline_at(spec, 46.0, inset=2.0)) > max(y for _, y in cav42)
 
 
+def test_wire_hole_lies_under_the_mast_channel(spec):
+    # across the sail the channel runs from the frame's open face to step_w in from it
+    along, across = spec["wire_hole"]
+    open_face = -spec["frame_d"] / 2
+    assert along == spec["chan_w"]
+    assert -across / 2 - spec["wire_off"] == pytest.approx(open_face)
+    assert across / 2 - spec["wire_off"] == pytest.approx(open_face + spec["step_w"])
+
+
 def test_lid_ends_clear_the_transom_and_stem_walls(spec):
     xs = [x for x, _ in h.lid_outline(spec)]
     # aft: the 2 mm transom wall where it reaches furthest forward, at the rim
@@ -95,7 +104,7 @@ def test_fits_the_bed(spec):
 
 def test_expected_volumes(spec):
     e = h.expect(spec)
-    assert e["plinth_mm3"] == pytest.approx(180 * 21 * 6)
+    assert e["plinth_mm3"] == pytest.approx(176 * 22.5 * 6)
     # less than the box round it, more than half of it
     assert 0.5 * 290 * 80 * 46 < e["hull_outer_mm3"] < 290 * 80 * 46
     assert 0.5 * 267 * 75 * 4 < e["lid_mm3"] < 267 * 75 * 4
