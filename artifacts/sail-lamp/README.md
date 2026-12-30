@@ -60,13 +60,24 @@ single values are overridden with `--set key=value`.
 
 ![Frame, as it lies on the bed](out/frame_iso.png)
 
-Mast, 20 arms, two foot rails and the tenon in one piece, 230 x 307 x 12 mm,
-120 cm3. Black PETG HF, lying on its back: closed side on the bed, open side up,
-no supports. The wire channel and the strip steps are cut 9.5 mm deep from
-the open side. A step stops at the mast's side, so the mast keeps both its
-3 mm walls from tip to tenon; the strip's four wires (5 V, ground, data in,
-data back) reach the channel through a notch in the wall, 4 mm deep
-(`notch_w`) and as tall as the arm, which leaves 8 mm of wall under it.
+Mast, 20 arms, two foot rails and the tenon in one piece, 230 x 308 x 13.5 mm,
+148 cm3. Black PETG HF, lying on its back: closed side on the bed, open side up,
+no supports. The arms are 7 mm tall. The wire channel and the strip steps are
+cut 11 mm deep from the open side, so each strip has a seat 11 mm wide with a
+2.5 mm lip behind it on the closed side. A step stops at the mast's side, so
+the mast keeps both its 3 mm walls from tip to tenon; the strip's four wires
+(5 V, ground, data in, data back) reach the channel through a notch in the
+wall, 4 mm deep (`notch_w`) and as tall as the arm, which leaves 9.5 mm of
+wall under it.
+
+![Arm tips on side B: the wire groove in the open face, and the wall cut away at the tip](out/frame_groove.png)
+
+Every arm and foot rail that carries a strip (20 in all) has a groove in its
+open face for the return wire, 2.0 mm tall and 2.5 mm deep (`run_h`, `run_d`),
+with 1.25 mm of arm below it and 1.25 mm between it and the seat. It runs from
+the wire notch to the arm's tip. For the last 5 mm of the arm (`run_cross`)
+the wall between seat and groove is cut away, so the wire from the strip's far
+end drops into the groove. The hat's dark band hides it.
 
 ![The foot of the frame: tenon, pilot hole, channel and wire notches](out/frame_foot.png)
 
@@ -79,9 +90,9 @@ In the Fusion document the origin is the centre of the mast's top end and the
 frame hangs below it along -Y. Arm lengths (`len_01` to `len_11`) come from
 the outline: regenerate, do not edit them.
 
-`t1_frame` is the test stub: the bottom three crossbars, 230 x 69.5 x 12 mm,
-an 8 mm tenon and no bolt hole. Side A (-X) has the 2.5 mm step in a 6 mm arm,
-side B (+X) the 4 mm step in a 7.5 mm arm.
+`t1_frame` is the test stub: the bottom three crossbars, 230 x 70.5 x 13.5 mm,
+an 8 mm tenon and no bolt hole. Side A (-X) has the 2.5 mm step in a 7 mm arm,
+side B (+X) the 4 mm step in an 8.5 mm arm. Both sides have the wire groove.
 
 ## The hat
 

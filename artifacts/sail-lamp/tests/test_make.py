@@ -374,3 +374,33 @@ def test_notch_rectangles_cut_only_the_mast_wall(overrides):
         assert lo < hc                                # and opens into the channel
         area += (hm - hc) * 2 * _mm(hy, params)       # the part of it that is wall
     assert area * spec["notch_w"] == pytest.approx(ns["EXPECT"]["frame_notch_mm3"])
+
+
+@pytest.mark.parametrize("overrides", [{}, g.t1_overrides()])
+def test_run_rectangles_cut_the_groove_and_the_wall_at_the_tip(overrides):
+    spec = g.load_spec(BASE, overrides=overrides)
+    ns = {}
+    exec(m.render("frame", spec, "x").split("import adsk.core")[0], ns)
+    names = [p[0] for p in ns["PARAMS"]]
+    assert names[names.index("step_d_b") + 1:][:4] == ["run_h", "run_d", "run_up", "run_cross"]
+    params = {}
+    for name, expr, _unit, _note in ns["PARAMS"]:
+        params[name] = _mm(expr, params)
+
+    def box(r):
+        cx, hx, cy, hy = (_mm(e, params) for e in r)
+        return (cx - hx, cy - hy, cx + hx, cy + hy)
+
+    hm, steps, runs = spec["mast_w"] / 2, [], []
+    for side in "AB":
+        step, run, cross = (ns["%s_%s_RECTS" % (kind, side)] for kind in ("CUT", "RUN", "CROSS"))
+        assert len(run) == len(cross) == len(step)
+        for r, c in zip(run, cross):
+            (x0, _y0, x1, _y1), (cx0, _cy0, cx1, _cy1) = box(r), box(c)
+            assert min(abs(x0), abs(x1)) == pytest.approx(hm)                     # the groove starts at the mast's side
+            assert max(abs(cx0), abs(cx1)) == pytest.approx(max(abs(x0), abs(x1)))    # the crossing is at the tip
+        steps += [box(r) for r in step]
+        runs += [box(r) for r in run + cross]
+    # what these cuts remove that the strip steps had not: the grooves and the walls at the tips
+    removed = g.rect_union_area(steps + runs) - g.rect_union_area(steps)
+    assert removed * spec["run_d"] == pytest.approx(ns["EXPECT"]["frame_run_mm3"])

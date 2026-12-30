@@ -145,6 +145,48 @@ def test_mast_keeps_its_walls_at_every_arm(spec):
     assert any("notch" in m for m in g.check(g.load_spec(BASE, overrides={"notch_w": 8.0})))
 
 
+def test_every_strip_arm_has_a_wire_groove_back_to_the_mast(spec):
+    fr, hm = g.frame_rects(spec), spec["mast_w"] / 2
+    stepped = [r for r in g.rows(spec) if r["stepped"]]
+    grooves = [r for r in fr["run"] if r[3] - r[1] == pytest.approx(2.0)]
+    walls = [r for r in fr["run"] if r[3] - r[1] == pytest.approx(1.25)]
+    assert len(grooves) == len(walls) == 20 and len(fr["run"]) == 40
+    for u0, v0, u1, _v1 in grooves:
+        row = next(r for r in stepped if v0 == pytest.approx(r["v_bot"] + 1.25))
+        # from the mast's side, where the wire notch begins, to the tip
+        assert sorted((abs(u0), abs(u1))) == pytest.approx([hm, hm + row["len"]])
+    for u0, v0, u1, v1 in walls:
+        row = next(r for r in stepped if v0 == pytest.approx(r["v_bot"] + 3.25))
+        assert v1 == pytest.approx(row["v_bot"] + 4.5)             # up to the strip's seat
+        assert abs(u1 - u0) == pytest.approx(5.0)
+        assert max(abs(u0), abs(u1)) == pytest.approx(hm + row["len"])
+    assert spec["run_d"] <= spec["notch_w"]                        # the groove opens into the notch
+    want = 2.5 * sum(2 * (r["len"] * 2.0 + 5.0 * 1.25) for r in stepped)
+    assert g.expect(spec)["frame_run_mm3"] == pytest.approx(want)
+    assert want == pytest.approx(8973.27, abs=0.01)
+
+
+def test_the_test_stub_carries_the_groove_on_both_sides():
+    s = g.load_spec(BASE, overrides=g.t1_overrides())
+    run = g.frame_rects(s)["run"]
+    assert len(run) == 12                                          # three rows, two sides, groove and wall
+    # side B's seat is 4 mm down in an 8.5 mm arm: the same 4.5 mm above the arm's bottom edge
+    tops = sorted(set(round(v1 % 27.0, 3) for u0, _v0, _u1, v1 in run if u0 > 0))     # rows are 27 mm apart
+    assert tops == [3.25, 4.5]
+    assert g.check(s) == []
+
+
+def test_a_groove_that_cannot_be_cut_is_refused():
+    def said(**over):
+        return g.check(g.load_spec(BASE, overrides=over))
+    assert any("groove" in m and "side A" in m for m in said(arm_h=6.0))                  # 0.25 mm left under the seat
+    assert any("groove" in m and "side B" in m for m in said(arm_h_b=7.5, step_d_b=4.0))  # the old test stub
+    assert any("groove" in m and "side" in m for m in said(run_up=1.0, run_h=2.25))       # under 1.2 mm below it
+    assert any("groove" in m and "notch" in m for m in said(run_d=4.5))
+    assert any("groove" in m and "band" in m for m in said(band_h=3.0))
+    assert any("crossing" in m for m in said(run_cross=50.0))                             # the shortest strip arm is 45 mm
+
+
 def test_boom_stage_volumes_add_up(spec):
     # One figure per build stage, so a join or cut that does nothing is caught
     # where it happens and not as a small error in the total.

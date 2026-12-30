@@ -33,6 +33,10 @@ SPEC = {
     "tenon_l": 14.0,
     "tenon_w": 30.0,
     "first_row": 1,
+    "run_h": 2.0,
+    "run_d": 2.5,
+    "run_up": 1.25,
+    "run_cross": 5.0,
     "mast_bolt": True,
     "bolt_u": 10.0,
     "pilot_d": 2.6,
@@ -174,7 +178,7 @@ BOLTS = (
     ("deck", "boom", 203.68885604402834, -12.474701449065561, 52.0),
 )
 EXPECT = {
-    "volume_mm3": {"hull": 92846.5, "deck": 86126.4, "boom": 33964.1, "frame": 119947.5, "hat": 92908.1},
+    "volume_mm3": {"hull": 92846.5, "deck": 86126.4, "boom": 33964.1, "frame": 148074.8, "hat": 92908.1},
     "pieces_mm3": {"hull_topsides": 40252.3, "hull_under": 52593.6},
     "bbox_mm": (290.0, 80.0417, 357.0),
 }

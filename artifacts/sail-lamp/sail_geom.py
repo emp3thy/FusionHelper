@@ -27,6 +27,7 @@ MIN_PILOT_EDGE = 3.0    # pilot hole to the channel and to the tenon's edge
 MIN_LIT = 15.0          # lit band between two dark bands
 CHAN_OVER = 1.0         # wire channel past the first strip step
 MIN_NOTCH_WALL = 6.0    # mast wall left under a wire notch, from the closed side
+MIN_RUN_WALL = 1.2      # arm left below the wire groove, and between it and the strip's seat
 
 
 def load_spec(path=None, overrides=None):
@@ -244,7 +245,9 @@ def frame_rects(spec):
     per arm, which stops at the mast's side. 'notch' is cut only notch_w
     deep and is as tall as the arm: the wires' way through the mast wall
     from each step to the channel. A step cut through the wall at full depth would leave the mast
-    standing on its back lip alone."""
+    standing on its back lip alone. 'run' is cut run_d deep: the return wire's
+    groove along each strip arm, from the mast's side to the arm's tip, and
+    the wall between groove and seat over the last run_cross of the arm."""
     hm = spec["mast_w"] / 2
     body = [(-hm, 0.0, hm, _frame_top(spec)),
             (-spec["tenon_w"] / 2, -spec["tenon_l"], spec["tenon_w"] / 2, 0.0)]
@@ -253,7 +256,7 @@ def frame_rects(spec):
     # so its end never lies along a strip step's edge
     cut = [(-spec["chan_w"] / 2, -spec["tenon_l"], spec["chan_w"] / 2,
             min(first_stepped["v_bot"] + _tall(spec) + CHAN_OVER, _frame_top(spec)))]
-    notch, hc = [], spec["chan_w"] / 2
+    notch, run, hc = [], [], spec["chan_w"] / 2
     for r in rows(spec):
         top_a = r["v_bot"] + spec["arm_h"]
         top_b = r["v_bot"] + spec["arm_h_b"]
@@ -265,7 +268,13 @@ def frame_rects(spec):
             # the arm's whole height: four wires cross here (5 V, ground, data in, data back)
             notch.append((-hm, r["v_bot"], -hc, top_a))
             notch.append((hc, r["v_bot"], hm, top_b))
-    return {"body": body, "cut": cut, "notch": notch}
+            v0, tip = r["v_bot"] + spec["run_up"], hm + r["len"]
+            v1, tip_in = v0 + spec["run_h"], tip - spec["run_cross"]
+            run.append((-tip, v0, -hm, v1))
+            run.append((hm, v0, tip, v1))
+            run.append((-tip, v1, -tip_in, top_a - spec["step_d"]))
+            run.append((tip_in, v1, tip, top_b - spec["step_d_b"]))
+    return {"body": body, "cut": cut, "notch": notch, "run": run}
 
 
 def rect_union_area(rects):
@@ -323,6 +332,7 @@ def expect(spec):
     return {"frame_body_mm3": rect_union_area(fr["body"]) * spec["frame_d"],
             "frame_cut_mm3": rect_union_area(fr["cut"]) * spec["step_w"],
             "frame_notch_mm3": rect_union_area(fr["notch"]) * spec["notch_w"],
+            "frame_run_mm3": rect_union_area(fr["run"]) * spec["run_d"],
             "hat_solid_mm3": hat_solid,
             "hat_shell_mm3": t * surface,
             "boom_ends_mm3": ends, "boom_groove_mm3": groove,
@@ -356,6 +366,17 @@ def check(spec):
     for side, h, s in (("A", spec["arm_h"], spec["step_d"]), ("B", spec["arm_h_b"], spec["step_d_b"])):
         if h - s < MIN_WALL:
             out.append("strip step on side %s leaves under %g mm of arm" % (side, MIN_WALL))
+        if min(spec["run_up"], h - s - spec["run_up"] - spec["run_h"]) < MIN_RUN_WALL:
+            out.append("wire groove on side %s leaves under %g mm of arm above or below it"
+                       % (side, MIN_RUN_WALL))
+    if spec["run_d"] > spec["notch_w"]:
+        out.append("wire groove is deeper than the wire notch it runs into, %g mm" % spec["notch_w"])
+    if spec["run_up"] + spec["run_h"] > spec["band_h"]:
+        out.append("wire groove shows above the hat's dark band, %g mm" % spec["band_h"])
+    shortest = min(r["len"] for r in rows(spec) if r["stepped"])
+    if spec["run_cross"] >= shortest:
+        out.append("wire groove's crossing at the tip is longer than the shortest strip arm, %.1f mm"
+                   % shortest)
     if spec["step_w"] >= spec["frame_d"] - MIN_WALL:
         out.append("strip step leaves under %g mm of lip on the closed side" % MIN_WALL)
     if spec["frame_d"] - spec["notch_w"] < MIN_NOTCH_WALL or spec["notch_w"] > spec["step_w"]:

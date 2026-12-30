@@ -1,19 +1,20 @@
 SUCCESS=True
 --- message ---
-FH frame_body: 182648.54 (want 182648.54, -0.000%)
-FH frame_cut: 61202.66 (want 61202.67, -0.000%)
-FH frame_notch: 1440.00 (want 1440.00, -0.000%)
+FH frame_body: 229740.71 (want 229740.71, -0.000%)
+FH frame_cut: 70954.24 (want 70954.24, -0.000%)
+FH frame_notch: 1680.00 (want 1680.00, +0.000%)
+FH frame_run: 8973.27 (want 8973.27, -0.000%)
 FH frame_pilot: 58.40 (want 58.40, +0.000%)
-FH frame bbox: 230.00 x 307.00 x 12.00 mm
-FH_RESULT {"bbox_mm": [230.0, 307.0, 12.0], "faces": 258, "overhangs": 0, "part": "frame", "volume_mm3": 119947.5}
+FH frame bbox: 230.00 x 308.00 x 13.50 mm
+FH_RESULT {"bbox_mm": [230.0, 308.0, 13.5], "faces": 358, "overhangs": 0, "part": "frame", "volume_mm3": 148074.8}
 FH_CHECK1 {"c":"constraints","s":"pass"}
 FH_CHECK1 {"c":"timeline","s":"pass"}
 FH_CHECK1 {"c":"interference","s":"skip","why":"fewer_than_two_bodies"}
 FH_CHECK1 {"c":"clearance","s":"skip","why":"none_declared"}
-FH_GUARD1 {"restore":{"frame_d":"12 mm","mast_w":"14 mm","chan_w":"8 mm","step_w":"9.5 mm","notch_w":"4 mm","arm_h":"6 mm","arm_h_b":"6 mm","step_d":"2.5 mm","step_d_b":"2.5 mm","tier_pitch":"27 mm","tip_l":"20 mm","top_gap":"3 mm","tenon_l":"14 mm","tenon_w":"30 mm","bolt_u":"10 mm","pilot_d":"2.6 mm","pilot_l":"11 mm","len_01":"25.4822 mm","len_02":"44.9654 mm","len_03":"59.6759 mm","len_04":"71.6683 mm","len_05":"81.6162 mm","len_06":"89.8177 mm","len_07":"96.4223 mm","len_08":"101.5091 mm","len_09":"105.1211 mm","len_10":"107.2811 mm","len_11":"108.0000 mm","head_l":"tip_l - top_gap + arm_h","frame_l":"head_l + 10 * tier_pitch + tenon_l"}}
+FH_GUARD1 {"restore":{"frame_d":"13.5 mm","mast_w":"14 mm","chan_w":"8 mm","step_w":"11 mm","notch_w":"4 mm","arm_h":"7 mm","arm_h_b":"7 mm","step_d":"2.5 mm","step_d_b":"2.5 mm","run_h":"2 mm","run_d":"2.5 mm","run_up":"1.25 mm","run_cross":"5 mm","tier_pitch":"27 mm","tip_l":"20 mm","top_gap":"3 mm","tenon_l":"14 mm","tenon_w":"30 mm","bolt_u":"10 mm","pilot_d":"2.6 mm","pilot_l":"11 mm","len_01":"25.4822 mm","len_02":"44.9654 mm","len_03":"59.6759 mm","len_04":"71.6683 mm","len_05":"81.6162 mm","len_06":"89.8177 mm","len_07":"96.4223 mm","len_08":"101.5091 mm","len_09":"105.1211 mm","len_10":"107.2811 mm","len_11":"108.0000 mm","head_l":"tip_l - top_gap + arm_h","frame_l":"head_l + 10 * tier_pitch + tenon_l"}}
 FH_GUARD1 {"restore":"released"}
 FH_CHECK1 {"c":"liveness","s":"pass"}
-FH_VERDICT1 {"v":1,"status":"pass_partial","attempt":1,"units":"mm","checks":{"constraints":"pass","timeline":"pass","interference":"skip","clearance":"skip","liveness":"pass"},"model":{"bodies":1,"volume_mm3":119947.47,"bbox_mm":[230,307,12],"origin_mm":[-115,-307,0]},"stats":{"timeline":19,"params":30,"sec":36.1},"skipped":{"interference":"fewer_than_two_bodies","clearance":"none_declared"}}
+FH_VERDICT1 {"v":1,"status":"pass_partial","attempt":1,"units":"mm","checks":{"constraints":"pass","timeline":"pass","interference":"skip","clearance":"skip","liveness":"pass"},"model":{"bodies":1,"volume_mm3":148074.79,"bbox_mm":[230,308,13.5],"origin_mm":[-115,-308,0]},"stats":{"timeline":27,"params":34,"sec":95.9},"skipped":{"interference":"fewer_than_two_bodies","clearance":"none_declared"}}
 
 --- error ---
 

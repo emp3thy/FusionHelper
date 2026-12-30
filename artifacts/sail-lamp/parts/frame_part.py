@@ -56,6 +56,18 @@ def run(_context: str):
         f.name = name
     expect_close("frame_notch", solid - mm3(body), EXPECT["frame_notch_mm3"], 0.002)
 
+    # ---- wire runs: the return wire's groove along each strip arm, then the
+    # wall between groove and seat at the tip. Their edges coincide, so
+    # grooves and crossings are separate sketches --------------------------
+    solid = mm3(body)
+    for name, rects in (("frame_run_a", RUN_A_RECTS), ("frame_run_b", RUN_B_RECTS),
+                        ("frame_cross_a", CROSS_A_RECTS), ("frame_cross_b", CROSS_B_RECTS)):
+        adsk.doEvents()
+        sk = rect_sketch(ctx, open_side, name, depth_cm, rects)
+        f = ctx.blind_cut(ctx.all_profiles(sk), "run_d", [body], "open_cut")
+        f.name = name
+    expect_close("frame_run", solid - mm3(body), EXPECT["frame_run_mm3"], 0.002)
+
     # ---- pilot hole for the mast bolt, up from the tenon's foot ----------
     if PILOT is not None:
         foot_y = body.boundingBox.minPoint.y

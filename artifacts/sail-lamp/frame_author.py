@@ -33,6 +33,10 @@ SPEC = {
     "tenon_l": 14.0,
     "tenon_w": 30.0,
     "first_row": 1,
+    "run_h": 2.0,
+    "run_d": 2.5,
+    "run_up": 1.25,
+    "run_cross": 5.0,
     "mast_bolt": True,
     "bolt_u": 10.0,
     "pilot_d": 2.6,
@@ -116,6 +120,10 @@ PARAMS = (
     ("arm_h_b", "7 mm", "mm", "arm height, side B"),
     ("step_d", "2.5 mm", "mm", "strip step depth into the arm's top, side A"),
     ("step_d_b", "2.5 mm", "mm", "strip step depth, side B"),
+    ("run_h", "2 mm", "mm", "wire groove's height up the arm"),
+    ("run_d", "2.5 mm", "mm", "wire groove's depth from the open side"),
+    ("run_up", "1.25 mm", "mm", "arm left under the wire groove"),
+    ("run_cross", "5 mm", "mm", "how much of the arm's tip is open between groove and strip seat"),
     ("tier_pitch", "27 mm", "mm", "arm to arm"),
     ("tip_l", "20 mm", "mm", "hat's outer top above the top arm"),
     ("top_gap", "3 mm", "mm", "mast top below the hat's outer top, clear of the cap"),
@@ -219,6 +227,54 @@ NOTCH_B_RECTS = (
     ("( mast_w / 2 + chan_w / 2 - 1 mm ) / 2", "( mast_w / 2 - chan_w / 2 + 1 mm ) / 2", "0 mm - ( head_l + 9 * tier_pitch - arm_h_b / 2 )", "arm_h_b / 2"),
     ("( mast_w / 2 + chan_w / 2 - 1 mm ) / 2", "( mast_w / 2 - chan_w / 2 + 1 mm ) / 2", "0 mm - ( head_l + 10 * tier_pitch - arm_h_b / 2 )", "arm_h_b / 2"),
 )
+RUN_A_RECTS = (
+    ("0 mm - ( mast_w / 2 + len_02 / 2 )", "len_02 / 2", "0 mm - ( head_l + 1 * tier_pitch - run_up - run_h / 2 )", "run_h / 2"),
+    ("0 mm - ( mast_w / 2 + len_03 / 2 )", "len_03 / 2", "0 mm - ( head_l + 2 * tier_pitch - run_up - run_h / 2 )", "run_h / 2"),
+    ("0 mm - ( mast_w / 2 + len_04 / 2 )", "len_04 / 2", "0 mm - ( head_l + 3 * tier_pitch - run_up - run_h / 2 )", "run_h / 2"),
+    ("0 mm - ( mast_w / 2 + len_05 / 2 )", "len_05 / 2", "0 mm - ( head_l + 4 * tier_pitch - run_up - run_h / 2 )", "run_h / 2"),
+    ("0 mm - ( mast_w / 2 + len_06 / 2 )", "len_06 / 2", "0 mm - ( head_l + 5 * tier_pitch - run_up - run_h / 2 )", "run_h / 2"),
+    ("0 mm - ( mast_w / 2 + len_07 / 2 )", "len_07 / 2", "0 mm - ( head_l + 6 * tier_pitch - run_up - run_h / 2 )", "run_h / 2"),
+    ("0 mm - ( mast_w / 2 + len_08 / 2 )", "len_08 / 2", "0 mm - ( head_l + 7 * tier_pitch - run_up - run_h / 2 )", "run_h / 2"),
+    ("0 mm - ( mast_w / 2 + len_09 / 2 )", "len_09 / 2", "0 mm - ( head_l + 8 * tier_pitch - run_up - run_h / 2 )", "run_h / 2"),
+    ("0 mm - ( mast_w / 2 + len_10 / 2 )", "len_10 / 2", "0 mm - ( head_l + 9 * tier_pitch - run_up - run_h / 2 )", "run_h / 2"),
+    ("0 mm - ( mast_w / 2 + len_11 / 2 )", "len_11 / 2", "0 mm - ( head_l + 10 * tier_pitch - run_up - run_h / 2 )", "run_h / 2"),
+)
+RUN_B_RECTS = (
+    ("mast_w / 2 + len_02 / 2", "len_02 / 2", "0 mm - ( head_l + 1 * tier_pitch - run_up - run_h / 2 )", "run_h / 2"),
+    ("mast_w / 2 + len_03 / 2", "len_03 / 2", "0 mm - ( head_l + 2 * tier_pitch - run_up - run_h / 2 )", "run_h / 2"),
+    ("mast_w / 2 + len_04 / 2", "len_04 / 2", "0 mm - ( head_l + 3 * tier_pitch - run_up - run_h / 2 )", "run_h / 2"),
+    ("mast_w / 2 + len_05 / 2", "len_05 / 2", "0 mm - ( head_l + 4 * tier_pitch - run_up - run_h / 2 )", "run_h / 2"),
+    ("mast_w / 2 + len_06 / 2", "len_06 / 2", "0 mm - ( head_l + 5 * tier_pitch - run_up - run_h / 2 )", "run_h / 2"),
+    ("mast_w / 2 + len_07 / 2", "len_07 / 2", "0 mm - ( head_l + 6 * tier_pitch - run_up - run_h / 2 )", "run_h / 2"),
+    ("mast_w / 2 + len_08 / 2", "len_08 / 2", "0 mm - ( head_l + 7 * tier_pitch - run_up - run_h / 2 )", "run_h / 2"),
+    ("mast_w / 2 + len_09 / 2", "len_09 / 2", "0 mm - ( head_l + 8 * tier_pitch - run_up - run_h / 2 )", "run_h / 2"),
+    ("mast_w / 2 + len_10 / 2", "len_10 / 2", "0 mm - ( head_l + 9 * tier_pitch - run_up - run_h / 2 )", "run_h / 2"),
+    ("mast_w / 2 + len_11 / 2", "len_11 / 2", "0 mm - ( head_l + 10 * tier_pitch - run_up - run_h / 2 )", "run_h / 2"),
+)
+CROSS_A_RECTS = (
+    ("0 mm - ( mast_w / 2 + len_02 - run_cross / 2 )", "run_cross / 2", "0 mm - ( head_l + 1 * tier_pitch - ( arm_h + run_up ) / 2 )", "( arm_h - run_up ) / 2"),
+    ("0 mm - ( mast_w / 2 + len_03 - run_cross / 2 )", "run_cross / 2", "0 mm - ( head_l + 2 * tier_pitch - ( arm_h + run_up ) / 2 )", "( arm_h - run_up ) / 2"),
+    ("0 mm - ( mast_w / 2 + len_04 - run_cross / 2 )", "run_cross / 2", "0 mm - ( head_l + 3 * tier_pitch - ( arm_h + run_up ) / 2 )", "( arm_h - run_up ) / 2"),
+    ("0 mm - ( mast_w / 2 + len_05 - run_cross / 2 )", "run_cross / 2", "0 mm - ( head_l + 4 * tier_pitch - ( arm_h + run_up ) / 2 )", "( arm_h - run_up ) / 2"),
+    ("0 mm - ( mast_w / 2 + len_06 - run_cross / 2 )", "run_cross / 2", "0 mm - ( head_l + 5 * tier_pitch - ( arm_h + run_up ) / 2 )", "( arm_h - run_up ) / 2"),
+    ("0 mm - ( mast_w / 2 + len_07 - run_cross / 2 )", "run_cross / 2", "0 mm - ( head_l + 6 * tier_pitch - ( arm_h + run_up ) / 2 )", "( arm_h - run_up ) / 2"),
+    ("0 mm - ( mast_w / 2 + len_08 - run_cross / 2 )", "run_cross / 2", "0 mm - ( head_l + 7 * tier_pitch - ( arm_h + run_up ) / 2 )", "( arm_h - run_up ) / 2"),
+    ("0 mm - ( mast_w / 2 + len_09 - run_cross / 2 )", "run_cross / 2", "0 mm - ( head_l + 8 * tier_pitch - ( arm_h + run_up ) / 2 )", "( arm_h - run_up ) / 2"),
+    ("0 mm - ( mast_w / 2 + len_10 - run_cross / 2 )", "run_cross / 2", "0 mm - ( head_l + 9 * tier_pitch - ( arm_h + run_up ) / 2 )", "( arm_h - run_up ) / 2"),
+    ("0 mm - ( mast_w / 2 + len_11 - run_cross / 2 )", "run_cross / 2", "0 mm - ( head_l + 10 * tier_pitch - ( arm_h + run_up ) / 2 )", "( arm_h - run_up ) / 2"),
+)
+CROSS_B_RECTS = (
+    ("mast_w / 2 + len_02 - run_cross / 2", "run_cross / 2", "0 mm - ( head_l + 1 * tier_pitch - ( arm_h_b + run_up ) / 2 )", "( arm_h_b - run_up ) / 2"),
+    ("mast_w / 2 + len_03 - run_cross / 2", "run_cross / 2", "0 mm - ( head_l + 2 * tier_pitch - ( arm_h_b + run_up ) / 2 )", "( arm_h_b - run_up ) / 2"),
+    ("mast_w / 2 + len_04 - run_cross / 2", "run_cross / 2", "0 mm - ( head_l + 3 * tier_pitch - ( arm_h_b + run_up ) / 2 )", "( arm_h_b - run_up ) / 2"),
+    ("mast_w / 2 + len_05 - run_cross / 2", "run_cross / 2", "0 mm - ( head_l + 4 * tier_pitch - ( arm_h_b + run_up ) / 2 )", "( arm_h_b - run_up ) / 2"),
+    ("mast_w / 2 + len_06 - run_cross / 2", "run_cross / 2", "0 mm - ( head_l + 5 * tier_pitch - ( arm_h_b + run_up ) / 2 )", "( arm_h_b - run_up ) / 2"),
+    ("mast_w / 2 + len_07 - run_cross / 2", "run_cross / 2", "0 mm - ( head_l + 6 * tier_pitch - ( arm_h_b + run_up ) / 2 )", "( arm_h_b - run_up ) / 2"),
+    ("mast_w / 2 + len_08 - run_cross / 2", "run_cross / 2", "0 mm - ( head_l + 7 * tier_pitch - ( arm_h_b + run_up ) / 2 )", "( arm_h_b - run_up ) / 2"),
+    ("mast_w / 2 + len_09 - run_cross / 2", "run_cross / 2", "0 mm - ( head_l + 8 * tier_pitch - ( arm_h_b + run_up ) / 2 )", "( arm_h_b - run_up ) / 2"),
+    ("mast_w / 2 + len_10 - run_cross / 2", "run_cross / 2", "0 mm - ( head_l + 9 * tier_pitch - ( arm_h_b + run_up ) / 2 )", "( arm_h_b - run_up ) / 2"),
+    ("mast_w / 2 + len_11 - run_cross / 2", "run_cross / 2", "0 mm - ( head_l + 10 * tier_pitch - ( arm_h_b + run_up ) / 2 )", "( arm_h_b - run_up ) / 2"),
+)
 PILOT = {
     "u": "bolt_u",
     "z": "frame_d / 2",
@@ -229,6 +285,7 @@ EXPECT = {
     "frame_body_mm3": 229740.712,
     "frame_cut_mm3": 70954.244,
     "frame_notch_mm3": 1680.0,
+    "frame_run_mm3": 8973.272,
     "bbox_mm": (230.0, 308.0, 13.5),
     "pilot_mm3": 58.402,
 }
@@ -604,6 +661,18 @@ def run(_context: str):
         f = ctx.blind_cut(ctx.all_profiles(sk), "notch_w", [body], "open_cut")
         f.name = name
     expect_close("frame_notch", solid - mm3(body), EXPECT["frame_notch_mm3"], 0.002)
+
+    # ---- wire runs: the return wire's groove along each strip arm, then the
+    # wall between groove and seat at the tip. Their edges coincide, so
+    # grooves and crossings are separate sketches --------------------------
+    solid = mm3(body)
+    for name, rects in (("frame_run_a", RUN_A_RECTS), ("frame_run_b", RUN_B_RECTS),
+                        ("frame_cross_a", CROSS_A_RECTS), ("frame_cross_b", CROSS_B_RECTS)):
+        adsk.doEvents()
+        sk = rect_sketch(ctx, open_side, name, depth_cm, rects)
+        f = ctx.blind_cut(ctx.all_profiles(sk), "run_d", [body], "open_cut")
+        f.name = name
+    expect_close("frame_run", solid - mm3(body), EXPECT["frame_run_mm3"], 0.002)
 
     # ---- pilot hole for the mast bolt, up from the tenon's foot ----------
     if PILOT is not None:

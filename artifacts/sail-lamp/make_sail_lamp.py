@@ -58,6 +58,11 @@ def frame_tables(spec):
         ("arm_h_b", mm(spec["arm_h_b"]), "mm", "arm height, side B"),
         ("step_d", mm(spec["step_d"]), "mm", "strip step depth into the arm's top, side A"),
         ("step_d_b", mm(spec["step_d_b"]), "mm", "strip step depth, side B"),
+        ("run_h", mm(spec["run_h"]), "mm", "wire groove's height up the arm"),
+        ("run_d", mm(spec["run_d"]), "mm", "wire groove's depth from the open side"),
+        ("run_up", mm(spec["run_up"]), "mm", "arm left under the wire groove"),
+        ("run_cross", mm(spec["run_cross"]), "mm",
+         "how much of the arm's tip is open between groove and strip seat"),
         ("tier_pitch", mm(spec["tier_pitch"]), "mm", "arm to arm"),
     ]
     if full:
@@ -96,6 +101,7 @@ def frame_tables(spec):
          "0 mm - ( frame_l - ( tenon_l + %s ) / 2 )" % LAP, "( tenon_l + %s ) / 2" % LAP),
     ]
     arms_a, arms_b, cut_a, cut_b, notch_a, notch_b = [], [], [], [], [], []
+    run_a, run_b, cross_a, cross_b = [], [], [], []
     # a strip step runs from the arm's tip to the mast's side; a notch crosses the mast wall
     scx, shx = "mast_w / 2 + %s / 2", "%s / 2"
     # a notch runs from LAP inside the channel to the mast's side and no further:
@@ -117,6 +123,18 @@ def frame_tables(spec):
             # a notch is as tall as its arm
             notch_a.append(("0 mm - " + ncx, nhx, "0 mm - ( %s - arm_h / 2 )" % d, "arm_h / 2"))
             notch_b.append((ncx, nhx, "0 mm - ( %s - arm_h_b / 2 )" % d, "arm_h_b / 2"))
+            # the wire groove lies along the whole strip step, lower down the arm
+            yr = ("0 mm - ( %s - run_up - run_h / 2 )" % d, "run_h / 2")
+            run_a.append(("0 mm - ( %s )" % (scx % ln), shx % ln) + yr)
+            run_b.append((scx % ln, shx % ln) + yr)
+            # the crossing at the tip is drawn from the groove's lower edge to
+            # the arm's top: groove and step are already cut, so only the wall
+            # between them goes, and no size is a difference that could reach zero
+            xcx, xhx = "mast_w / 2 + %s - run_cross / 2" % ln, "run_cross / 2"
+            cross_a.append(("0 mm - ( %s )" % xcx, xhx,
+                            "0 mm - ( %s - ( arm_h + run_up ) / 2 )" % d, "( arm_h - run_up ) / 2"))
+            cross_b.append((xcx, xhx,
+                            "0 mm - ( %s - ( arm_h_b + run_up ) / 2 )" % d, "( arm_h_b - run_up ) / 2"))
     # the channel runs from the tenon's foot to LAP above the top edge of the first stepped crossbar
     chan_top = "( %s - %s - %s )" % (down(max(first, 2)), tall, LAP)
     cut_spine = [("0 mm", "chan_w / 2",
@@ -126,6 +144,7 @@ def frame_tables(spec):
     expect = {"frame_body_mm3": round(e["frame_body_mm3"], 3),
               "frame_cut_mm3": round(e["frame_cut_mm3"], 3),
               "frame_notch_mm3": round(e["frame_notch_mm3"], 3),
+              "frame_run_mm3": round(e["frame_run_mm3"], 3),
               "bbox_mm": g.frame_bbox(spec)}
     if spec["mast_bolt"]:
         pilot = {"u": "bolt_u", "z": "frame_d / 2", "dia": "pilot_d", "depth": "pilot_l"}
@@ -134,6 +153,8 @@ def frame_tables(spec):
               ("ARMS_B_RECTS", tuple(arms_b)), ("CUT_SPINE_RECTS", tuple(cut_spine)),
               ("CUT_A_RECTS", tuple(cut_a)), ("CUT_B_RECTS", tuple(cut_b)),
               ("NOTCH_A_RECTS", tuple(notch_a)), ("NOTCH_B_RECTS", tuple(notch_b)),
+              ("RUN_A_RECTS", tuple(run_a)), ("RUN_B_RECTS", tuple(run_b)),
+              ("CROSS_A_RECTS", tuple(cross_a)), ("CROSS_B_RECTS", tuple(cross_b)),
               ("PILOT", pilot)]
     opts = {"max_bodies": 4, "liveness_budget_s": 300}
     return params, tables, expect, opts
