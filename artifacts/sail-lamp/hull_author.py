@@ -90,16 +90,16 @@ SPEC = {
     "plate_t": 3.0,
     "cord_hole_d": 12.5,
     "cord_nut_af": 19.0,
-    "cord_y": -9.5,
+    "cord_y": -8.5,
     "dial_hole_d": 7.2,
     "dial_body_d": 17.0,
-    "dial_y": 10.0,
+    "dial_y": 10.75,
     "fit_z": 28.0,
     "ctrl_board": (44.0, 28.0),
     "ctrl_x": 212.0,
     "ctrl_z": 31.0,
     "ctrl_hole_in": 3.0,
-    "ctrl_boss_d": 8.0,
+    "ctrl_boss_d": 7.0,
     "ctrl_pilot_d": 2.6,
     "ctrl_pilot_l": 8.0,
 }
@@ -121,14 +121,14 @@ PARAMS = (
     ("deck_clear_d", "3.4 mm", "mm", "clearance hole for an M3 bolt, on through the post"),
     ("fit_z", "28 mm", "mm", "centres of the two transom holes above the bed, on the outer face"),
     ("cord_hole_d", "12.5 mm", "mm", "hole for the mains lead's cable gland"),
-    ("cord_y", "-9.5 mm", "mm", "that hole's centre; starboard is minus"),
+    ("cord_y", "-8.5 mm", "mm", "that hole's centre; starboard is minus"),
     ("dial_hole_d", "7.2 mm", "mm", "hole for the potentiometer's bush"),
-    ("dial_y", "10 mm", "mm", "that hole's centre; port is plus"),
+    ("dial_y", "10.75 mm", "mm", "that hole's centre; port is plus"),
     ("ctrl_z", "31 mm", "mm", "top of the controller board's pillars, the board's underside"),
     ("ctrl_aft_x", "215 mm", "mm", "aft pair of pillars, forward of the stern"),
     ("ctrl_fwd_x", "253 mm", "mm", "forward pair of pillars, forward of the stern"),
     ("ctrl_y", "11 mm", "mm", "pillars either side of the centreline"),
-    ("ctrl_boss_d", "8 mm", "mm", "pillars"),
+    ("ctrl_boss_d", "7 mm", "mm", "pillars"),
     ("ctrl_pilot_d", "2.6 mm", "mm", "pilot hole an M3 bolt taps for itself"),
     ("ctrl_pilot_l", "8 mm", "mm", "pilot depth down from the pillar's top"),
 )
@@ -411,8 +411,8 @@ POSTS = (
     (216.0, -21.0, "post_fwd_x", "post_fwd_y"),
 )
 HOLES = (
-    ("cord", -9.5, 28.0, "cord_y", "cord_hole_d"),
-    ("dial", 10.0, 28.0, "dial_y", "dial_hole_d"),
+    ("cord", -8.5, 28.0, "cord_y", "cord_hole_d"),
+    ("dial", 10.75, 28.0, "dial_y", "dial_hole_d"),
 )
 HOLE_UP = "( fit_z - 15 mm ) / cos( 13.254661 deg )"
 BOSSES = (
@@ -428,7 +428,7 @@ EXPECT = {
     "hull_outer_mm3": 793892.205,
     "posts_mm3": 10178.76,
     "bores_mm3": 4581.109,
-    "ctrl_bosses_mm3": 4434.108,
+    "ctrl_bosses_mm3": 3395.511,
     "ctrl_pilots_mm3": 169.897,
     "transom_holes_mm3": 349.195,
     "bbox_mm": (290.0, 80.0417, 53.0),

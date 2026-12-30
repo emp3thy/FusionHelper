@@ -104,10 +104,26 @@ def test_expected_volumes(spec):
 
 def test_plug_hole_and_dial_sit_either_side_of_the_transom(spec):
     t = h.transom_holes(spec)
-    assert t["cord"] == pytest.approx((-9.5, 28.0, 12.5)) and t["dial"] == pytest.approx((10.0, 28.0, 7.2))
+    assert t["cord"] == pytest.approx((-8.5, 28.0, 12.5)) and t["dial"] == pytest.approx((10.75, 28.0, 7.2))
     assert h.check(spec) == []
     assert any("gland" in m for m in h.check(dict(spec, cord_hole_d=16.0, cord_nut_af=22.0)))   # an M16 nut meets the side wall
     assert any("dial" in m for m in h.check(dict(spec, dial_y=3.0)))                             # the pot's body meets the gland's nut
+
+
+def test_gland_nut_clears_the_side_where_it_leans_in_below(spec):
+    # at fit_z this position has 1 mm to spare; the nut's lower corner, 5 mm
+    # further down, is in the side
+    assert any("gland" in m and "side" in m for m in h.check(dict(spec, cord_y=-9.5)))
+    c = h.transom_clearance(spec)
+    assert c["gland's nut"] == pytest.approx(0.85, abs=0.03)
+    assert c["dial's body"] == pytest.approx(0.51, abs=0.02)
+    assert c["apart"] == pytest.approx(1.25)
+    assert any("dial" in m and "side" in m for m in h.check(dict(spec, dial_y=11.0)))
+
+
+def test_pillars_stand_clear_of_the_side(spec):
+    assert h.check(spec) == []
+    assert any("pillar" in m for m in h.check(dict(spec, ctrl_boss_d=8.0)))
 
 
 def test_transom_fittings_keep_between_the_counter_and_the_lid(spec):
@@ -126,7 +142,8 @@ def test_pillars_stand_on_the_floor_aft_and_on_the_stem_forward(spec):
     assert h.inner_floor(spec, 215.0) == pytest.approx(2.0)
     # square to a 45 degree slope, 2 mm of wall is 2.8 mm of height
     assert h.inner_floor(spec, 253.0) == pytest.approx(13.0 + 2.83, abs=0.1)
-    aft, fwd = math.pi * 16 * (31 - 2), math.pi * 16 * (31 - h.inner_floor(spec, 253.0))
+    area = math.pi * 3.5 ** 2
+    aft, fwd = area * (31 - 2), area * (31 - h.inner_floor(spec, 253.0))
     assert h.boss_volume(spec) == pytest.approx(2 * aft + 2 * fwd, rel=0.005)
 
 

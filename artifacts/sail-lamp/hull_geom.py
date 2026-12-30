@@ -31,6 +31,7 @@ MIN_LID_EDGE = 1.5               # plinth, post or hole to the lid's edge
 MIN_BOLT_CLEAR = 6.0             # post's side to a boom bolt's centre
 MIN_FIT_SIDE = 0.5               # the gland's nut or the dial's body to the side wall
 MIN_FIT_APART = 1.0              # those two from each other
+MIN_PILLAR_SIDE = 0.5            # a board pillar to the side wall
 MIN_BOARD_SIDE = 0.8             # the controller board's corners to the cavity's side
 MIN_BOARD_UNDER = 5.0            # its underside to the stem's inner slope
 MIN_BOARD_POST = 1.0             # its edge to a deck post
@@ -395,30 +396,44 @@ def _check_lid(spec):
     return out
 
 
-def _check_transom(spec):
-    """Room behind the transom for the gland's nut and the dial's body,
-    across the hull at the height of their centres. The nut counts as
-    cord_nut_af wide and its corners as pointing up and down. There is no room
-    to turn it: it sits with one flat along the side wall, which leans in
-    below, and the gland's body is screwed into it."""
-    out = []
+def _transom_fittings(spec):
+    """What lies against the transom's inner face round each hole's axis, as
+    points (y, z, side), side being the hull's inner half width there. The
+    gland's nut is a hexagon with two flats upright, the dial's body a circle."""
     lean, wall = math.radians(transom_lean(spec)), spec["hull_wall"]
-    z = spec["fit_z"]
-    # the inner face at that height, where the hull is narrowest
-    x = (z - spec["wl"]) * math.tan(lean) + wall / math.cos(lean)
-    side = y_on(outline_at(spec, z, inset=wall, n=1000), x)
-    nut, body = spec["cord_nut_af"] / 2, spec["dial_body_d"] / 2
+    mid = spec["fit_z"] - wall * math.sin(lean)            # the axis is square to the transom
+    corner, body = spec["cord_nut_af"] / math.sqrt(3), spec["dial_body_d"] / 2
+
+    def ring(y, r, n):
+        points = []
+        for k in range(n):
+            a = 2 * math.pi * (k + 0.5) / n
+            z = mid + r * math.sin(a) * math.cos(lean)
+            x = (z - spec["wl"]) * math.tan(lean) + wall / math.cos(lean)
+            points.append((y + r * math.cos(a), z, y_on(outline_at(spec, z, inset=wall, n=300), x)))
+        return points
+
     holes = transom_holes(spec)
-    fittings = (("gland's nut", holes["cord"][0], nut, 2 * nut / math.sqrt(3)),
-                ("dial's body", holes["dial"][0], body, body))
-    lid = spec["hull_h"] - spec["lid_t"]
-    for name, y, half, tall in fittings:
-        room = side - abs(y) - half
-        if room < MIN_FIT_SIDE:
-            out.append("%s is %.2f mm from the side wall, under %g" % (name, room, MIN_FIT_SIDE))
-        # square to the transom, through the wall to its inner face
-        mid = z - wall * math.sin(lean)
-        top, low = mid + tall * math.cos(lean), mid - tall * math.cos(lean)
+    return {"gland's nut": ring(holes["cord"][0], corner, 6), "dial's body": ring(holes["dial"][0], body, 72)}
+
+
+def transom_clearance(spec):
+    """Gap across the hull from each fitting to the side wall, at whichever of
+    its points is nearest, and between the two fittings."""
+    gaps = dict((name, min(side - abs(y) for y, _z, side in points))
+                for name, points in _transom_fittings(spec).items())
+    gaps["apart"] = abs(spec["dial_y"] - spec["cord_y"]) - (spec["cord_nut_af"] + spec["dial_body_d"]) / 2
+    return gaps
+
+
+def _check_transom(spec):
+    out = []
+    lean, wall, lid = math.radians(transom_lean(spec)), spec["hull_wall"], spec["hull_h"] - spec["lid_t"]
+    gaps = transom_clearance(spec)
+    for name, points in _transom_fittings(spec).items():
+        if gaps[name] < MIN_FIT_SIDE:
+            out.append("%s is %.2f mm from the side wall, under %g" % (name, gaps[name], MIN_FIT_SIDE))
+        top, low = max(z for _y, z, _side in points), min(z for _y, z, _side in points)
         if top > lid:
             out.append("%s reaches %.1f mm up, past the lid's underside at %g" % (name, top, lid))
         # the counter's inner face, met where that point of the transom's is
@@ -426,9 +441,30 @@ def _check_transom(spec):
         counter = spec["wl"] * (1 - x_low / COUNTER_X) + wall * math.hypot(1.0, spec["wl"] / COUNTER_X)
         if low < counter:
             out.append("%s reaches %.1f mm down, into the counter at %.1f" % (name, low, counter))
-    apart = abs(holes["dial"][0] - holes["cord"][0]) - nut - body
-    if apart < MIN_FIT_APART:
-        out.append("dial's body is %.2f mm from the gland's nut, under %g" % (apart, MIN_FIT_APART))
+    if gaps["apart"] < MIN_FIT_APART:
+        out.append("dial's body is %.2f mm from the gland's nut, under %g" % (gaps["apart"], MIN_FIT_APART))
+    return out
+
+
+def pillar_clearance(spec, x, y):
+    """Gap from a pillar's side to the hull's side wall. The wall leans out
+    going up, so it is nearest at the pillar's foot; every point of the foot
+    on that side is tried, at the height where it stands."""
+    r, near = spec["ctrl_boss_d"] / 2, math.inf
+    for k in range(37):
+        a = math.pi * k / 36
+        px, py = x + r * math.cos(a), abs(y) + r * math.sin(a)
+        cavity = _closed(outline_at(spec, inner_floor(spec, px), inset=spec["hull_wall"], n=200))
+        near = min(near, _edge_room(cavity, (px, py)))
+    return near
+
+
+def _check_pillars(spec):
+    out = []
+    for x, y in ctrl_bosses(spec):
+        room = pillar_clearance(spec, x, y)
+        if room < MIN_PILLAR_SIDE:
+            out.append("pillar at (%g, %g) is %.2f mm from the side wall, under %g" % (x, y, room, MIN_PILLAR_SIDE))
     return out
 
 
@@ -460,7 +496,7 @@ def check(spec):
                    % (gap["side"], MIN_PSU_SIDE))
     if gap["top"] < MIN_PSU_TOP:
         out.append("supply is %.1f mm under the lid, under %g" % (gap["top"], MIN_PSU_TOP))
-    out += _check_lid(spec) + _check_transom(spec) + _check_board(spec)
+    out += _check_lid(spec) + _check_transom(spec) + _check_board(spec) + _check_pillars(spec)
     if spec["hull_l"] > MAX_HULL_L:
         out.append("hull is %g mm long, more than the %g the bed takes" % (spec["hull_l"], MAX_HULL_L))
     return out
