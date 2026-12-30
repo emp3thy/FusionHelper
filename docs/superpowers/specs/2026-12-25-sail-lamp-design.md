@@ -1,7 +1,7 @@
 # Sail Lamp — design
 
 **Date:** 2026-12-25
-**Status:** Approved by the owner on 2026-12-28 ("I'm happy with the design"). Nothing built. Revised 2026-12-27 and 28: the sail is one piece, a "hat" that lowers over the wired frame, in place of two shells and loose panels. Section 8 lists the designer's calls, including two proposals the owner did not answer separately, which stand as written.
+**Status:** Approved by the owner on 2026-12-28 ("I'm happy with the design"). All five printed parts and the assembled lamp are drawn in Fusion (2026-12-30, `artifacts/sail-lamp/README.md`); nothing is printed. Revised 2026-12-27 and 28: the sail is one piece, a "hat" that lowers over the wired frame, in place of two shells and loose panels. Section 8 lists the designer's calls, including two proposals the owner did not answer separately, which stand as written.
 **Scope:** CAD (this repo), electronics, firmware mapping (`pixelatedleds` repo)
 
 ## 1. Intent
@@ -376,7 +376,7 @@ what the change means for the light is in section 5.3.
      its resistor, and the capacitor. The hull narrows towards the keel in
      the bow, so the board sits on a shelf near deck level.
    - 5 V and ground: a short pair from the supply's forward terminals to the
-     board, and a heavier pair back over the top of the supply (14 mm of
+     board, and a heavier pair back over the top of the supply (11 mm of
      room under the deck) to the foot of the mast and up it.
    - Data: from the level shifter, beside that pair, up the mast.
    - Knob lead: three thin wires from the stern along the side of the supply
@@ -391,23 +391,27 @@ what the change means for the light is in section 5.3.
    | Call | Value |
    |---|---|
    | Sides | One lean of 5.6 degrees, inward towards the bottom, in place of the design page's four-point section; a 45 degree chamfer 2.5 mm tall along the bottom edge of the two sides |
-   | Wall and floor | 2.0 mm. The supply's lower corners clear the walls by 0.79 mm aft and 0.82 mm forward, measured across the hull |
+   | Wall and floor | 2.0 mm. By calculation the supply's lower corners clear the walls by 0.79 mm aft and 0.82 mm forward, straight across the hull |
    | Waterline | The hull is cut into two bodies 15 mm up, `hull_under` and `hull_topsides`, both white for now; the slicer can give the lower one another filament |
    | Deck lid | 4 mm thick, its top at 46 mm, 0.3 mm inside the hull on each side; it rests on four posts, with no ledge. The gap to the transom is about 1.0 mm at deck level, because the transom leans forward and the lid drops straight in |
    | Deck posts | Four, 9 mm across: 28 mm from the stern, 14 mm either side of the centreline, and 216 mm from the stern, 21 mm either side |
-   | Deck bolts | M3 x 14 from under the hull, tapping 2.6 mm pilots 3.4 mm deep in the lid, in place of threaded inserts |
+   | Deck bolts | M3 x 14 from under the hull, tapping 2.6 mm pilots 3.4 mm deep in the lid, in place of threaded inserts. The head's bore is 6.5 mm across and 30.5 mm high, then a 45 degree cone. By calculation a 5.5 mm head seats on the cone at 31 mm and the bolt's tip stops at 45 mm: 3 mm into the pilot, 0.4 mm short of its end and 1.0 mm below the deck |
    | Mast and sail | The mast stands 145 mm from the stern. The end of the frame with the mast bolt is the sail's forward end and points to starboard of the bow, so the frame's open side faces starboard |
    | Holes under the mast | The tenon slot, 30.4 x 12.4 mm, goes through the plinth only and the tenon stands on the lid; through the lid, a 3.4 mm hole for the mast bolt and an 8 x 9.5 mm hole for the wires |
    | Boom bolts | Two, M3 x 14, through lid and plinth, 60 mm either side of the mast along the sail |
    | Plug cable | A 12.5 mm hole for a PG7 gland, on the starboard side of the transom, 8.5 mm off the centreline and 28 mm up |
-   | Dial | A 7.2 mm hole for a 16 mm potentiometer with an M7 bush, on the port side, 10.75 mm off the centreline and 28 mm up. The transom is about 40 mm wide inside, so this gland and this pot are about the limit |
+   | Dial | A 7.0 mm hole (the size the owner gave on 2026-12-30) for a 16 mm potentiometer with an M7 bush, on the port side, 10.75 mm off the centreline and 28 mm up. The transom is about 40 mm wide inside, so this gland and this pot are about the limit |
    | Transom holes | Teardrops, closing to a point above at 45 degrees, so they print without supports; the gland's flange and the dial's washer cover the point |
    | Controller board | A stripboard 44 x 28 mm, its aft edge 212 mm from the stern, on four pillars 7 mm across with their tops 31 mm up, held by M3 bolts tapping 2.6 mm pilots, in place of a shelf near deck level. The Teensy 4.0 has no mounting holes, so the board that carries it is what bolts down |
 
-   The gland, potentiometer and board sizes are defaults the owner has not
-   yet confirmed. The five parts were then put together in one Fusion
+   The owner gave the dial's hole as 7 mm on 2026-12-30. The sizes of the
+   gland, the potentiometer's body and the board are defaults the owner has
+   not yet confirmed. The five parts were then put together in one Fusion
    document (owner's request): 290 x 80 x 356 mm, with no two bodies
-   overlapping. Details are in `artifacts/sail-lamp/README.md`.
+   overlapping. Each part is a component of its own there (owner's request):
+   `hull`, `deck`, `boom`, `frame` and `hat`. The boom's forward end passes
+   0.80 mm above the hull's side at the starboard bow, measured in that
+   document. Details are in `artifacts/sail-lamp/README.md`.
 
 ### 5.3 Light path
 
@@ -600,8 +604,10 @@ Changes for the sail:
   the peak is closed.
 - The boom's groove and its fit to the hat's skirt; how many
   bolts hold the boom to the plinth.
-- The length of each M3 bolt, and whether it cuts its own thread or goes
-  into an insert.
+- Whether each M3 bolt cuts its own thread, as drawn, or goes into an insert.
+  The lengths are worked out in "Fixings and assembly" in
+  `artifacts/sail-lamp/README.md`; the deck bolts are M3 x 14, their heads
+  seating 31 mm up in bores 30.5 mm high.
 - In the base, after test T3 and with the parts in hand (the rest of the base
   was decided on 2026-12-30, section 5.2 part 4): the fuse holder; the earth
   bond to the supply's case; the vents; the aluminium plate and how it and the
@@ -611,6 +617,13 @@ Changes for the sail:
   about 53 mm wide at the supply's ends, or bevelled, to clear the chamfer
   inside the hull. If T3 fails, the hull is redrawn for the squarer fallback
   supply; the deck's plinth and holes carry over.
+- Whether to move the stern posts outboard, to about 19.5 mm either side. They
+  stand 14 mm either side, in line with the fittings: by calculation a 6.5 mm
+  mains lead overlaps the starboard post by 2.25 mm, 18.4 mm in from the
+  transom's inner face, so its sheath must end at the gland and the three cores
+  go round the post; the port post stands behind the potentiometer. Moving them
+  rebuilds the hull and the deck, so it is decided with the gland and the fuse
+  holder in hand.
 - How the waterline is made: two filaments (the hull is already two bodies,
   cut at the waterline) or paint. Both bodies are white for now.
 - Whether a small USB socket in the hull is worth adding, so that new
@@ -671,9 +684,12 @@ Builder's calls made while planning the build (2026-12-28) are listed in
 tips 4 mm inside the outline, the mast 3 mm short of the hat's top, the
 wire channel and strip steps cut from the open side with a notch through
 the mast wall at each strip, a 30 mm tenon, self-tapping M3 bolts, the fits of the groove and the
-slot, and colour changes set by layer height in the slicer. That plan
-covers the frame, the hat, the boom and the T1 pieces. The base waits for
-test T3 and has its own plan, as does the firmware.
+slot, and colour changes set by layer height in the slicer (since 2026-12-30
+the bands are cut into the hat's model as bodies of their own). That plan
+covers the frame, the hat, the boom and the T1 pieces. The base was drawn
+before test T3, at the owner's request, from its own plan
+(`docs/superpowers/plans/2026-12-30-sail-lamp-base.md`); the firmware's plan
+is still to be written.
 
 A reviewer read an earlier version of this document as a builder would, and
 three faults were corrected then. Two still apply:
@@ -722,7 +738,7 @@ now carry the hat's equivalents.
 | 25 | The top of the hat closes without supports: about the top 15 mm of the outline leans past 45 degrees, closing as short bridges between the two faces, and ends in a flat cap about 14 x 8 mm | Untested | Leave a small hole closed by a printed cap, or blunt the peak |
 | 26 | Fine horizontal layer lines on the lit faces are acceptable in place of the flat-on-the-bed finish | Told to the owner as the cost of the hat before they chose it; not seen on a print | The hat in two halves printed flat on the bed |
 | 27 | A boom on a 180 mm plinth holds the frame and hat steady when the lamp is knocked or moved | Designer's judgement; untested | A longer plinth, or pegs from the boom into the deck |
-| 28 | A deck lid 290 x 80 mm with the plinth printed on it stays flat enough to seat on its ledge, and four M3 bolts from under the hull hold it and the mast firmly | Untested | Ribs under the lid, or more bolts |
+| 28 | A deck lid 266.5 x 74.6 mm with the plinth printed on it stays flat enough to seat on its four posts, and four M3 bolts from under the hull hold it and the mast firmly | Untested | Ribs under the lid, or more bolts |
 | 29 | One M3 bolt into the foot of the mast, with the foot rails seated on the boom, holds the frame steady and still lets it come out | Untested | A second bolt through the side of the plinth, or glue and a frame that stays on the deck |
 | 30 | "Off" as the pattern knob's first position is enough; the lamp needs no mains switch and no brightness control | Proposed three times and not answered separately; the owner approved the design with it written in (2026-12-28) | A switch or a second knob on the transom, which changes the stern |
 | 31 | "M3 bolts under the deck so are invisible" covers the deck-to-hull bolts, which therefore go in from the underside of the hull | Designer's reading, put to the owner and not answered separately; the owner approved the design with it written in (2026-12-28) | Screws down through the deck into bosses in the hull, which show on the deck |
@@ -734,5 +750,7 @@ now carry the hat's equivalents.
 | 37 | Four posts hold a 4 mm lid flat and steady under the sail | Untested | Two more rests amidships beside the supply, or ribs under the lid |
 | 38 | An M3 bolt tapping 3 mm of PETG holds the lid | Untested | Heat-set inserts: one diameter in `spec.json` |
 | 39 | The frame's end with the mast bolt is the sail's forward end, so the frame's open side faces starboard | Builder's call | Mirror `bolt_u` and `wire_off` in the deck |
-| 40 | A PG7 gland, a 16 mm potentiometer with an M7 bush and a 44 x 28 mm board are what the owner will fit | Builder's defaults; the owner was asked and has not yet answered (2026-12-30) | Change the numbers in `spec.json` and rebuild the hull |
+| 40 | A PG7 gland, a 16 mm potentiometer with an M7 bush and a 44 x 28 mm board are what the owner will fit | The owner gave the potentiometer's hole as 7 mm (2026-12-30). The rest are builder's defaults; the owner was asked and has not yet answered | Change the numbers in `spec.json` and rebuild the hull |
 | 41 | The owner wants the hull and deck drawn before test T3, accepting a redraw of the hull if T3 fails | Inferred from the owner's request (2026-12-30) | Nothing is lost but the hull's outline |
+| 42 | "One Fusion document" means the five parts as placed solid bodies, one component for each part (the owner asked for the components), with no parameters or drawing history in that document; each part stays editable in its own document | Builder's reading (2026-12-30) | Rebuild the parts inside one document, with all their parameters together |
+| 43 | The supply is the size its datasheet gives, 167 x 55 x 26 mm, with nothing proud at its lower corners; the calculated side clearance of 0.79 mm depends on it | Not checked on a real supply | A thinner wall or a wider hull, and the hull rebuilt |

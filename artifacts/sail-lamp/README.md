@@ -26,7 +26,7 @@ spec.json -> *_geom.py ---> make_sail_lamp.py -> <name>_author.py -> bundle -> g
 | `spec.json` | Every number of the design. Change it here |
 | `sail_geom.py` | Pure geometry: the outline, the rows of arms, pixel counts, clearances, the colour-change table, closed-form volumes, and `check()`, which says why a spec cannot be built |
 | `hull_geom.py` | The same for the base: the hull's lines, the lid, posts, plinth, holes and board pillars, the supply's clearances, and its own `check()` |
-| `lamp_geom.py` | Where each part sits in the assembled lamp: one rigid move per part, the bodies' names and colours, the bolts |
+| `lamp_geom.py` | Where each part sits in the assembled lamp: one rigid move per part, the component each part becomes, the bodies' names and colours, the bolts |
 | `make_sail_lamp.py` | Writes `<name>_author.py` for one part, or for the whole lamp. Refuses a spec that `check()` faults |
 | `parts/` | Hand-written build logic. Edit these, never a generated `*_author.py` |
 | `tools/session.py` | Probe Fusion, open a new document, run a bundle, take a render, list the open documents, close a superseded build |
@@ -151,12 +151,15 @@ feet of the two forward board pillars stand partly on each body.
 Four posts, 9 mm across, rise from the floor to 42 mm and carry the lid: two
 at 28 mm from the stern, 14 mm either side of the centreline, and two at
 216 mm, 21 mm either side. An M3 x 14 bolt goes up each one from under the
-hull (a 6.5 mm bore to 31 mm for the head, a 45 degree cone, then 3.4 mm) and
-taps a 2.6 mm pilot hole, 3.4 mm deep, in the underside of the lid.
+hull (a 6.5 mm bore to 30.5 mm for the head, a 45 degree cone, then 3.4 mm)
+and taps a 2.6 mm pilot hole, 3.4 mm deep, in the underside of the lid. By
+calculation a 5.5 mm cap head stops part-way up the cone, 31 mm up, and the
+bolt's tip at 45 mm: 3 mm into the pilot, 0.4 mm short of its end.
 
 The supply (167 x 55 x 26 mm) has its bay between 42 and 209 mm from the
-stern, on a 3 mm plate. Its lower corners clear the leaning walls by 0.79 mm
-aft and 0.82 mm forward, measured across the hull, with 11 mm under the lid.
+stern, on a 3 mm plate. By calculation its lower corners clear the leaning
+walls by 0.79 mm aft and 0.82 mm forward, straight across the hull, with 11 mm
+under the lid.
 By calculation, a 3 mm plate must be about 53 mm wide at the supply's ends,
 or bevelled: one the full 55 mm wide would foul the chamfer inside the hull.
 
@@ -164,14 +167,15 @@ or bevelled: one the full 55 mm wide would foul the chamfer inside the hull.
 
 ![The transom: dial hole to port, plug hole to starboard](out/hull_stern.png)
 
-The owner asked for these three on 2026-12-30. The sizes are defaults until
-the owner confirms the gland, the potentiometer and the board; each is one
-number in `spec.json`.
+The owner asked for these three on 2026-12-30, and gave the dial's hole as
+7 mm the same day. The other sizes are defaults until the owner confirms the
+gland, the potentiometer's body and the board; each is one number in
+`spec.json`.
 
 | Fitting | Default | Keys |
 |---|---|---|
 | Plug cable | 12.5 mm hole for a PG7 cable gland (a lead up to about 6.5 mm across), starboard side of the transom, 8.5 mm off the centreline, 28 mm up | `cord_hole_d`, `cord_y`, `fit_z`, `cord_nut_af` |
-| Dial | 7.2 mm hole for a 16 mm potentiometer with an M7 bush, port side, 10.75 mm off the centreline, 28 mm up | `dial_hole_d`, `dial_y`, `dial_body_d` |
+| Dial | 7.0 mm hole (the owner's size) for a 16 mm potentiometer with an M7 bush, port side, 10.75 mm off the centreline, 28 mm up | `dial_hole_d`, `dial_y`, `dial_body_d` |
 | Controller board | Four pillars 7 mm across with 2.6 mm pilots 8 mm deep for M3 bolts, tops 31 mm up, for a stripboard 44 x 28 mm with holes 3 mm in from each corner | `ctrl_board`, `ctrl_x`, `ctrl_z`, `ctrl_hole_in`, `ctrl_boss_d`, `ctrl_pilot_d`, `ctrl_pilot_l` |
 
 - The Teensy 4.0 has no mounting holes, so the board that carries it (with
@@ -186,8 +190,26 @@ number in `spec.json`.
   clears the port side by 0.51 mm, and the two are 1.25 mm apart. The 0.51 mm
   is the tightest clearance in the base: try the real pot before a full
   print. An M16 gland's nut does not fit beside the dial.
+- A printed hole usually comes out slightly under size: if the pot's bush is
+  tight, run a 7 mm drill through the hole.
 - There is no hole for the pot's anti-turn tab: snip the tab, or add one.
 - Outside, a knob wider than about 20 mm overlaps the gland's flange.
+- The PG7 gland grips a lead of 6.5 mm or less. The lamp needs a three-core
+  lead with an earth, and common three-core flex is that thick or thicker.
+  Measure the lead before printing the hull: choose one that fits, or change
+  the gland's sizes in `spec.json` (`cord_hole_d`, `cord_nut_af`).
+- The mains lead cannot run straight in: the starboard stern post stands in
+  its way. By calculation a 6.5 mm lead runs 5.25 to 11.75 mm off the
+  centreline and the post 9.5 to 18.5 mm, so they overlap by 2.25 mm. The
+  post's near side is 18.4 mm in from the transom's inner face, and the
+  gland's nut and thread take up part of that. End the lead's sheath at the
+  gland and take the three cores round the post.
+- The port stern post stands behind the pot in the same way: the pot's body
+  runs 2.25 to 19.25 mm off the centreline. The pot, its tags and its wires
+  have the same 18.4 mm, so check their depth against that.
+- The posts have been left where they are for now. Moving the stern pair out
+  to about 19.5 mm either side would clear the lead, but means rebuilding the
+  hull and the deck; decide it with the gland and the fuse holder in hand.
 
 ## The deck
 
@@ -206,6 +228,11 @@ its forward end to starboard of the bow.
   1.25 mm towards the frame's open side, which faces starboard.
 - Through both: two 3.4 mm holes for the boom bolts (M3 x 14), 60 mm either
   side of the mast along the sail.
+- In the lid's underside: the four pilot holes for the deck bolts, 3.4 mm
+  deep, which leaves 0.6 mm of lid above each. The starboard bow one is under
+  the plinth; the port bow one and the two at the stern are under open deck.
+  By calculation the tip of an M3 x 14 bolt stops 1.0 mm below the deck. Use
+  nothing longer: an M3 x 16 would come through the deck where it shows.
 
 ![The underside of the lid](out/deck_below.png)
 
@@ -220,11 +247,27 @@ transom is about 1.0 mm at deck level and 1.9 mm at the lid's underside.
 
 ![From above: the sail turned 12 degrees to starboard](out/lamp_top.png)
 
-All five parts in one Fusion document, placed, named and coloured: 26 bodies,
-290 x 80 x 356 mm. Nothing is drawn in it. `tools/export_smt.py` writes each
+All five parts in one Fusion document, placed, named and coloured,
+290 x 80 x 356 mm. Each part is a component of its own (the owner's request),
+so it can be hidden, isolated or moved as one:
+
+| Component | Bodies |
+|---|---|
+| `hull` | `hull_under`, `hull_topsides` |
+| `deck` | `deck` |
+| `boom` | `boom` |
+| `frame` | `frame` |
+| `hat` | The 11 black bands and 10 clear pieces, `band_01` to `band_11` and `sail_01` to `sail_10` |
+
+There are no bodies outside the five. `session.py docs` lists only bodies at
+the top level, so it shows this document with none; in Fusion, know it by the
+five components in the browser.
+
+Nothing is drawn in it. `tools/export_smt.py` writes each
 part's bodies to `out/<part>.smt` from that part's own open document, and the
-lamp's script reads the five files and moves each part to its place. To change
-a part, change and build that part, then assemble the lamp again.
+lamp's script reads the five files and puts each part's bodies in their place
+in its component. To change a part, change and build that part, then assemble
+the lamp again, in a new empty document.
 
 With the five parts open in Fusion:
 
@@ -247,13 +290,52 @@ committed. The volumes the lamp expects come from each part's log in `out/`:
 after rebuilding a part, copy its `<name>_author.bundled.log` to
 `out/<part>.log` before generating the lamp's script.
 
-The script checks each part's volume against its own build, the height each
-part stands at, and that all seven bolt holes run on from one part into the
-next; a deck or hull with its posts in the old place, or a sail turned the
+The script checks that there are exactly those five components, each holding
+exactly its own bodies; each part's volume against its own build; the height
+each part stands at; and that all seven bolt holes run on from one part into
+the next. A deck or hull with its posts in the old place, or a sail turned the
 wrong way, stops it. Fusion's interference check then runs over every pair of
-bodies. On 2026-12-30 it found no overlap in any of the 325 pairs. The bolts,
-the supply, the wires and the fittings are not modelled, so it says nothing
-about those.
+bodies, whichever components they are in. On 2026-12-30 it found no overlap in
+any of the 325 pairs. The verification block at the end of the script makes the
+same check, and it does see bodies inside components: it reported both of two
+overlaps made on purpose in a trial document, one within a component and one
+between two. The bolts, the supply, the wires and the fittings are not
+modelled, so neither check says anything about those.
+
+The boom's forward end hangs over the hull's starboard edge near the bow. The
+design intends it: the plinth stands higher than the bulwark there. The gap
+between them, measured in the assembled model, is 0.80 mm, and the script stops
+if it is under 0.5 mm. A lid that sits low or a warped rim could close it,
+which would do no harm.
+
+## Fixings and assembly
+
+All the bolts are M3 with cap heads up to 5.5 mm across, and cut their own
+thread in 2.6 mm pilot holes. The lengths are calculated from `spec.json`; do
+not swap one for a longer bolt.
+
+| Bolts | Size | Goes in from | Working |
+|---|---|---|---|
+| Boom to deck, 2 | M3 x 14 | Under the lid | Through the lid (4 mm) and the plinth (6 mm): 4 mm into a 6 mm pilot. An M3 x 16 would reach the end |
+| Mast, 1 | M3 x 12 | Under the lid | Through the lid (4 mm): 8 mm into an 11 mm pilot. An M3 x 14 also fits (10 mm); an M3 x 16 (12 mm) does not |
+| Controller board, 4 | M3 x 8 | Above the board, before the lid goes on | Through a 1.6 mm board: 6.4 mm into an 8 mm pilot |
+| Deck to hull, 4 | M3 x 14 | Under the hull | From the head's seat at 31 mm to the lid's underside at 42 mm (11 mm): 3 mm into a 3.4 mm pilot |
+
+In this order:
+
+1. Boom onto the plinth, and its two bolts from under the lid.
+2. Frame, with its strips and wires fitted, down through the boom and into the
+   plinth's slot, open side to starboard. Pass its wires down through the wire
+   hole as it goes in: they must be through before the lid goes on. Then the
+   mast bolt, from under the lid.
+3. In the hull, the gland first and then the potentiometer (see "The
+   fittings").
+4. Controller board onto its four pillars. The supply and its plate also go in
+   before the lid; how they are held is not settled yet.
+5. With the hat off, join the wires and lower the lid onto the four posts. Lay
+   the lamp on its side, holding the lid in, and put in the four deck bolts
+   from under the hull.
+6. Stand it up and lower the hat into the boom's groove, last of all.
 
 ## T1 print sheet
 
@@ -383,7 +465,7 @@ The generator refuses a combination that cannot be built and says why.
 Copy each rebuilt part's new log, `<name>_author.bundled.log`, to
 `out/<part>.log`, then assemble the lamp again (see "The whole lamp"). The
 lamp cannot tell that a deck was left out: an old deck still matches its own
-old log, and its tighter slot overlaps nothing.
+old log, and its old slot overlaps nothing.
 
 ## Status (2026-12-30)
 
@@ -421,13 +503,22 @@ the whole lamp `sail_lamp`, and the test pieces
   execute, verdict `pass_partial`: constraints, timeline and interference
   pass; liveness is off because the document has no parameters. Every part's
   volume is within 0.02 % of its own build's, and no two bodies overlap.
+- 2026-12-30, after the whole-branch review: the hull was rebuilt with the
+  deck bolts' bores at 30.5 mm, because at 31 mm an M3 x 14 bolt ran out of
+  pilot before its head seated, and with the dial's hole at 7.0 mm, the
+  owner's size. The deck did not change. The lamp was then assembled again
+  with each part as its own component, at the owner's request. Each was right
+  on the first execute, verdict `pass_partial`. The hull and lamp documents
+  built before these, still open in Fusion, are superseded.
 - Logs, renders and 3MF files in `out/`.
 - Nothing has been printed. T1 comes first.
-- The owner has not yet confirmed the gland, the potentiometer or the board.
+- The owner has given the dial's hole as 7 mm, but has not yet confirmed the
+  gland, the potentiometer's body or the board.
 - Still to do on the base, after test T3 and with the parts in hand: the fuse
   holder, the earth bond, the vents, the aluminium plate and how it and the
   supply are held, the connector in the mast wires, whether the deck bolts
-  tap the lid or go into heat-set inserts, and the fittings' real sizes. If
+  tap the lid or go into heat-set inserts, whether the stern posts move
+  outboard to clear the mains lead, and the fittings' real sizes. If
   T3 fails, the hull is redrawn for the squarer fallback supply; the deck's
   plinth and holes carry over.
 - Still to write: the plan for the firmware, in the `pixelatedleds` repo.
