@@ -1,0 +1,102 @@
+import math
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import hull_geom as h  # noqa: E402
+
+# The same frozen copy of the spec that the sail's tests read.
+BASE = Path(__file__).with_name("baseline_spec.json")
+
+
+@pytest.fixture
+def spec():
+    return h.load_spec(BASE)
+
+
+def test_live_spec_can_be_built():
+    assert h.check(h.load_spec()) == []
+
+
+def test_lines_are_the_design_pages(spec):
+    assert h.deck_half(spec, 8) == pytest.approx(25.12, abs=0.01)      # transom half width
+    assert h.deck_half(spec, 130) == pytest.approx(40.0)               # widest, 55 % aft of the bow
+    assert h.deck_half(spec, 290) == pytest.approx(0.0, abs=1e-9)
+    assert h.sheer(spec, 100) == pytest.approx(46.0)
+    assert h.sheer(spec, 290) == pytest.approx(53.0)
+    assert h.sheer(spec, 8) == pytest.approx(48.96, abs=0.01)
+
+
+def test_profile_is_the_drawn_side_view(spec):
+    p = h.profile(spec)
+    for corner in ((0.0, 15.0), (15.0, 0.0), (240.08, 0.0), (246.01, 6.0), (254.98, 15.0), (290.0, 53.0)):
+        assert any(abs(x - corner[0]) < 0.01 and abs(z - corner[1]) < 0.01 for x, z in p)
+    assert min(x for x, _ in p) == 0.0 and max(x for x, _ in p) == 290.0
+
+
+def test_ends_rise_at_45_degrees_or_steeper(spec):
+    assert h.check(spec) == []
+    assert any("45" in m for m in h.check(dict(spec, hull_par=180.0)))   # a longer, shallower bow
+
+
+def test_sides_lean_in_towards_the_bottom(spec):
+    top, low = h.outline_at(spec, 46.0), h.outline_at(spec, 0.0)
+    assert max(y for _, y in top) == pytest.approx(40.0, abs=0.02)
+    assert max(y for _, y in low) == pytest.approx(40.0 - 46 * math.tan(math.radians(5.6)), abs=0.05)
+
+
+def test_outline_runs_from_the_stern_to_the_centreline(spec):
+    for z, inset in ((0.0, 0.0), (42.0, 2.0), (53.0, 0.0)):
+        o = h.outline_at(spec, z, inset)
+        assert o[0][0] == pytest.approx(0.0, abs=1e-6) and o[-1][1] == pytest.approx(0.0, abs=1e-6)
+        assert all(a[0] < b[0] for a, b in zip(o, o[1:]))
+
+
+def test_lid_drops_into_the_cavity(spec):
+    lid, cav42 = h.lid_outline(spec), h.outline_at(spec, 42.0, inset=2.0)
+    assert max(y for _, y in cav42) - max(y for _, y in lid) == pytest.approx(0.3, abs=0.02)
+    assert max(y for _, y in h.outline_at(spec, 46.0, inset=2.0)) > max(y for _, y in cav42)
+
+
+def test_lid_ends_clear_the_transom_and_stem_walls(spec):
+    xs = [x for x, _ in h.lid_outline(spec)]
+    # aft: the 2 mm transom wall where it reaches furthest forward, at the rim
+    assert min(xs) == pytest.approx(8 + 2.055 + 0.3, abs=0.01)
+    # forward: the 2 mm stem wall at the lid's underside, where the bow is shortest
+    assert max(xs) == pytest.approx(279.86 - 2.72 - 0.3, abs=0.01)
+
+
+def test_supply_fits_between_the_leaning_walls(spec):
+    c = h.psu_clearance(spec)
+    assert c["side"] >= 0.75 and c["top"] >= 5.0
+    assert any("supply" in m for m in h.check(dict(spec, hull_wall=3.0)))
+
+
+def test_turned_plinth_posts_and_holes_stay_on_the_lid(spec):
+    assert h.check(spec) == []
+    assert any("plinth" in m for m in h.check(dict(spec, yaw=25.0)))
+    assert any("post" in m for m in h.check(dict(spec, post_x=[60.0, 224.0])))   # inside the supply bay
+
+
+def test_holes_follow_the_turned_sail(spec):
+    holes = h.lid_holes(spec)
+    a = math.radians(12)
+    assert holes["mast_bolt"] == pytest.approx((145 + 10 * math.cos(a), -10 * math.sin(a)))
+    assert holes["wire"] == pytest.approx((145 - 1.25 * math.sin(a), -1.25 * math.cos(a)))
+    assert holes["boom_bolts"][1] == pytest.approx((145 + 60 * math.cos(a), -60 * math.sin(a)))
+
+
+def test_fits_the_bed(spec):
+    assert h.expect(spec)["hull_bbox_mm"] == pytest.approx((290.0, 80.1, 53.0), abs=0.1)
+    assert any("bed" in m for m in h.check(dict(spec, hull_l=310.0)))
+
+
+def test_expected_volumes(spec):
+    e = h.expect(spec)
+    assert e["plinth_mm3"] == pytest.approx(180 * 21 * 6)
+    # less than the box round it, more than half of it
+    assert 0.5 * 290 * 80 * 46 < e["hull_outer_mm3"] < 290 * 80 * 46
+    assert 0.5 * 267 * 75 * 4 < e["lid_mm3"] < 267 * 75 * 4
+    assert e["deck_bbox_mm"][2] == pytest.approx(10.0)
