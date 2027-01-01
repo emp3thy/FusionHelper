@@ -151,10 +151,11 @@ def test_hull_tables_carry_the_fittings():
     assert [h[3:] for h in ns["HOLES"]] == [("cord_y", "cord_hole_d"), ("dial_y", "dial_hole_d")]
     assert [b[:2] for b in ns["BOSSES"]] == hg.ctrl_bosses(spec)
     assert all(p[n] == "%g mm" % abs(v) for b in ns["BOSSES"] for v, n in zip(b[:2], b[2:]))
-    # a teardrop is three quarters of its circle and a square on the radius
+    # two round holes through a 2 mm wall (the owner's choice, 2027-01-01: the
+    # slicer decides whether they need supports)
     e = ns["EXPECT"]
-    assert e["transom_holes_mm3"] == pytest.approx(
-        2 * sum(0.75 * 3.14159265 * r * r + r * r for r in (6.25, 3.5)), rel=1e-4)
+    assert e["transom_holes_mm3"] == pytest.approx(2 * sum(3.14159265 * r * r for r in (6.25, 3.5)), rel=1e-4)
+    assert "def teardrop(" not in m.render("hull", spec, "hull")
     assert e["ctrl_pilots_mm3"] == pytest.approx(4 * 3.14159265 * 1.3 ** 2 * 8, rel=1e-4)
     # each pair of posts has a spacing of its own
     assert (p["post_aft_y"], p["post_fwd_y"]) == ("14 mm", "21 mm")

@@ -175,8 +175,8 @@ BOLTS = (
     ("deck", "boom", 203.68885604402834, -12.474701449065561, 52.0),
 )
 EXPECT = {
-    "volume_mm3": {"hull": 90287.8, "deck": 86883.7, "boom": 36494.3, "frame": 148074.8, "hat": 94140.6},
-    "pieces_mm3": {"hull_topsides": 37693.6, "hull_under": 52593.5},
+    "volume_mm3": {"hull": 90309.9, "deck": 86883.7, "boom": 36494.3, "frame": 148074.8, "hat": 94140.6},
+    "pieces_mm3": {"hull_topsides": 37715.6, "hull_under": 52593.5},
     "bbox_mm": (283.5486, 80.0, 357.0),
 }
 
@@ -378,13 +378,16 @@ def face_samples(face, nu=3, nv=3):
     return list(zip(points, normals))
 
 
-def downward_faces(body, z_min_mm, z_max_mm, nu=3, nv=3):
+def downward_faces(body, z_min_mm, z_max_mm, nu=3, nv=3, leave_out=None):
     """Where the part would print as an overhang past 45 degrees: sampled
     points between the two heights whose normal is below OVERHANG_LIMIT in
     z. Returns (normal z, height mm) for the lowest such point of each
-    face. Faces on the bed and small bores are left out."""
+    face. Faces on the bed and small bores are left out, and any face that
+    leave_out(face) is true for."""
     bad = []
     for f in body.faces:
+        if leave_out and leave_out(f):
+            continue
         bb = f.boundingBox
         if bb.maxPoint.z * 10 < z_min_mm or bb.minPoint.z * 10 > z_max_mm:
             continue

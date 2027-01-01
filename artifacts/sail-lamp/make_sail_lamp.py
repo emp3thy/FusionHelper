@@ -306,9 +306,9 @@ def hull_tables(spec):
               "ctrl_bosses_mm3": round(hull_geom.boss_volume(spec), 3),
               "ctrl_pilots_mm3": round(len(bosses) * math.pi * (spec["ctrl_pilot_d"] / 2) ** 2
                                        * spec["ctrl_pilot_l"], 3),
-              # a teardrop: three quarters of the circle and a square on its radius
+              # round holes, square through the wall
               "transom_holes_mm3": round(spec["hull_wall"] * sum(
-                  (0.75 * math.pi + 1) * (d / 2) ** 2 for _y, _z, d in holes.values()), 3),
+                  math.pi * (d / 2) ** 2 for _y, _z, d in holes.values()), 3),
               "bbox_mm": tuple(round(v, 4) for v in e["hull_bbox_mm"]),
               "cavity_42_mm": tuple(round(hull_geom.y_on(cavity, x), 4) for x in cavity_x),
               "end_wall_mm": (spec["hull_wall"], spec["hull_wall"])}

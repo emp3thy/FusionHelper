@@ -172,7 +172,9 @@ instead (`FH bolt_off live` in the log).
 ![Hull, as it prints](out/hull_iso.png)
 
 A small yacht hull, 283.5 x 80 x 46 mm, 90 cm3 (about 115 g), white PETG HF,
-printed upright with no supports: no downward face leans past 45 degrees. The
+printed upright. Apart from the tops of the two round holes in the transom,
+which the slicer may support (the owner's choice, 2027-01-01), no downward
+face leans past 45 degrees. The
 top is flat, 46 mm high all the way round, so the deck lies level with the
 rim (the owner's decision, 2027-01-01: a rim that rose to the ends would print
 as a run of shallow steps; spec section 5.8). The bow's slope is cut off at
@@ -219,9 +221,11 @@ gland, the potentiometer's body and the board; each is one number in
 - The Teensy 4.0 has no mounting holes, so the board that carries it (with
   the level shifter and capacitor) is what bolts down. Its aft edge is 212 mm
   from the stern, just forward of the supply.
-- The two transom holes are teardrops, round below and closing to a point
-  above at 45 degrees, so they print without supports. The gland's flange and
-  the dial's washer cover the point.
+- The two transom holes are round: 12.5 mm for the gland and 7.0 mm for the
+  dial. They were teardrops, so as to print without supports; the owner chose
+  round holes on 2027-01-01 and leaves it to the slicer whether their tops
+  need supports. The script's check for overhangs leaves these two holes out
+  and still covers every other face.
 - Fit the gland before the potentiometer: once the pot is in, the gland's nut
   cannot be turned. Hold the nut and turn the gland's body.
 - By calculation the nut clears the starboard side by 0.92 mm, the pot's body
@@ -555,9 +559,11 @@ saves them). In the order `session.py docs` lists them:
 | 11 | Hull of 2026-12-30, with the rising rim | Superseded: close it |
 | 12 | The whole lamp of 2026-12-30 | Superseded: close it |
 | 13 | A trial hull with the bow redrawn, which failed its parameter-edit check | Close it |
-| 14 | Hull, flat top, two bodies | `sail_hull` |
+| 14 | Hull, flat top, teardrop holes in the transom | Superseded: close it |
 | 15 | Deck | `sail_deck` |
-| 16 | The whole lamp, five components (listed with no bodies) | `sail_lamp` |
+| 16 | The whole lamp with the hull of document 14 | Superseded: close it |
+| 17 | Hull, flat top, round holes in the transom, two bodies | `sail_hull` |
+| 18 | The whole lamp, five components (listed with no bodies) | `sail_lamp` |
 
 Verified in Fusion: all eleven current builds have the verdict `pass_partial`, with
 every check that applies passing (the logs are in `out/`). In the lamp, each
@@ -614,6 +620,12 @@ How it got here, oldest first (figures and names are those of the day):
   its parameter-edit check (moving those pillars broke one of them). The top
   was sliced flat instead, with the stem as drawn: verdict `pass_partial` on
   that build, and on the deck and the lamp on their first executes.
+- 2027-01-01, later: the transom's two holes made round at the owner's
+  request. The hull was rebuilt (verdict `pass_partial`, first execute; holes
+  measured 12.5 and 7.0 mm at the drawn centres) and the lamp assembled again
+  with no overlaps. The deck was not rebuilt. The other parts' scripts changed
+  only in the shared overhang check they carry, which gained an option that
+  they do not use.
 
 What comes next:
 

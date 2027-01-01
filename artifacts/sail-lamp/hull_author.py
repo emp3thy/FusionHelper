@@ -293,7 +293,7 @@ EXPECT = {
     "bores_mm3": 4532.901,
     "ctrl_bosses_mm3": 3395.511,
     "ctrl_pilots_mm3": 169.897,
-    "transom_holes_mm3": 344.429,
+    "transom_holes_mm3": 322.406,
     "bbox_mm": (283.5486, 80.0, 46.0),
     "cavity_42_mm": (31.9811, 37.5548, 32.0168),
     "end_wall_mm": (2.0, 2.0),
@@ -497,13 +497,16 @@ def face_samples(face, nu=3, nv=3):
     return list(zip(points, normals))
 
 
-def downward_faces(body, z_min_mm, z_max_mm, nu=3, nv=3):
+def downward_faces(body, z_min_mm, z_max_mm, nu=3, nv=3, leave_out=None):
     """Where the part would print as an overhang past 45 degrees: sampled
     points between the two heights whose normal is below OVERHANG_LIMIT in
     z. Returns (normal z, height mm) for the lowest such point of each
-    face. Faces on the bed and small bores are left out."""
+    face. Faces on the bed and small bores are left out, and any face that
+    leave_out(face) is true for."""
     bad = []
     for f in body.faces:
+        if leave_out and leave_out(f):
+            continue
         bb = f.boundingBox
         if bb.maxPoint.z * 10 < z_min_mm or bb.minPoint.z * 10 > z_max_mm:
             continue
@@ -884,12 +887,11 @@ def on_transom(face, y_mm, z_mm):
     return adsk.core.Point3D.create(o.x - (0.1 * z_mm - o.z) * n.z / n.x, 0.1 * y_mm, 0.1 * z_mm)
 
 
-def teardrop(ctx, sk, traces, near, up, y_name, dia):
-    """A circle, and two tangents that meet at 90 degrees above it, up the
-    face. near is the centre and up the way up, both in the sketch; traces are
-    the transom's foot and the centreline."""
+def round_hole(ctx, sk, traces, near, y_name, dia):
+    """A circle. near is its centre in the sketch; traces are the transom's
+    foot and the centreline, which place it."""
     foot, middle = traces
-    pt, gc, sd = adsk.core.Point3D.create, sk.geometricConstraints, sk.sketchDimensions
+    pt, sd = adsk.core.Point3D.create, sk.sketchDimensions
     circle = sk.sketchCurves.sketchCircles.addByCenterRadius(pt(near.x + 0.013, near.y + 0.019, 0), ctx.val(dia) / 2)
     text = pt(near.x + 0.6, near.y + 0.4, 0)
     # a dimension has no sign: which side of the centreline is near's to say
@@ -897,24 +899,11 @@ def teardrop(ctx, sk, traces, near, up, y_name, dia):
         sd.addOffsetDimension(line, circle.centerSketchPoint, text).parameter.expression = expr
     sd.addDiameterDimension(circle, text).parameter.expression = dia
 
-    c, r = circle.centerSketchPoint.geometry, ctx.val(dia) / 2
-    lines, reach = sk.sketchCurves.sketchLines, r * math.sqrt(2)
-    axis = lines.addByTwoPoints(circle.centerSketchPoint, pt(c.x + reach * up[0], c.y + reach * up[1], 0))
-    axis.isConstruction = True
-    gc.addParallel(axis, middle)
-    sd.addDistanceDimension(axis.startSketchPoint, axis.endSketchPoint, ctx.dims_or.AlignedDimensionOrientation,
-                            text).parameter.expression = "%s / 2 * sqrt( 2 )" % dia
-    for side in (1, -1):
-        adsk.doEvents()
-        k = r / math.sqrt(2)
-        tip = pt(c.x + k * (up[0] - side * up[1]), c.y + k * (up[1] + side * up[0]), 0)
-        line = lines.addByTwoPoints(axis.endSketchPoint, tip)
-        gc.addCoincident(line.endSketchPoint, circle)
-        gc.addTangent(line, circle)
-
 
 def transom_holes(ctx, body):
-    """The gland's hole and the dial's, square through the transom's wall."""
+    """The gland's hole and the dial's, round, square through the transom's
+    wall. They were teardrops, to print without supports; the owner chose
+    round holes and leaves supports to the slicer (2027-01-01)."""
     face = transom_face(body)
     sk = ctx.root.sketches.addWithoutEdges(face)
     sk.name = "transom_holes"
@@ -931,10 +920,8 @@ def transom_holes(ctx, body):
         made[0].isConstruction = True
         traces.append(made[0])
     for _name, y, z, y_name, dia in HOLES:
-        near, above = [sk.modelToSketchSpace(on_transom(face, y, h)) for h in (z, z + 10)]
-        size = math.hypot(above.x - near.x, above.y - near.y)
-        up = ((above.x - near.x) / size, (above.y - near.y) / size)
-        teardrop(ctx, sk, traces, near, up, y_name, dia)
+        adsk.doEvents()
+        round_hole(ctx, sk, traces, sk.modelToSketchSpace(on_transom(face, y, z)), y_name, dia)
     if not sk.isFullyConstrained:
         raise RuntimeError("transom_holes not fully constrained")
 
@@ -961,8 +948,9 @@ def axis_meets(face, cylinder):
 
 def measure_transom_holes(ctx, body):
     """Each hole's centre on the outer face and its width, from the model:
-    {name: [y, z, width]} in mm. Its wall must be open at the centre and just
-    under the point, and solid 2 mm outside the rim all round."""
+    {name: [y, z, width]} in mm. It must be open at the centre and just
+    inside the rim above and below, and solid just above the rim (where a
+    teardrop's point would be) and 2 mm outside it all round."""
     face = transom_face(body)
     out = face_samples(face)[0][1]
     ux, uz = out.z, -out.x                                 # up the face
@@ -991,10 +979,9 @@ def measure_transom_holes(ctx, body):
         expect_each("transom_hole_%s" % name, got, [y, z, 2 * r], 0.1)
         if abs(port - stbd) > 0.05:
             raise RuntimeError("%s: the hole is not centred: %.3f mm to port, %.3f to starboard" % (name, port, stbd))
-        tip = r * math.sqrt(2)
         for deep in (0.1, wall / 2, wall - 0.1):
-            shut = [p for p in ((0, 0), (0, tip - 0.2), (0, 0.2 - r)) if not is_open(spot(cy, cz, p[0], p[1], deep))]
-            leak = [p for p in ((r + 2, 0), (-r - 2, 0), (0, -r - 2), (0, tip + 2))
+            shut = [p for p in ((0, 0), (0, r - 0.2), (0, 0.2 - r)) if not is_open(spot(cy, cz, p[0], p[1], deep))]
+            leak = [p for p in ((r + 2, 0), (-r - 2, 0), (0, -r - 2), (0, r + 0.3), (0, r + 2))
                     if is_open(spot(cy, cz, p[0], p[1], deep))]
             if shut or leak:
                 raise RuntimeError("%s, %.1f mm in: closed at %s, open at %s" % (name, deep, shut, leak))
@@ -1070,7 +1057,12 @@ def run(_context: str):
     bow = PROFILE.index(max(PROFILE))
     ends = [end_wall(body, PROFILE[0], PROFILE[-1]), end_wall(body, PROFILE[bow - 1], PROFILE[bow])]
     expect_each("end_wall_mm", ends, EXPECT["end_wall_mm"], WALL_TOL_MM)
-    low = downward_faces(body, 0.1, size[2] + 1, 60, 12)
+    # the two round holes in the transom overhang at their tops; the owner
+    # leaves supports for those to the slicer
+    aft = face_samples(transom_face(body))[0][1]
+    low = downward_faces(body, 0.1, size[2] + 1, 60, 12,
+                         leave_out=lambda f: isinstance(f.geometry, adsk.core.Cylinder)
+                         and abs(abs(f.geometry.axis.dotProduct(aft)) - 1) < 1e-6)
     if low:
         raise RuntimeError("hull overhangs past 45 degrees: %s" % low[:6])
     holes = measure_transom_holes(ctx, body)

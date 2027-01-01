@@ -11,19 +11,19 @@ FH hull_bores: 4532.90 (want 4532.90, -0.000%)
 FH ctrl_pillars: 3395.14 (want 3395.51, -0.011%)
 FH ctrl_pilots: 169.90 (want 169.90, +0.000%)
 FH ctrl_pillars_joined: 3225.24 (want 3225.24, +0.000%)
-FH transom_holes: 344.43 (want 344.43, +0.000%)
+FH transom_holes: 322.41 (want 322.41, -0.000%)
 FH hull bbox: 283.55 x 80.00 x 46.00 mm
 FH cavity_42_mm: [31.971, 37.545, 32.007] (want [31.981, 37.555, 32.017])
 FH end_wall_mm: [2.0, 2.0] (want [2.0, 2.0])
 FH transom_hole_cord: [-8.5, 28.0, 12.5] (want [-8.5, 28.0, 12.5])
 FH transom_hole_dial: [10.75, 28.0, 7.0] (want [10.75, 28.0, 7.0])
 FH ctrl_boss_top_mm: [31.0, 31.0, 31.0, 31.0] (want [31.0, 31.0, 31.0, 31.0])
-FH hull_pieces, default accuracy: 90292.53, whole 90298.32 (fine 90287.84)
-FH hull_pieces: 90287.12 (want 90287.84, -0.001%)
+FH hull_pieces, default accuracy: 90314.55, whole 90320.34 (fine 90309.86)
+FH hull_pieces: 90309.15 (want 90309.86, -0.001%)
 FH post_aft_y live: at [-14.0, 14.0], stepped 1 mm to [-15.0, 15.0]
 FH post_fwd_y live: at [-21.0, 21.0], stepped 1 mm to [-22.0, 22.0]
 FH ctrl_y live: at [-11.0, 11.0], stepped 1 mm to [-12.0, 12.0]
-FH_RESULT {"bbox_mm": [283.55, 80.0, 46.0], "bodies": 2, "cavity_42_mm": [31.971, 37.545, 32.007], "ctrl_boss_top_mm": [31.0, 31.0, 31.0, 31.0], "downward_faces": 0, "end_wall_mm": [2.0, 2.0], "faces": 63, "mass_g": 114.7, "part": "hull", "pieces_mm3": {"hull_topsides": 37693.6, "hull_under": 52593.5}, "transom_holes_mm": {"cord": [-8.5, 28.0, 12.5], "dial": [10.75, 28.0, 7.0]}, "volume_mm3": 90287.8}
+FH_RESULT {"bbox_mm": [283.55, 80.0, 46.0], "bodies": 2, "cavity_42_mm": [31.971, 37.545, 32.007], "ctrl_boss_top_mm": [31.0, 31.0, 31.0, 31.0], "downward_faces": 0, "end_wall_mm": [2.0, 2.0], "faces": 59, "mass_g": 114.7, "part": "hull", "pieces_mm3": {"hull_topsides": 37715.6, "hull_under": 52593.5}, "transom_holes_mm": {"cord": [-8.5, 28.0, 12.5], "dial": [10.75, 28.0, 7.0]}, "volume_mm3": 90309.9}
 FH_CHECK1 {"c":"constraints","s":"pass"}
 FH_CHECK1 {"c":"timeline","s":"pass"}
 FH_CHECK1 {"c":"interference","s":"pass"}
@@ -31,7 +31,7 @@ FH_CHECK1 {"c":"clearance","s":"skip","why":"none_declared"}
 FH_GUARD1 {"restore":{"hull_h":"46 mm","side_lean":"5.6 deg","bilge_c":"2.5 mm","hull_wall":"2 mm","wl":"15 mm","lid_t":"4 mm","post_d":"9 mm","post_aft_x":"28 mm","post_fwd_x":"216 mm","deck_bore_d":"6.5 mm","deck_bore_h":"30.5 mm","deck_clear_d":"3.4 mm","fit_z":"28 mm","cord_hole_d":"12.5 mm","cord_y":"-8.5 mm","dial_hole_d":"7 mm","dial_y":"10.75 mm","ctrl_z":"31 mm","ctrl_aft_x":"215 mm","ctrl_fwd_x":"253 mm","ctrl_boss_d":"7 mm","ctrl_pilot_d":"2.6 mm","ctrl_pilot_l":"8 mm"}}
 FH_GUARD1 {"restore":"released"}
 FH_CHECK1 {"c":"liveness","s":"pass"}
-FH_VERDICT1 {"v":1,"status":"pass_partial","attempt":1,"units":"mm","checks":{"constraints":"pass","timeline":"pass","interference":"pass","clearance":"skip","liveness":"pass"},"model":{"bodies":2,"volume_mm3":90292.53,"bbox_mm":[283.549,80,46],"origin_mm":[0,-40,0]},"stats":{"timeline":39,"params":26,"sec":227.3},"skipped":{"clearance":"none_declared"}}
+FH_VERDICT1 {"v":1,"status":"pass_partial","attempt":1,"units":"mm","checks":{"constraints":"pass","timeline":"pass","interference":"pass","clearance":"skip","liveness":"pass"},"model":{"bodies":2,"volume_mm3":90314.55,"bbox_mm":[283.549,80,46],"origin_mm":[0,-40,0]},"stats":{"timeline":39,"params":26,"sec":195.3},"skipped":{"clearance":"none_declared"}}
 
 --- error ---
 

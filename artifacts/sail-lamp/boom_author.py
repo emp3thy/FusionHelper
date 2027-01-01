@@ -336,13 +336,16 @@ def face_samples(face, nu=3, nv=3):
     return list(zip(points, normals))
 
 
-def downward_faces(body, z_min_mm, z_max_mm, nu=3, nv=3):
+def downward_faces(body, z_min_mm, z_max_mm, nu=3, nv=3, leave_out=None):
     """Where the part would print as an overhang past 45 degrees: sampled
     points between the two heights whose normal is below OVERHANG_LIMIT in
     z. Returns (normal z, height mm) for the lowest such point of each
-    face. Faces on the bed and small bores are left out."""
+    face. Faces on the bed and small bores are left out, and any face that
+    leave_out(face) is true for."""
     bad = []
     for f in body.faces:
+        if leave_out and leave_out(f):
+            continue
         bb = f.boundingBox
         if bb.maxPoint.z * 10 < z_min_mm or bb.minPoint.z * 10 > z_max_mm:
             continue

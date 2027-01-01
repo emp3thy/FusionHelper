@@ -30,7 +30,9 @@ suit the strip and the printer.
 - The structure (mast and arms) can be wired and tested bare, before the sail
   goes on, and the sail can be taken off again whenever the wiring needs
   attention.
-- Every printed part prints without supports on the Bambu Lab H2C.
+- Every printed part prints without supports on the Bambu Lab H2C. One
+  exception, by the owner's decision of 2027-01-01: the two round holes in
+  the hull's transom, which the slicer may support.
 
 **Non-goals**
 - Dimensional accuracy to the sculpture; the third sail; lattice masts; rigging.
@@ -407,7 +409,7 @@ what the change means for the light is in section 5.3.
    | Boom bolts | Two, M3 x 14, through lid and plinth, 60 mm either side of the mast along the sail |
    | Plug cable | A 12.5 mm hole for a PG7 gland, on the starboard side of the transom, 8.5 mm off the centreline and 28 mm up |
    | Dial | A 7.0 mm hole (the size the owner gave on 2026-12-30) for a 16 mm potentiometer with an M7 bush, on the port side, 10.75 mm off the centreline and 28 mm up. The transom is about 40 mm wide inside, so this gland and this pot are about the limit |
-   | Transom holes | Teardrops, closing to a point above at 45 degrees, so they print without supports; the gland's flange and the dial's washer cover the point |
+   | Transom holes | Round (owner's decision, 2027-01-01: the slicer decides whether their tops need supports). Until then they were teardrops, closing to a point above at 45 degrees |
    | Controller board | A stripboard 44 x 28 mm, its aft edge 212 mm from the stern, on four pillars 7 mm across with their tops 31 mm up, held by M3 bolts tapping 2.6 mm pilots, in place of a shelf near deck level. The Teensy 4.0 has no mounting holes, so the board that carries it is what bolts down |
 
    The owner gave the dial's hole as 7 mm on 2026-12-30. The sizes of the
@@ -655,6 +657,11 @@ and much longer ones near the low point.
 | Below the deck | | Unchanged: the supply's bay, the posts, the pillars and the board |
 
 Three spec keys went with it (`sheer_low`, `sheer_bow`, `sheer_stern`).
+
+The same day the owner asked why the two holes in the transom were not round,
+and chose round holes, leaving supports to the slicer. They are now plain
+circles, 12.5 and 7.0 mm, at the same centres. The hull's overhang check
+leaves those two holes out.
 
 **Designer's calls, not yet seen by the owner.**
 
