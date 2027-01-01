@@ -1,15 +1,15 @@
 SUCCESS=True
 --- message ---
 FH sail_plane: angle '0 deg - yaw', normal 0.2079, 0.9781
-FH lid: 66301.13 (want 66297.42, +0.006%)
-FH plinth: 23760.00 (want 23760.00, +0.000%)
-FH deck_solid bbox: 266.48 x 74.62 x 10.00 mm
-FH tenon_slot_cut: 2535.36 (want 2535.36, +0.000%)
+FH lid: 67286.13 (want 67283.83, +0.003%)
+FH plinth: 23760.00 (want 23760.00, -0.000%)
+FH deck_solid bbox: 270.52 x 75.80 x 10.00 mm
+FH tenon_slot_cut: 2535.36 (want 2535.36, -0.000%)
 FH mast_bolt_cut: 36.32 (want 36.32, -0.001%)
 FH wire_hole_cut: 352.00 (want 352.00, +0.000%)
 FH boom_bolts_cut: 181.58 (want 181.58, +0.000%)
 FH deck_pilots_cut: 72.21 (want 72.21, +0.001%)
-FH deck bbox: 266.48 x 74.62 x 10.00 mm
+FH deck bbox: 270.52 x 75.80 x 10.00 mm
 FH mast_bolt: [(154.781, -2.079)], off by [0.0] mm
 FH boom_bolts: [(86.311, 12.475), (203.689, -12.475)], off by [0.0, 0.0] mm
 FH deck_pilots: [(28.0, 14.0), (28.0, -14.0), (216.0, 21.0), (216.0, -21.0)], off by [0.0, 0.0, 0.0, 0.0] mm
@@ -17,21 +17,25 @@ FH wire_corners: [(139.684, -5.771), (147.509, -7.434), (149.796, 3.325), (141.9
 FH wire: [(144.74, -1.223)], off by [0.0] mm
 FH slot_corners: [(128.687, -3.638), (158.423, -9.958), (161.313, 3.638), (131.577, 9.958)], off by [0.0, 0.0, 0.0, 0.0] mm
 FH plinth_corners: [(46.803, 9.371), (218.957, -27.221), (223.635, -5.213), (51.48, 31.38)], off by [0.0, 0.0, 0.0, 0.0] mm
-FH lid_half_mm port: [31.676, 37.255, 31.711] (want [31.674, 37.255, 31.708])
-FH lid_half_mm starboard: [31.676, 37.255, 31.711] (want [31.674, 37.255, 31.708])
+FH lid_half_mm port, 0.5 mm up: [31.929, 37.504, 31.965] (want [31.927, 37.504, 31.962])
+FH lid_half_mm starboard, 0.5 mm up: [31.929, 37.504, 31.965] (want [31.927, 37.504, 31.962])
+FH lid_half_mm port, 3.5 mm up: [32.229, 37.798, 32.265] (want [32.228, 37.797, 32.262])
+FH lid_half_mm starboard, 3.5 mm up: [32.229, 37.798, 32.265] (want [32.228, 37.797, 32.262])
+FH lid_ends_mm, 0.5 mm up: [10.169, 277.467] (want [10.169, 277.467])
+FH lid_ends_mm, 3.5 mm up: [10.169, 280.232] (want [10.169, 280.232])
 FH the turn holds with mast_x and yaw stepped and put back
 FH boom_bolt_off live: at [-60.0, 60.0], stepped 1 mm to [-61.0, 61.0]
 FH post_aft_y live: at [-14.0, 14.0], stepped 1 mm to [-15.0, 15.0]
 FH post_fwd_y live: at [-21.0, 21.0], stepped 1 mm to [-22.0, 22.0]
-FH_RESULT {"bbox_mm": [266.48, 74.62, 10.0], "bridged_ceilings": 4, "centres_mm": {"boom_bolts": [[86.311, 12.475], [203.689, -12.475]], "deck_pilots": [[28.0, 14.0], [28.0, -14.0], [216.0, 21.0], [216.0, -21.0]], "mast_bolt": [[154.781, -2.079]], "wire": [[144.74, -1.223]]}, "faces": 31, "lid_half_mm": [31.676, 37.255, 31.711], "mass_g": 110.3, "part": "deck", "volume_mm3": 86883.7}
+FH_RESULT {"bbox_mm": [270.52, 75.8, 10.0], "bridged_ceilings": 4, "centres_mm": {"boom_bolts": [[86.311, 12.475], [203.689, -12.475]], "deck_pilots": [[28.0, 14.0], [28.0, -14.0], [216.0, 21.0], [216.0, -21.0]], "mast_bolt": [[154.781, -2.079]], "wire": [[144.74, -1.223]]}, "faces": 31, "lid_ends_mm": [[10.169, 277.467], [10.169, 280.232]], "lid_half_mm": [[31.929, 37.504, 31.965], [32.229, 37.798, 32.265]], "mass_g": 111.6, "part": "deck", "volume_mm3": 87868.7}
 FH_CHECK1 {"c":"constraints","s":"pass"}
 FH_CHECK1 {"c":"timeline","s":"pass"}
 FH_CHECK1 {"c":"interference","s":"skip","why":"fewer_than_two_bodies"}
 FH_CHECK1 {"c":"clearance","s":"skip","why":"none_declared"}
-FH_GUARD1 {"restore":{"lid_t":"4 mm","mast_x":"145 mm","yaw":"12 deg","plinth_l":"176 mm","plinth_aft":"98 mm","plinth_w":"22.5 mm","plinth_h":"6 mm","tenon_w":"30 mm","frame_d":"13.5 mm","slot_c":"0.2 mm","bolt_u":"10 mm","deck_clear_d":"3.4 mm","wire_u":"8 mm","wire_v":"11 mm","wire_off":"1.25 mm","post_aft_x":"28 mm","post_fwd_x":"216 mm","deck_pilot_d":"2.6 mm","deck_pilot_l":"3.4 mm"}}
+FH_GUARD1 {"restore":{"lid_t":"4 mm","side_lean":"5.6 deg","mast_x":"145 mm","yaw":"12 deg","plinth_l":"176 mm","plinth_aft":"98 mm","plinth_w":"22.5 mm","plinth_h":"6 mm","tenon_w":"30 mm","frame_d":"13.5 mm","slot_c":"0.2 mm","bolt_u":"10 mm","deck_clear_d":"3.4 mm","wire_u":"8 mm","wire_v":"11 mm","wire_off":"1.25 mm","post_aft_x":"28 mm","post_fwd_x":"216 mm","deck_pilot_d":"2.6 mm","deck_pilot_l":"3.4 mm"}}
 FH_GUARD1 {"restore":"released"}
 FH_CHECK1 {"c":"liveness","s":"pass"}
-FH_VERDICT1 {"v":1,"status":"pass_partial","attempt":1,"units":"mm","checks":{"constraints":"pass","timeline":"pass","interference":"skip","clearance":"skip","liveness":"pass"},"model":{"bodies":1,"volume_mm3":86880.28,"bbox_mm":[266.477,74.616,10],"origin_mm":[10.366,-37.308,0]},"stats":{"timeline":18,"params":22,"sec":29.1},"skipped":{"interference":"fewer_than_two_bodies","clearance":"none_declared"}}
+FH_VERDICT1 {"v":1,"status":"pass_partial","attempt":1,"units":"mm","checks":{"constraints":"pass","timeline":"pass","interference":"skip","clearance":"skip","liveness":"pass"},"model":{"bodies":1,"volume_mm3":87866.28,"bbox_mm":[270.524,75.8,10],"origin_mm":[10.169,-37.9,0]},"stats":{"timeline":20,"params":23,"sec":8},"skipped":{"interference":"fewer_than_two_bodies","clearance":"none_declared"}}
 
 --- error ---
 

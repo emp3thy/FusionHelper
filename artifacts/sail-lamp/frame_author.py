@@ -69,7 +69,7 @@ SPEC = {
     "bilge_c": 2.5,
     "hull_wall": 2.0,
     "lid_t": 4.0,
-    "lid_fit": 0.3,
+    "lid_fit": 0.1,
     "post_d": 9.0,
     "post_x": (28.0, 216.0),
     "post_y": (14.0, 21.0),
@@ -512,9 +512,10 @@ def downward_faces(body, z_min_mm, z_max_mm, nu=3, nv=3, leave_out=None):
     return bad
 
 
-def wall_along(body, start_mm, direction):
+def wall_along(body, start_mm, direction, through=True):
     """From a point in the open, along a direction: the distances (mm) at
-    which the first wall is entered and left again."""
+    which the first wall is entered and left again. With through false only
+    the first is looked for, where the far side lies beyond the search."""
     size = math.sqrt(sum(d * d for d in direction))
     outside = adsk.fusion.PointContainment.PointOutsidePointContainment
 
@@ -539,7 +540,7 @@ def wall_along(body, start_mm, direction):
     if in_wall(0.0):
         raise RuntimeError("%s is not in the open" % (start_mm,))
     enter = crossing(0.25, False)
-    return enter, crossing(enter + 0.25, True)
+    return enter, crossing(enter + 0.25, True) if through else None
 
 
 def bores_mm(ctx, dia):

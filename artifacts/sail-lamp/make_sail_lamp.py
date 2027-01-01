@@ -342,6 +342,7 @@ def deck_tables(spec):
     wire_u, wire_v = spec["wire_hole"]
     params = [
         ("lid_t", mm(spec["lid_t"]), "mm", "the lid's thickness"),
+        ("side_lean", "%g deg" % spec["side_lean"], "deg", "lean of the lid's edge, the same as the hull's sides"),
         ("mast_x", mm(spec["mast_x"]), "mm", "the mast, forward of the stern"),
         ("yaw", "%g deg" % spec["yaw"], "deg", "the sail's forward end, to starboard of the bow"),
         ("plinth_l", mm(spec["plinth_l"]), "mm", "plinth length along the sail"),
@@ -368,7 +369,9 @@ def deck_tables(spec):
     def corners(u0, u1, v0, v1):
         return r4(hull_geom.to_hull(spec, u, v) for u, v in ((u0, v0), (u1, v0), (u1, v1), (u0, v1)))
 
-    half = r4(hull_geom.lid_outline(spec))
+    half = r4(hull_geom.lid_sketch_outline(spec))
+    lid_z = (0.5, spec["lid_t"] - 0.5)          # where the built lid's edge is measured, up from its underside
+    aft, fwd_low, fwd_top = hull_geom.lid_ends(spec)
     holes = hull_geom.lid_holes(spec)
     x_at, lid_t, tall = _stations(spec), spec["lid_t"], spec["lid_t"] + spec["plinth_h"]
     slot_u, slot_v = spec["tenon_w"] / 2 + spec["slot_c"], spec["frame_d"] / 2 + spec["slot_c"]
@@ -383,7 +386,10 @@ def deck_tables(spec):
               "boom_bolts_mm3": round(len(holes["boom_bolts"]) * clear * tall, 3),
               "deck_pilots_mm3": round(len(holes["deck_pilots"]) * pilot * spec["deck_pilot_l"], 3),
               "bbox_mm": tuple(round(v, 4) for v in e["deck_bbox_mm"]),
-              "lid_half_mm": tuple(round(hull_geom.y_on(half, x), 4) for x in x_at),
+              "lid_half_mm": tuple(tuple(round(hull_geom.y_on(hull_geom.lid_outline(spec, up), x), 4) for x in x_at)
+                                   for up in lid_z),
+              "lid_ends_mm": tuple((round(aft, 4), round(fwd_low + (fwd_top - fwd_low) * up / lid_t, 4))
+                                   for up in lid_z),
               "slot_corners_mm": corners(-slot_u, slot_u, -slot_v, slot_v),
               "wire_corners_mm": corners(-wire_u / 2, wire_u / 2, -wire_v / 2 - off, wire_v / 2 - off)}
     tables = [
@@ -393,6 +399,9 @@ def deck_tables(spec):
                    "boom_bolts": r4(holes["boom_bolts"]), "deck_pilots": r4(holes["deck_pilots"])}),
         ("POSTS", _posts_table(spec)),
         ("LID_X", x_at),
+        ("LID_Z", lid_z),
+        ("LID_SIDE", tuple((round(x, 4), round(z, 4)) for x, z in hull_geom.lid_side_view(spec))),
+        ("ACROSS", mm(3 * spec["hull_b"])),
         # how far each side lies from the mast: aft, forward, to starboard, to port
         ("PLINTH_SIDES", ("plinth_aft", "plinth_l - plinth_aft", "plinth_w / 2", "plinth_w / 2")),
         ("SLOT_SIDES", ("tenon_w / 2 + slot_c", "tenon_w / 2 + slot_c",
@@ -442,7 +451,9 @@ def lamp_tables(spec):
         # one component for each part, and exactly the bodies it holds
         ("COMPONENTS", lamp_geom.components(spec)),
         # two bodies that pass close without meeting, and the least distance between them
-        ("APART", (("boom", "hull_topsides", lamp_geom.MIN_BOOM_HULL),)),
+        # bodies that pass close without meeting: at least this far apart, and at most
+        ("APART", (("boom", "hull_topsides", lamp_geom.MIN_BOOM_HULL, None),
+                   ("deck", "hull_topsides") + lamp_geom.DECK_HULL)),
         # what, part, which end of it, height
         ("HEIGHTS", (("frame_foot", "frame", "low", deck), ("frame_top", "frame", "high", top - spec["top_gap"]),
                      ("boom_underside", "boom", "low", seat), ("plinth_top", "deck", "high", seat),

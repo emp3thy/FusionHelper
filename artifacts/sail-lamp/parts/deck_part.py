@@ -12,7 +12,8 @@
 # plinth, the slot and the holes turn with yaw and move with mast_x. The four
 # pilot holes for the deck bolts sit square to the hull, on the posts' centres.
 
-LID_TOL_MM = 0.15
+LID_TOL_MM = 0.05
+LEAN_TOL_MM = 0.03           # the lean between the two heights, and the ends
 HOLE_TOL_MM = 0.05
 
 
@@ -154,7 +155,8 @@ def sail_circles(ctx, plane, name, datums, dia, at):
 
 
 def lid_sketch(ctx):
-    """The lid's outline: a spline up each side, a straight line at each end."""
+    """The lid's underside outline, run past both ends: a spline up each
+    side, a straight line at each end."""
     sk = ctx.root.sketches.add(ctx.root.xYConstructionPlane)
     sk.name = "lid_outline"
     n = len(LID) // 2
@@ -166,12 +168,37 @@ def lid_sketch(ctx):
     return finish_art(sk)
 
 
+def lid_side_sketch(ctx):
+    """What the lid keeps of the side view: the stern end upright, the bow
+    end leaning with the stem."""
+    sk = ctx.root.sketches.add(ctx.root.xZConstructionPlane)
+    sk.name = "lid_side_view"
+    lines = sk.sketchCurves.sketchLines
+    at = [sk.modelToSketchSpace(adsk.core.Point3D.create(x * 0.1, 0, z * 0.1)) for x, z in LID_SIDE]
+    first = lines.addByTwoPoints(at[0], at[1])
+    end = first.endSketchPoint
+    for near in at[2:]:
+        adsk.doEvents()
+        end = lines.addByTwoPoints(end, near).endSketchPoint
+    lines.addByTwoPoints(end, first.startSketchPoint)
+    return finish_art(sk)
+
+
 def lid_and_plinth(ctx, top, datums):
+    """The lid's edge leans out with the hull's sides, so that it stands the
+    same distance from them at every height; its ends are then cut to the
+    side view (the owner's decision, 2027-01-01)."""
     up, solid = "0 deg", ctx.ops.NewBodyFeatureOperation
-    f = tapered(ctx, lid_sketch(ctx), "lid_t", up, solid, None, "lid")
+    f = tapered(ctx, lid_sketch(ctx), "lid_t", "side_lean", solid, None, "lid")
     if f.bodies.count != 1:
         raise RuntimeError("the lid made %d bodies, want 1" % f.bodies.count)
     body = f.bodies.item(0)
+    inp = ctx.extrudes.createInput(ctx.all_profiles(lid_side_sketch(ctx)), ctx.ops.IntersectFeatureOperation)
+    inp.setSymmetricExtent(ctx.cbs(ACROSS), True)
+    inp.participantBodies = [body]
+    feature_ok(ctx, ctx.extrudes.add(inp), "lid_ends")
+    if ctx.root.bRepBodies.count != 1:
+        raise RuntimeError("expected 1 body, found %d" % ctx.root.bRepBodies.count)
     body.name = NAME
     before = fine_mm3(body)
     expect_close("lid", before, EXPECT["lid_mm3"], 0.001)
@@ -294,13 +321,33 @@ def measure_openings(ctx, body):
 
 
 def lid_half_widths(ctx, body):
-    """From outside each side in to the lid's edge, half way up it."""
-    z, out = 5 * ctx.val("lid_t"), 60.0
-    port, stbd = [[out - wall_along(body, (x, side * out, z), (0, -side, 0))[0] for x in LID_X]
-                  for side in (1, -1)]
-    expect_each("lid_half_mm port", port, EXPECT["lid_half_mm"], LID_TOL_MM)
-    expect_each("lid_half_mm starboard", stbd, EXPECT["lid_half_mm"], LID_TOL_MM)
-    return port
+    """From outside each side in to the lid's edge, near the underside and
+    near the top: [[half widths low], [half widths high]]. The edge leans,
+    so the two differ."""
+    out, got = 60.0, []
+    for z, want in zip(LID_Z, EXPECT["lid_half_mm"]):
+        port, stbd = [[out - wall_along(body, (x, side * out, z), (0, -side, 0))[0] for x in LID_X]
+                      for side in (1, -1)]
+        expect_each("lid_half_mm port, %.1f mm up" % z, port, want, LID_TOL_MM)
+        expect_each("lid_half_mm starboard, %.1f mm up" % z, stbd, want, LID_TOL_MM)
+        got.append(port)
+    lean = [high - low for low, high in zip(*got)]
+    want = (LID_Z[1] - LID_Z[0]) * math.tan(ctx.val("side_lean"))
+    if any(abs(v - want) > LEAN_TOL_MM for v in lean):
+        raise RuntimeError("the lid's edge leans out by %s mm between the two heights, want %.3f" % (lean, want))
+    return got
+
+
+def lid_end_faces(ctx, body):
+    """Where the lid ends on the centreline at the same two heights:
+    [[stern x, bow x] low, [stern x, bow x] high]."""
+    got = []
+    for z, want in zip(LID_Z, EXPECT["lid_ends_mm"]):
+        aft = wall_along(body, (want[0] - 10, 0.0, z), (1, 0, 0), through=False)[0] + want[0] - 10
+        fwd = want[1] + 10 - wall_along(body, (want[1] + 10, 0.0, z), (-1, 0, 0), through=False)[0]
+        expect_each("lid_ends_mm, %.1f mm up" % z, [aft, fwd], want, LEAN_TOL_MM)
+        got.append([aft, fwd])
+    return got
 
 
 def prove_turn(ctx):
@@ -345,6 +392,7 @@ def run(_context: str):
         raise RuntimeError("the lid does not lie on the bed")
     centres = measure_openings(ctx, body)
     half = lid_half_widths(ctx, body)
+    ends = lid_end_faces(ctx, body)
     # nothing overhangs but the ceilings of the pilot holes, which bridge
     ceiling = round(10 * ctx.val("deck_pilot_l"), 2)
     low = downward_faces(body, 0.1, size[2] + 1)
@@ -364,5 +412,6 @@ def run(_context: str):
         sail_mm(ctx, x, y)[0] for x, y, z in bores_mm(ctx, "deck_clear_d") if abs(z - tall_mm) < 1e-3])
     prove_posts(ctx, "deck_pilot_d")
     report(NAME, bbox_mm=[round(v, 2) for v in size], volume_mm3=round(total, 1), faces=faces,
-           mass_g=round(total * 1.27e-3, 1), lid_half_mm=[round(v, 3) for v in half],
+           mass_g=round(total * 1.27e-3, 1), lid_half_mm=[[round(v, 3) for v in row] for row in half],
+           lid_ends_mm=[[round(v, 3) for v in row] for row in ends],
            centres_mm=centres, bridged_ceilings=len(low))

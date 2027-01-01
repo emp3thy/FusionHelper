@@ -126,15 +126,18 @@ def check_components(ctx):
 
 def check_apart(ctx, lamp):
     """The least distance between two bodies that pass close without meeting,
-    and where it is."""
+    and where it is. `most` is given where the two are meant to lie close."""
     got = {}
-    for one, other, least in APART:
+    for one, other, least, most in APART:
         found = ctx.app.measureManager.measureMinimumDistance(lamp[one], lamp[other])
         gap = 10 * found.value
         ends = [[round(10 * v, 2) for v in (p.x, p.y, p.z)] for p in (found.positionOne, found.positionTwo)]
-        print("FH %s to %s: %.3f mm, from %s to %s (at least %.1f)" % (one, other, gap, ends[0], ends[1], least))
+        print("FH %s to %s: %.3f mm, from %s to %s (at least %g, at most %s)"
+              % (one, other, gap, ends[0], ends[1], least, most))
         if gap < least:
-            raise RuntimeError("%s is %.3f mm from %s, under %.1f" % (one, gap, other, least))
+            raise RuntimeError("%s is %.3f mm from %s, under %g" % (one, gap, other, least))
+        if most is not None and gap > most:
+            raise RuntimeError("%s is %.3f mm from %s, over %g" % (one, gap, other, most))
         got["%s_to_%s" % (one, other)] = round(gap, 3)
     return got
 

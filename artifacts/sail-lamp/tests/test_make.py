@@ -1,4 +1,5 @@
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -178,6 +179,7 @@ def test_deck_tables_follow_the_spec():
     exec(m.render("deck", g.load_spec(BASE), "deck").split("import adsk.core")[0], ns)
     p = dict((x[0], x[1]) for x in ns["PARAMS"])
     assert (p["lid_t"], p["plinth_h"], p["yaw"]) == ("4 mm", "6 mm", "12 deg")
+    assert p["side_lean"] == "5.6 deg"                                # the lid's edge leans with the hull's side
     assert len(ns["LID"]) > 100 and len(ns["PLINTH"]) == 4
     assert set(ns["HOLES"]) == {"mast_bolt", "wire", "boom_bolts", "deck_pilots"}
     assert ns["EXPECT"]["bbox_mm"][2] == pytest.approx(10.0)
@@ -189,10 +191,26 @@ def test_deck_lid_is_the_outline_the_geometry_gives():
     exec(m.render("deck", spec, "deck").split("import adsk.core")[0], ns)
     assert set((x, -y) for x, y in ns["LID"]) == set(ns["LID"])       # both sides
     assert ns["LID_X"] == (42.0, 145.0, 209.0)                        # the stations the hull measures
-    # 0.3 mm inside the cavity, which is 2 mm inside the outline
-    lid = hg.outline_at(spec, 42.0, inset=2.3, n=2000)
-    for x, half in zip(ns["LID_X"], ns["EXPECT"]["lid_half_mm"]):
-        assert half == pytest.approx(min(lid, key=lambda p: abs(p[0] - x))[1], abs=0.05)
+    # 0.1 mm inside the cavity, which is 2 mm inside the outline, near the
+    # underside and near the top: the edge leans with the hull's side
+    assert ns["LID_Z"] == (0.5, 3.5)
+    for up, row in zip(ns["LID_Z"], ns["EXPECT"]["lid_half_mm"]):
+        lid = hg.outline_at(spec, 42.0 + up, inset=2.1, n=2000)
+        for x, half in zip(ns["LID_X"], row):
+            assert half == pytest.approx(hg.y_on(lid, x), abs=0.005)
+    low, high = ns["EXPECT"]["lid_half_mm"]
+    # the lean is square to the outline, so across the hull it is that or a little more
+    lean = 3 * math.tan(math.radians(5.6))
+    assert all(lean - 0.002 <= b - a < lean + 0.02 for a, b in zip(low, high))
+    # the ends at those heights: the stern upright, the bow leaning with the stem
+    aft, fwd_low, fwd_top = hg.lid_ends(spec)
+    for up, ends in zip(ns["LID_Z"], ns["EXPECT"]["lid_ends_mm"]):
+        assert ends == pytest.approx((aft, fwd_low + (fwd_top - fwd_low) * up / 4), abs=1e-3)
+    # the drawn outline runs past both ends and the side view cuts them
+    xs = [x for x, _ in ns["LID"]]
+    assert min(xs) == pytest.approx(aft - 1, abs=1e-3) and max(xs) == pytest.approx(fwd_top + 1, abs=1e-3)
+    assert ns["LID_SIDE"] == tuple((round(x, 4), round(z, 4)) for x, z in hg.lid_side_view(spec))
+    assert ns["ACROSS"] == "120 mm"
 
 
 def test_deck_holes_are_on_the_right_side_of_the_mast():
@@ -251,7 +269,8 @@ def test_lamp_script_makes_one_component_per_part_and_measures_the_close_pass():
     exec(text.split("import adsk.core")[0], ns)
     assert ns["COMPONENTS"] == lg.components(spec)
     # the boom's forward end passes over the hull's side near the bow
-    assert ns["APART"] == (("boom", "hull_topsides", 0.5),)
+    # and the deck lies 0.1 mm inside the hull: at least, and at most
+    assert ns["APART"] == (("boom", "hull_topsides", 0.5, None), ("deck", "hull_topsides", 0.05, 0.15))
     assert "root.bRepBodies.add(" not in text                # every body goes into a component
 
 

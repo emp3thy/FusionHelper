@@ -69,7 +69,7 @@ SPEC = {
     "bilge_c": 2.5,
     "hull_wall": 2.0,
     "lid_t": 4.0,
-    "lid_fit": 0.3,
+    "lid_fit": 0.1,
     "post_d": 9.0,
     "post_x": (28.0, 216.0),
     "post_y": (14.0, 21.0),
@@ -151,7 +151,8 @@ COMPONENTS = {
     "hat": ("band_01", "sail_01", "band_02", "sail_02", "band_03", "sail_03", "band_04", "sail_04", "band_05", "sail_05", "band_06", "sail_06", "band_07", "sail_07", "band_08", "sail_08", "band_09", "sail_09", "band_10", "sail_10", "band_11"),
 }
 APART = (
-    ("boom", "hull_topsides", 0.5),
+    ("boom", "hull_topsides", 0.5, None),
+    ("deck", "hull_topsides", 0.05, 0.15),
 )
 HEIGHTS = (
     ("frame_foot", "frame", "low", 46.0),
@@ -175,7 +176,7 @@ BOLTS = (
     ("deck", "boom", 203.68885604402834, -12.474701449065561, 52.0),
 )
 EXPECT = {
-    "volume_mm3": {"hull": 90309.9, "deck": 86883.7, "boom": 36494.3, "frame": 148074.8, "hat": 94140.6},
+    "volume_mm3": {"hull": 90309.9, "deck": 87868.7, "boom": 36494.3, "frame": 148074.8, "hat": 94140.6},
     "pieces_mm3": {"hull_topsides": 37715.6, "hull_under": 52593.5},
     "bbox_mm": (283.5486, 80.0, 357.0),
 }
@@ -405,9 +406,10 @@ def downward_faces(body, z_min_mm, z_max_mm, nu=3, nv=3, leave_out=None):
     return bad
 
 
-def wall_along(body, start_mm, direction):
+def wall_along(body, start_mm, direction, through=True):
     """From a point in the open, along a direction: the distances (mm) at
-    which the first wall is entered and left again."""
+    which the first wall is entered and left again. With through false only
+    the first is looked for, where the far side lies beyond the search."""
     size = math.sqrt(sum(d * d for d in direction))
     outside = adsk.fusion.PointContainment.PointOutsidePointContainment
 
@@ -432,7 +434,7 @@ def wall_along(body, start_mm, direction):
     if in_wall(0.0):
         raise RuntimeError("%s is not in the open" % (start_mm,))
     enter = crossing(0.25, False)
-    return enter, crossing(enter + 0.25, True)
+    return enter, crossing(enter + 0.25, True) if through else None
 
 
 def bores_mm(ctx, dia):
@@ -625,15 +627,18 @@ def check_components(ctx):
 
 def check_apart(ctx, lamp):
     """The least distance between two bodies that pass close without meeting,
-    and where it is."""
+    and where it is. `most` is given where the two are meant to lie close."""
     got = {}
-    for one, other, least in APART:
+    for one, other, least, most in APART:
         found = ctx.app.measureManager.measureMinimumDistance(lamp[one], lamp[other])
         gap = 10 * found.value
         ends = [[round(10 * v, 2) for v in (p.x, p.y, p.z)] for p in (found.positionOne, found.positionTwo)]
-        print("FH %s to %s: %.3f mm, from %s to %s (at least %.1f)" % (one, other, gap, ends[0], ends[1], least))
+        print("FH %s to %s: %.3f mm, from %s to %s (at least %g, at most %s)"
+              % (one, other, gap, ends[0], ends[1], least, most))
         if gap < least:
-            raise RuntimeError("%s is %.3f mm from %s, under %.1f" % (one, gap, other, least))
+            raise RuntimeError("%s is %.3f mm from %s, under %g" % (one, gap, other, least))
+        if most is not None and gap > most:
+            raise RuntimeError("%s is %.3f mm from %s, over %g" % (one, gap, other, most))
         got["%s_to_%s" % (one, other)] = round(gap, 3)
     return got
 

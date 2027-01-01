@@ -143,15 +143,58 @@ def _end_walls(spec, z_aft, z_fwd, inset):
     return aft, fwd
 
 
-def lid_outline(spec):
-    """Port half of the deck lid: the cavity at the lid's underside, lid_fit
-    inside it, ending lid_fit short of the transom and stem walls. The transom
-    leans forward, so aft it clears the wall as far as the rim and the lid can
-    drop straight in; the stem is tightest at the underside."""
-    z = spec["hull_h"] - spec["lid_t"]
-    aft, fwd = _end_walls(spec, spec["hull_h"], z, spec["hull_wall"])
+LID_OVER = 1.0                   # the lid's drawn outline runs this far past each end
+LID_SIDE_OVER = (1.0, 2.0)       # and the side view this far below and above the lid
+
+
+def lid_ends(spec):
+    """Where the lid ends, in the side view: x of its upright stern end, and
+    of its bow end at the underside and at the top. Both stand lid_fit from
+    the wall, square to it. The transom leans forward, so the stern end is
+    set off its rim and left upright: an edge that followed the transom
+    could not drop in. The bow end leans with the stem."""
+    top, inset = spec["hull_h"], spec["hull_wall"] + spec["lid_fit"]
+    aft, fwd_low = _end_walls(spec, top, top - spec["lid_t"], inset)
+    return aft, fwd_low, _end_walls(spec, top, top, inset)[1]
+
+
+def lid_outline(spec, up=0.0):
+    """Port half of the deck lid `up` mm above its underside: the cavity at
+    that height, lid_fit inside it, between the lid's two ends. The edge so
+    leans with the hull's side and stands lid_fit from it at every height
+    (the owner's decision, 2027-01-01). With no height it is the underside,
+    which is the narrowest."""
+    aft, fwd_low, fwd_top = lid_ends(spec)
+    z = spec["hull_h"] - spec["lid_t"] + up
     return _half(spec, _inward(spec, z, spec["hull_wall"] + spec["lid_fit"]),
-                 aft + spec["lid_fit"], fwd - spec["lid_fit"], 120)
+                 aft, fwd_low + (fwd_top - fwd_low) * up / spec["lid_t"], 120)
+
+
+def lid_sketch_outline(spec):
+    """What is drawn for the lid: its underside outline, run LID_OVER past
+    both ends. It is extruded with the sides' lean and the side view then
+    cuts the ends."""
+    aft, _fwd_low, fwd_top = lid_ends(spec)
+    z = spec["hull_h"] - spec["lid_t"]
+    return _half(spec, _inward(spec, z, spec["hull_wall"] + spec["lid_fit"]),
+                 aft - LID_OVER, fwd_top + LID_OVER, 120)
+
+
+def lid_side_view(spec):
+    """The part of the side view the lid keeps, as (x, z) with z up from its
+    underside: between the upright stern end and the leaning bow end, from
+    below the underside to above the top."""
+    aft, fwd_low, fwd_top = lid_ends(spec)
+    below, above = -LID_SIDE_OVER[0], spec["lid_t"] + LID_SIDE_OVER[1]
+    run = (fwd_top - fwd_low) / spec["lid_t"]
+    return [(aft, below), (fwd_low + run * below, below), (fwd_low + run * above, above), (aft, above)]
+
+
+def lid_volume(spec):
+    """The lid before any hole: its area at the underside, half way up and
+    the top, by Simpson's rule."""
+    a0, a1, a2 = (_polygon_area(_closed(lid_outline(spec, up))) for up in (0.0, spec["lid_t"] / 2, spec["lid_t"]))
+    return spec["lid_t"] * (a0 + 4 * a1 + a2) / 6
 
 
 # ---- what stands on and in the hull ---------------------------------------
@@ -331,11 +374,11 @@ def expect(spec):
     """Volumes and bounding boxes to check the built parts against. The lid's
     and plinth's volumes are the solids before any hole or slot."""
     side = profile(spec)
-    lid, plinth = lid_outline(spec), plinth_corners(spec)
-    deck = _closed(lid) + plinth
+    plinth = plinth_corners(spec)
+    deck = _closed(lid_outline(spec, spec["lid_t"])) + plinth           # the lid is widest and longest at its top
     return {
         "hull_outer_mm3": _outer_volume(spec),
-        "lid_mm3": _polygon_area(_closed(lid)) * spec["lid_t"],
+        "lid_mm3": lid_volume(spec),
         "plinth_mm3": spec["plinth_l"] * spec["plinth_w"] * spec["plinth_h"],
         "hull_bbox_mm": (max(x for x, _ in side) - min(x for x, _ in side),
                          _hull_width(spec), max(z for _, z in side)),

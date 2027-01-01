@@ -350,8 +350,9 @@ what the change means for the light is in section 5.3.
      underside of the hull, through posts inside it, into threaded inserts
      in the underside of the lid, which is about 4 mm thick to take them.
      The lamp is turned over, with the hat off, to undo them. The seam is
-     a 0.3 mm line on top, 2 mm in from the hull's outside, now that no
-     bulwark hides it. The boom stands on a plinth 6 mm tall, which was sized
+     a 0.1 mm line on top, 2 mm in from the hull's outside, now that no
+     bulwark hides it (0.1 mm since the lid's edge was made to lean with the
+     hull, section 5.8). The boom stands on a plinth 6 mm tall, which was sized
      to clear the bulwark and now carries it 6 mm above the rim. With the
      8 mm boom this puts the sail's foot 14 mm above the deck and the top of
      the lamp 311 mm above it.
@@ -401,7 +402,7 @@ what the change means for the light is in section 5.3.
    | Sides | One lean of 5.6 degrees, inward towards the bottom, in place of the design page's four-point section; a 45 degree chamfer 2.5 mm tall along the bottom edge of the two sides |
    | Wall and floor | 2.0 mm. By calculation the supply's lower corners clear the walls by 0.79 mm aft and 0.82 mm forward, straight across the hull |
    | Waterline | The hull is cut into two bodies 15 mm up, `hull_under` and `hull_topsides`, both white for now; the slicer can give the lower one another filament |
-   | Deck lid | 4 mm thick, its top at 46 mm, 0.3 mm inside the hull on each side; it rests on four posts, with no ledge. The gap to the transom is 0.3 mm at deck level and about 1.3 mm at the lid's underside, because the transom leans forward and the lid drops straight in |
+   | Deck lid | 4 mm thick, its top at 46 mm; it rests on four posts, with no ledge. Its edge leans with the hull and stands 0.1 mm from it (owner's decision, 2027-01-01, section 5.8): 5.6 degrees at the sides, with the stem at the bow. The stern end is upright, 0.1 mm from the transom at deck level and about 1.1 mm at the lid's underside, because the transom leans forward over the opening and the lid drops straight in |
    | Deck posts | Four, 9 mm across: 28 mm from the stern, 14 mm either side of the centreline, and 216 mm from the stern, 21 mm either side |
    | Deck bolts | M3 x 14 from under the hull, tapping 2.6 mm pilots 3.4 mm deep in the lid, in place of threaded inserts. The head's bore is 6.5 mm across and 30.5 mm high, then a 45 degree cone. By calculation a 5.5 mm head seats on the cone at 31 mm and the bolt's tip stops at 45 mm: 3 mm into the pilot, 0.4 mm short of its end and 1.0 mm below the deck |
    | Mast and sail | The mast stands 145 mm from the stern. The end of the frame with the mast bolt is the sail's forward end and points to starboard of the bow, so the frame's open side faces starboard |
@@ -663,6 +664,32 @@ and chose round holes, leaving supports to the slicer. They are now plain
 circles, 12.5 and 7.0 mm, at the same centres. The hull's overhang check
 leaves those two holes out.
 
+Last that day, the owner saw that the deck's edge was square to its underside
+while the hull's side leans, and asked for the deck's edge to have the hull's
+angle with a gap of 0.1 mm on each edge. Until then the lid was upright-edged
+and 0.3 mm inside the hull at its underside, which left 0.7 mm at the sides
+and about 4 mm at the bow on top.
+
+| Edge | Is |
+|---|---|
+| Sides | Lean out 5.6 degrees with the hull's sides, 0.1 mm inside them at every height |
+| Bow | Leans forward with the stem, 47 degrees from the deck, 0.1 mm from its wall; the lid's top reaches 3.7 mm further forward than its underside |
+| Stern | Upright, 0.1 mm from the transom at deck level, about 1.1 mm at the underside |
+
+`lid_fit` is 0.1 (was 0.3). In the assembled model the least distance from
+deck to hull is 0.090 mm and nothing overlaps.
+
+**Designer's calls on this, not yet seen by the owner.**
+
+- *The stern end stays upright.* The transom leans forward over the opening
+  by 1 mm in the lid's thickness. An edge that followed it would be wider
+  than the opening above it and could go in only tilted, stern first; with
+  0.1 mm all round that is not workable. Seen from above the seam is 0.1 mm
+  there as elsewhere.
+- *0.1 mm is the drawn gap, not a promise about the print.* On a 5.6 degree
+  lean, each 0.1 mm of excess width on a side holds the lid about 1 mm
+  higher. See assumption 51.
+
 **Designer's calls, not yet seen by the owner.**
 
 - *Slice the top off; do not redraw the bow.* Keeping a point at the bow with
@@ -676,8 +703,9 @@ leaves those two holes out.
 - *The plinth stays 6 mm tall.* Nothing now needs clearing, so it could be
   lower; changing it would lower the boom, the frame and the hat by the same
   amount and means rebuilding the deck and the lamp. Left for the owner.
-- *The seam round the deck shows on top.* It is a 0.3 mm gap, 2 mm in from
-  the outside, where the bulwark used to hide it from the side.
+- *The seam round the deck shows on top.* It was a 0.3 mm gap at the lid's
+  underside (0.7 mm on top), 2 mm in from the outside, where the bulwark used
+  to hide it from the side; it is 0.1 mm since the lid's edge leans.
 
 ## 6. Tests before the full build
 
@@ -876,3 +904,5 @@ now carry the hat's equivalents.
 | 48 | "Flatten the top of the hull" means the whole rim at one height, level with the deck, with no bulwark; not a flat rim standing above the deck | The designer's reading of the owner's words (2027-01-01); not yet confirmed | A rim a few millimetres above the deck needs a new figure for its height and the hull rebuilt; the boom must still clear it |
 | 49 | A bow that ends in a flat 8.7 mm wide at deck level, 6.5 mm short of the old point, is acceptable | The designer's call; the owner has seen only the pictures sent on 2027-01-01 | Redraw the stem about 4.5 mm further forward to keep a point: the forward board pillars then need moving inward, and the hull and deck are rebuilt |
 | 50 | With no bulwark, the deck's seam showing on top is acceptable | The designer's call; not yet seen by the owner | A lip on the lid that covers the rim, or a rim standing above the deck |
+| 51 | The printer holds the lid and the hull's opening closely enough for a 0.1 mm gap on a leaning edge: within about 0.1 mm a side, the lid seats on its posts; beyond that it stands proud by about ten times the excess | The owner's figure (2027-01-01); untested, nothing printed. The lid's underside is its first layer, where a print spreads most | Ease the edge by hand, or raise `lid_fit` and rebuild the deck |
+| 52 | "The same angle as the hull" on each edge does not include the stern, where the hull's wall leans over the opening | The designer's reading; stated to the owner with the build (2027-01-01), not yet confirmed | A stern edge that follows the transom, and a lid that goes in tilted |

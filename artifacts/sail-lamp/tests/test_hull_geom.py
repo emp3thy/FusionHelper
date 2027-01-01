@@ -72,8 +72,25 @@ def test_outline_runs_from_the_stern_to_the_centreline(spec):
 
 def test_lid_drops_into_the_cavity(spec):
     lid, cav42 = h.lid_outline(spec), h.outline_at(spec, 42.0, inset=2.0)
-    assert max(y for _, y in cav42) - max(y for _, y in lid) == pytest.approx(0.3, abs=0.02)
+    assert max(y for _, y in cav42) - max(y for _, y in lid) == pytest.approx(0.1, abs=0.01)
     assert max(y for _, y in h.outline_at(spec, 46.0, inset=2.0)) > max(y for _, y in cav42)
+
+
+def test_lid_edge_leans_with_the_side_a_tenth_of_a_mm_from_it(spec):
+    # the owner's decision, 2027-01-01: the deck's edge has the hull's angle
+    # and stands 0.1 mm from it, at every height
+    assert spec["lid_fit"] == 0.1
+    widest = []
+    for up, z in ((0.0, 42.0), (2.0, 44.0), (4.0, 46.0)):
+        lid, near = h.lid_outline(spec, up), h.outline_at(spec, z, inset=2.1, n=2000)
+        for x in (42.0, 145.0, 209.0, 260.0):
+            assert h.y_on(lid, x) == pytest.approx(h.y_on(near, x), abs=0.005)
+        cavity = h.outline_at(spec, z, inset=2.0, n=2000)
+        widest.append(max(y for _, y in lid))
+        assert max(y for _, y in cavity) - widest[-1] == pytest.approx(0.1, abs=0.005)
+    assert widest[2] - widest[0] == pytest.approx(4 * math.tan(math.radians(5.6)), abs=0.002)
+    # with no height given it is the underside, the narrowest section
+    assert h.lid_outline(spec) == h.lid_outline(spec, 0.0)
 
 
 def test_wire_hole_lies_under_the_mast_channel(spec):
@@ -86,11 +103,35 @@ def test_wire_hole_lies_under_the_mast_channel(spec):
 
 
 def test_lid_ends_clear_the_transom_and_stem_walls(spec):
-    xs = [x for x, _ in h.lid_outline(spec)]
-    # aft: the 2 mm transom wall where it reaches furthest forward, at the rim
-    assert min(xs) == pytest.approx(8 + 2.066 + 0.3, abs=0.01)
-    # forward: the 2 mm stem wall at the lid's underside, where the bow is shortest
-    assert max(xs) == pytest.approx(279.86 - 2.72 - 0.3, abs=0.01)
+    aft, low, top = h.lid_ends(spec)
+    # aft: upright, 0.1 mm square off the 2 mm transom wall where it reaches
+    # furthest forward, at the rim, so the lid can still drop straight in
+    assert aft == pytest.approx(8 + 2.1 / math.cos(math.radians(h.transom_lean(spec))), abs=0.005)
+    # forward: parallel to the stem, 0.1 mm square off its 2 mm wall
+    run = (290 - 254.978) / (53 - 15)
+    assert low == pytest.approx(279.86 - 2.1 * math.hypot(1, run), abs=0.01)
+    assert top - low == pytest.approx(4 * run, abs=0.001)
+    for up, fwd in ((0.0, low), (2.0, (low + top) / 2), (4.0, top)):
+        xs = [x for x, _ in h.lid_outline(spec, up)]
+        assert min(xs) == pytest.approx(aft, abs=1e-4) and max(xs) == pytest.approx(fwd, abs=1e-4)
+    # the bow end overhangs no flatter than 45 degrees when the lid is printed underside down
+    assert math.degrees(math.atan2(4, top - low)) >= 45
+
+
+def test_lid_sketch_runs_past_both_ends(spec):
+    # the underside outline, 1 mm past where the side view cuts each end
+    aft, low, top = h.lid_ends(spec)
+    drawn = h.lid_sketch_outline(spec)
+    assert drawn[0][0] == pytest.approx(aft - 1, abs=1e-4) and drawn[-1][0] == pytest.approx(top + 1, abs=1e-4)
+    assert min(y for _, y in drawn) > 1.0
+    for x in (42.0, 145.0, 209.0):
+        assert h.y_on(drawn, x) == pytest.approx(h.y_on(h.lid_outline(spec), x), abs=0.005)
+    # the side view keeps what lies between the two ends, past the lid's faces
+    keep = h.lid_side_view(spec)
+    assert keep[0] == pytest.approx((aft, -1.0)) and keep[3] == pytest.approx((aft, 6.0))
+    (x0, z0), (x1, z1) = keep[1], keep[2]
+    assert (z0, z1) == (-1.0, 6.0) and (x1 - x0) / (z1 - z0) == pytest.approx((top - low) / 4)
+    assert x0 + (x1 - x0) / 7 == pytest.approx(low)
 
 
 def test_supply_fits_between_the_leaning_walls(spec):
@@ -123,7 +164,14 @@ def test_expected_volumes(spec):
     assert e["plinth_mm3"] == pytest.approx(176 * 22.5 * 6)
     # less than the box round it, more than half of it
     assert 0.5 * 290 * 80 * 46 < e["hull_outer_mm3"] < 290 * 80 * 46
-    assert 0.5 * 267 * 75 * 4 < e["lid_mm3"] < 267 * 75 * 4
+    assert 0.5 * 267 * 75 * 4 < e["lid_mm3"] < 271 * 75 * 4
+    # between a slab of its underside and a slab of its top
+    low, top = (h._polygon_area(h._closed(h.lid_outline(spec, up))) * 4 for up in (0.0, 4.0))
+    # the top is wider by the lean along both sides, and longer by the bow's slope
+    assert low < e["lid_mm3"] < top and top - low == pytest.approx(2 * 4 * 0.392 * 270 + 4 * 3.69 * 9, rel=0.1)
+    aft, _low, fwd = h.lid_ends(spec)
+    assert e["deck_bbox_mm"][0] == pytest.approx(fwd - aft, abs=1e-3)
+    assert e["deck_bbox_mm"][1] == pytest.approx(2 * max(y for _, y in h.lid_outline(spec, 4.0)), abs=1e-3)
     assert e["deck_bbox_mm"][2] == pytest.approx(10.0)
 
 

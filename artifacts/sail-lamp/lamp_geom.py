@@ -12,6 +12,7 @@ import sail_geom
 
 PARTS = ("hull", "deck", "boom", "frame", "hat")
 MIN_BOOM_HULL = 0.5              # the boom's forward end to the hull's side, which it passes over near the bow
+DECK_HULL = (0.05, 0.15)         # the deck's edge to the hull: lid_fit is 0.1 mm, all round
 
 
 def place(part, spec):

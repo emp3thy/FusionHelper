@@ -257,8 +257,8 @@ gland, the potentiometer's body and the board; each is one number in
 
 ![Deck lid with the plinth, as it prints](out/deck_iso.png)
 
-The lid and the plinth in one body, 266.5 x 74.6 x 10 mm, 87 cm3 (about
-110 g), white PETG HF, printed underside down with no supports. The lid is
+The lid and the plinth in one body, 270.5 x 75.8 x 10 mm, 88 cm3 (about
+112 g), white PETG HF, printed underside down with no supports. The lid is
 4 mm thick and rests on the four posts only, its top at 46 mm. The plinth,
 176 x 22.5 x 6 mm, runs from 98 mm aft of the mast to 78 mm forward of it and
 is turned 12 degrees about the mast (145 mm from the stern), its forward end
@@ -280,12 +280,38 @@ to starboard of the bow.
 
 ![The underside of the lid](out/deck_below.png)
 
-The lid sits 0.29 to 0.30 mm inside the hull on each side, measured on both
-parts at the lid's underside. Its ends stop 0.3 mm inside the end walls. The
-transom leans forward and the lid drops straight in, so the gap to the
-transom is 0.3 mm at deck level and about 1.3 mm at the lid's underside.
-The lid's top is level with the hull's rim, so the 0.3 mm seam round it shows
-from above.
+The lid's edge leans with the hull (the owner's decision, 2027-01-01). Until
+then the edge was upright and 0.3 mm inside the hull at the lid's underside,
+which left 0.7 mm at the sides and about 4 mm at the bow on top.
+
+- Sides: the edge leans out 5.6 degrees, as the hull's sides do, and stands
+  0.1 mm inside them at every height. The lid is 0.78 mm wider on top than
+  underneath.
+- Bow: the end leans forward with the stem, 47 degrees from the deck, 0.1 mm
+  from its wall. On top the lid reaches 3.7 mm further forward than
+  underneath, to 2.9 mm from the hull's bow end.
+- Stern: the end is upright, 0.1 mm from the transom at deck level and about
+  1.1 mm at the lid's underside. The transom leans forward over the opening,
+  so an edge that followed it could not be lowered in. From above the seam
+  is 0.1 mm there too.
+
+The lid still lowers straight in and rests on the four posts. In the
+assembled model the least distance from the lid to the hull is 0.090 mm, near
+the stern on the port side, and no two bodies overlap; the script stops if
+that distance is under 0.05 or over 0.15 mm. The built lid's half widths were
+measured 0.5 and 3.5 mm up at three stations, and its ends at the same two
+heights, each within 0.003 mm of the figure wanted.
+
+A leaning edge with so small a gap sets the lid's height by its width. Each
+0.1 mm that the printed lid is too wide on a side, or the hull's opening too
+narrow, holds the lid about 1 mm higher before it reaches the posts. If it
+stands proud, ease the edge or raise `lid_fit` in `spec.json` and rebuild the
+deck. Not printed.
+
+![The deck at the bow](out/lamp_bow_deck.png)
+
+That picture is `tools/closeup.py out/lamp_bow_deck.png 268 0 46 1 -0.7 0.9 44`
+with the lamp's document active.
 
 ## The whole lamp
 
@@ -541,29 +567,18 @@ hull's design did not change: it was built again only because its document had
 been closed, and every figure agrees with the build before. The whole lamp was
 then assembled again from the five parts.
 
-Each is open in Fusion in its own document, none of them saved yet (the owner
-saves them). In the order `session.py docs` lists them:
+The owner closed most of the Fusion documents on 2027-01-01, between the hull
+with round holes and the deck with the leaning edge. Whether the closed ones
+were saved is not known here. Every part can be rebuilt from its script, and
+the lamp from the solids in `out/*.smt` (not committed). Open and unsaved
+after the last build, in the order `session.py docs` lists them:
 
 | Document | Holds | Save as |
 |---|---|---|
-| 1 | Nothing | Close it |
-| 2 | Frame | `sail_frame` |
-| 3 | T1 frame stub | `sail_t1_frame` |
-| 4 | Hat, 21 bodies | `sail_hat` |
-| 5 | T1 slice, 0.6 mm skin | `sail_t1_hat_06` |
-| 6 | T1 slice, 0.8 mm skin | `sail_t1_hat_08` |
-| 7 | T1 slice, 1.0 mm skin | `sail_t1_hat_10` |
-| 8 | T1 slice, 0.8 mm skin, 9 mm bands | `sail_t1_hat_08_band9` |
-| 9 | Boom | `sail_boom` |
-| 10 | Deck of 2026-12-30 | Superseded: close it |
-| 11 | Hull of 2026-12-30, with the rising rim | Superseded: close it |
-| 12 | The whole lamp of 2026-12-30 | Superseded: close it |
-| 13 | A trial hull with the bow redrawn, which failed its parameter-edit check | Close it |
-| 14 | Hull, flat top, teardrop holes in the transom | Superseded: close it |
-| 15 | Deck | `sail_deck` |
-| 16 | The whole lamp with the hull of document 14 | Superseded: close it |
-| 17 | Hull, flat top, round holes in the transom, two bodies | `sail_hull` |
-| 18 | The whole lamp, five components (listed with no bodies) | `sail_lamp` |
+| 1 | The whole lamp with the upright-edged deck | Superseded: close it |
+| 2 | Nothing | Close it |
+| 3 | Deck, its edge leaning with the hull | `sail_deck` |
+| 4 | The whole lamp, five components (listed with no bodies) | `sail_lamp` |
 
 Verified in Fusion: all eleven current builds have the verdict `pass_partial`, with
 every check that applies passing (the logs are in `out/`). In the lamp, each
@@ -620,6 +635,12 @@ How it got here, oldest first (figures and names are those of the day):
   its parameter-edit check (moving those pillars broke one of them). The top
   was sliced flat instead, with the stem as drawn: verdict `pass_partial` on
   that build, and on the deck and the lamp on their first executes.
+- 2027-01-01, last: the deck's edge made to lean with the hull, 0.1 mm from
+  it, at the owner's request. The first execute built the lid correctly and
+  stopped in a new measurement of mine, which looked for the lid's far end
+  within 100 mm; the second passed (`pass_partial`). The lamp was assembled
+  again on its first execute: no overlaps, deck to hull 0.090 mm. The hull
+  was not rebuilt: `lid_fit` does not enter its geometry.
 - 2027-01-01, later: the transom's two holes made round at the owner's
   request. The hull was rebuilt (verdict `pass_partial`, first execute; holes
   measured 12.5 and 7.0 mm at the drawn centres) and the lamp assembled again
