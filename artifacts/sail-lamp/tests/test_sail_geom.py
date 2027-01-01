@@ -41,7 +41,7 @@ def test_pixels_per_tier(spec):
 
 def test_sizes_fit_the_printer(spec):
     assert g.sail_h(spec) == 297.0
-    assert g.frame_bbox(spec) == (230.0, 308.0, 13.5)
+    assert g.frame_bbox(spec) == (230.0, 307.7, 13.5)
     assert g.hat_bbox(spec) == (238.0, 17.5, 302.0)
     assert g.check(spec) == []
 
@@ -108,7 +108,7 @@ def test_frame_rects_and_expectations(spec):
 def test_t1_overrides_make_the_test_piece():
     s = g.load_spec(BASE, overrides=g.t1_overrides())
     assert [r["i"] for r in g.rows(s)] == [9, 10, 11]
-    assert g.frame_bbox(s) == (230.0, 70.5, 13.5)     # 8 tenon + 54 + side B's 8.5 mm arm
+    assert g.frame_bbox(s) == (230.0, 70.2, 13.5)     # 7.7 tenon, 0.3 short of the boom's underside, + 54 + side B's 8.5 mm arm
     assert g.hat_bbox(s) == (238.0, 17.5, 68.0)
     assert g.check(s) == []
 

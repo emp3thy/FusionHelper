@@ -13,6 +13,16 @@ import sail_geom
 PARTS = ("hull", "deck", "boom", "frame", "hat")
 MIN_BOOM_HULL = 0.5              # the boom's forward end to the hull's side, which it passes over near the bow
 DECK_HULL = (0.05, 0.15)         # the deck's edge to the hull: lid_fit is 0.1 mm, all round
+MIN_TENON_GAP = 0.1              # the tenon's foot to the lid: a printed size can be 0.1 mm out
+TOUCH = (0.0, 0.02)              # two bodies that lie one on the other
+
+
+def tenon_gap(spec):
+    """How far the tenon's foot stops above the lid. The frame stands on the
+    boom's top, by its foot rails, and the mast bolt pulls it down onto it; a
+    tenon that also reached the lid would be held by two faces at once, and
+    which of them took it would hang on three printed sizes."""
+    return spec["plinth_h"] + spec["boom_h"] - spec["tenon_l"]
 
 
 def place(part, spec):
@@ -26,9 +36,11 @@ def place(part, spec):
     if part == "frame":
         # it prints on its back: +X along the sail, +Y up the mast, +Z out of
         # the open side, which faces -v
+        # the foot rails' underside, tenon_l above the frame's lowest point, lies on the boom's top
         _w, tall, deep = sail_geom.frame_bbox(spec)
+        rails = spec["hull_h"] + spec["plinth_h"] + spec["boom_h"]
         return ((ux, 0.0, -vx, x + vx * deep / 2), (uy, 0.0, -vy, y + vy * deep / 2),
-                (0.0, 1.0, 0.0, spec["hull_h"] + tall))
+                (0.0, 1.0, 0.0, rails + tall - spec["tenon_l"]))
     seat = spec["hull_h"] + spec["plinth_h"]               # the plinth's top
     lift = {"boom": seat, "hat": seat + spec["boom_h"] - spec["skirt"]}[part]
     return (ux, vx, 0.0, x), (uy, vy, 0.0, y), (0.0, 0.0, 1.0, lift)
@@ -54,8 +66,22 @@ def components(spec):
     return dict((part, tuple(row[1] for row in rows if row[0] == part)) for part in PARTS)
 
 
+def joints(spec):
+    """Every joint between two parts as (body, body, least, most distance in
+    mm). A part stands on one face only, and there the two touch: the lid on
+    the posts, the boom on the plinth, the frame's foot rails on the boom, the
+    hat's foot on the groove's floor. Everywhere else they are apart: the
+    tenon by slot_c in the plinth's slot, which is less than the gap under
+    its foot. The lid's edge and the boom's end are in APART beside these."""
+    hat_foot = [row[1] for row in bodies(spec) if row[0] == "hat"][0]
+    slot = min(spec["slot_c"], tenon_gap(spec))
+    return (("deck", "hull_under") + TOUCH, ("boom", "deck") + TOUCH, ("frame", "boom") + TOUCH,
+            (hat_foot, "boom") + TOUCH, ("frame", "deck", round(slot - 0.05, 3), round(slot + 0.05, 3)))
+
+
 def bolts(spec):
-    """Every bolt as (body below, body above, x, y, height where they meet)."""
+    """Every bolt as (body below, body above, x, y, height where they meet).
+    The mast bolt crosses tenon_gap from the lid's top to the tenon's foot."""
     holes, deck = hull_geom.lid_holes(spec), spec["hull_h"]
     return ([("hull_under", "deck", x, y, deck - spec["lid_t"]) for x, y in holes["deck_pilots"]]
             + [("deck", "frame") + tuple(holes["mast_bolt"]) + (deck,)]
@@ -86,4 +112,8 @@ def bbox(spec):
 
 def check(spec):
     """What stops the lamp being built: whatever stops one of its parts."""
-    return sail_geom.check(spec) + hull_geom.check(spec)
+    out = sail_geom.check(spec) + hull_geom.check(spec)
+    if tenon_gap(spec) < MIN_TENON_GAP - 1e-9:
+        out.append("tenon stops %.2f mm above the lid, under %g: the frame must stand on the boom alone"
+                   % (tenon_gap(spec), MIN_TENON_GAP))
+    return out

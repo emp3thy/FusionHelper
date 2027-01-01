@@ -36,7 +36,7 @@ def test_frame_tables_follow_the_spec():
     assert names[:4] == ["frame_d", "mast_w", "chan_w", "step_w"]
     assert [n for n in names if n.startswith("len_")] == ["len_%02d" % i for i in range(1, 12)]
     assert dict((p[0], p[1]) for p in ns["PARAMS"])["len_11"] == "108.0000 mm"
-    assert ns["EXPECT"]["bbox_mm"] == (230.0, 308.0, 13.5)
+    assert ns["EXPECT"]["bbox_mm"] == (230.0, 307.7, 13.5)
 
 
 def test_t1_frame_has_three_rows_and_no_bolt():
@@ -256,7 +256,7 @@ def test_lamp_tables_place_every_part():
     assert ns["PARAMS"] == () and ns["FH_OPTS"]["liveness"] is False
     assert ns["FH_OPTS"]["max_bodies"] >= len(ns["BODIES"]) and ns["INTERFERENCE_ALLOWED"] == []
     heights = dict((h[0], h[1:]) for h in ns["HEIGHTS"])
-    assert heights["frame_foot"] == ("frame", "low", 46.0) and heights["frame_top"] == ("frame", "high", 354.0)
+    assert heights["frame_foot"] == ("frame", "low", pytest.approx(46.3)) and heights["frame_top"] == ("frame", "high", 354.0)
     assert heights["boom_underside"] == ("boom", "low", 52.0) and heights["plinth_top"] == ("deck", "high", 52.0)
     assert heights["hat_foot"] == ("hat", "low", 55.0) and heights["hat_top"] == ("hat", "high", 357.0)
     assert ns["EXPECT"]["bbox_mm"] == pytest.approx(lg.bbox(spec), abs=1e-3)
@@ -269,8 +269,14 @@ def test_lamp_script_makes_one_component_per_part_and_measures_the_close_pass():
     exec(text.split("import adsk.core")[0], ns)
     assert ns["COMPONENTS"] == lg.components(spec)
     # the boom's forward end passes over the hull's side near the bow
-    # and the deck lies 0.1 mm inside the hull: at least, and at most
-    assert ns["APART"] == (("boom", "hull_topsides", 0.5, None), ("deck", "hull_topsides", 0.05, 0.15))
+    # and the deck lies 0.1 mm inside the hull: at least, and at most. The frame
+    # stands on the boom: the two touch, and the check for overlaps says they do not share space
+    assert ns["APART"][:2] == (("boom", "hull_topsides", 0.5, None), ("deck", "hull_topsides", 0.05, 0.15))
+    # every joint between two parts: the four faces a part stands on touch, and
+    # the tenon has 0.2 mm each side in the plinth's slot, less than the 0.3 mm under its foot
+    assert ns["APART"][2:] == (("deck", "hull_under", 0.0, 0.02), ("boom", "deck", 0.0, 0.02),
+                               ("frame", "boom", 0.0, 0.02), ("band_01", "boom", 0.0, 0.02),
+                               ("frame", "deck", pytest.approx(0.15), pytest.approx(0.25)))
     assert "root.bRepBodies.add(" not in text                # every body goes into a component
 
 

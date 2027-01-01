@@ -30,7 +30,7 @@ SPEC = {
     "notch_w": 4.0,
     "tip_gap": 4.0,
     "top_gap": 3.0,
-    "tenon_l": 14.0,
+    "tenon_l": 13.7,
     "tenon_w": 30.0,
     "first_row": 1,
     "run_h": 2.0,

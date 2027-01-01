@@ -1,7 +1,7 @@
 # Sail Lamp — design
 
 **Date:** 2026-12-25
-**Status:** Approved by the owner on 2026-12-28 ("I'm happy with the design"). Amended 2026-12-30 (section 5.7, approved by the owner that day): an 11 mm strip seat and a wire groove in each arm. Amended 2027-01-01 (section 5.8, at the owner's instruction): the top of the hull is flat. All five printed parts and the assembled lamp are drawn in Fusion to the amended figures (2027-01-01, `artifacts/sail-lamp/README.md`); nothing is printed. Revised 2026-12-27 and 28: the sail is one piece, a "hat" that lowers over the wired frame, in place of two shells and loose panels. Section 8 lists the designer's calls, including two proposals the owner did not answer separately, which stand as written.
+**Status:** Approved by the owner on 2026-12-28 ("I'm happy with the design"). Amended 2026-12-30 (section 5.7, approved by the owner that day): an 11 mm strip seat and a wire groove in each arm. Amended 2027-01-01 (section 5.8, at the owner's instruction): the top of the hull is flat. Amended again that day (section 5.9, at the owner's instruction): 0.1 mm of tolerance wherever parts join, and the tenon shortened so that the frame stands on the boom alone. All five printed parts and the assembled lamp are drawn in Fusion to the amended figures (2027-01-01, `artifacts/sail-lamp/README.md`); nothing is printed. Revised 2026-12-27 and 28: the sail is one piece, a "hat" that lowers over the wired frame, in place of two shells and loose panels. Section 8 lists the designer's calls, including two proposals the owner did not answer separately, which stand as written.
 **Scope:** CAD (this repo), electronics, firmware mapping (`pixelatedleds` repo)
 
 ## 1. Intent
@@ -194,7 +194,7 @@ shallower than 45 degrees and the proportions in 5.2 hold.
 | Wire notch at each strip | 3 mm long x 4 mm deep, as tall as the arm (7 mm) | The strip step stops at the mast's side. Four wires cross the mast wall through this notch (5 V, ground, data in, data back); it leaves 9.5 mm of wall under it. The owner's question on 2026-12-28: a step cut through the wall at full depth left the mast joined only by its 2.5 mm back at every arm |
 | Hat's top above tier 1 | 20 mm | The headboard |
 | Mast top below the hat's outer top | 3 mm | The mast stands 17 mm above the top arm, so its top corners clear the inside of the hat's cap by 1.5 mm (1.2 mm with a 1.0 mm skin). Found in review on 2026-12-28: a mast as tall as the hat's outer top held the hat 1.5 mm out of its groove |
-| Mast tenon | 14 mm long, 30 mm wide | Wider than the mast, to make room for the bolt beside the wire channel; hidden in the boom. Fills a slot through the boom and plinth and stands on the deck lid; held by one M3 bolt from under the deck |
+| Mast tenon | 13.7 mm long, 30 mm wide | Wider than the mast, to make room for the bolt beside the wire channel; hidden in the boom. Passes through a slot in the boom and the plinth, 0.2 mm clear each side, and stops 0.3 mm above the deck lid (section 5.9; it was 14 mm and stood on the lid until 2027-01-01); held by one M3 bolt from under the deck, which pulls the foot rails onto the boom |
 | Fixings | M3 bolts, none visible | Owner's decision. Mast to deck and boom to plinth: up through the deck lid from underneath. Deck to hull: up from the underside of the hull |
 | Hat skin | 0.8 mm | Two passes of a 0.4 mm nozzle. Designer's call; test T1 compares thicknesses |
 | Hat depth | 17.5 mm face to face | Clears the frame by 1.2 mm each side so that it slides on. Designer's call |
@@ -208,8 +208,8 @@ shallower than 45 degrees and the proportions in 5.2 hold.
 | Hat mass | About 120 g | From the volume Fusion measured, 94,141 cubic mm, with PETG at 1.27 g per cubic cm |
 
 Derived: overall width 2 x 112 + 14 = 238 mm. Frame length including tenon
-20 - 3 + 10 x 27 + 7 + 14 = 308 mm, and its width 2 x (112 - 4) + 14 = 230 mm;
-it lies flat on the bed (230 x 308 mm inside 305 x 320 mm, 6 mm spare each
+20 - 3 + 10 x 27 + 7 + 13.7 = 307.7 mm, and its width 2 x (112 - 4) + 14 = 230 mm;
+it lies flat on the bed (230 x 307.7 mm inside 305 x 320 mm, 6 mm spare each
 end). The hat stands on
 the bed: 238 x 17.5 mm, 302 mm tall, inside the printer's 325 mm height. Lit
 band height 27 - 7 = 20 mm. Depth budget: 0.8 skin + 1.2 clearance + 13.5 frame
@@ -241,7 +241,7 @@ what the change means for the light is in section 5.3.
    frame's open side the strips and the wires in the channel may show too
    (test T1). The top arm carries no strip.
    The tenon is a close fit in a slot through the boom and the plinth and
-   stands on the deck lid. One M3 bolt comes up through the lid into the foot
+   stops 0.3 mm above the deck lid (section 5.9). One M3 bolt comes up through the lid into the foot
    of the mast, beside the wires, and pulls the foot rails down onto the
    top of the boom (designer's call). The foot rails, 230 mm from end to
    end and seated on the boom, are what steady the frame; the slot stops it
@@ -406,7 +406,7 @@ what the change means for the light is in section 5.3.
    | Deck posts | Four, 9 mm across: 28 mm from the stern, 14 mm either side of the centreline, and 216 mm from the stern, 21 mm either side |
    | Deck bolts | M3 x 14 from under the hull, tapping 2.6 mm pilots 3.4 mm deep in the lid, in place of threaded inserts. The head's bore is 6.5 mm across and 30.5 mm high, then a 45 degree cone. By calculation a 5.5 mm head seats on the cone at 31 mm and the bolt's tip stops at 45 mm: 3 mm into the pilot, 0.4 mm short of its end and 1.0 mm below the deck |
    | Mast and sail | The mast stands 145 mm from the stern. The end of the frame with the mast bolt is the sail's forward end and points to starboard of the bow, so the frame's open side faces starboard |
-   | Holes under the mast | The tenon slot, 30.4 x 13.9 mm, goes through the plinth only and the tenon stands on the lid; through the lid, a 3.4 mm hole for the mast bolt and an 8 x 11 mm hole for the wires |
+   | Holes under the mast | The tenon slot, 30.4 x 13.9 mm, goes through the plinth only and the tenon's foot stops 0.3 mm above the lid; through the lid, a 3.4 mm hole for the mast bolt and an 8 x 11 mm hole for the wires |
    | Boom bolts | Two, M3 x 14, through lid and plinth, 60 mm either side of the mast along the sail |
    | Plug cable | A 12.5 mm hole for a PG7 gland, on the starboard side of the transom, 8.5 mm off the centreline and 28 mm up |
    | Dial | A 7.0 mm hole (the size the owner gave on 2026-12-30) for a 16 mm potentiometer with an M7 bush, on the port side, 10.75 mm off the centreline and 28 mm up. The transom is about 40 mm wide inside, so this gland and this pot are about the limit |
@@ -707,13 +707,57 @@ deck to hull is 0.090 mm and nothing overlaps.
   underside (0.7 mm on top), 2 mm in from the outside, where the bulwark used
   to hide it from the side; it is 0.1 mm since the lid's edge leans.
 
+### 5.9 Amendment, 2027-01-01: no part is held by two faces at once
+
+**The owner's rule.** Told that the boom lay flush on the plinth and the hat's
+foot flush on the floor of its groove, the owner said: "nothing should be
+flush - a 3d printer has a tolerance of .1mm so it can vary by that amount.
+We need to have that tolerance built into all pieces that join/attach to each
+other".
+
+**What was found.** Every joint between two printed parts was gone through.
+All the fits already had 0.1 mm or more: the lid in the hull (0.1 mm), the
+tenon in its slots (0.2 mm each side), the hat's wall in the groove (0.3 mm
+each side), the hat round the frame (1.2 mm or more), the bolts in their
+holes (0.2 mm each side). One joint was at fault. The tenon was 14 mm long,
+exactly the plinth's 6 mm and the boom's 8 mm together, so the frame was held
+by two faces at once: its tenon's foot on the lid and its foot rails on the
+boom's top. Which of the two took it would have hung on three printed sizes,
+and with it whether the mast bolt clamped the rails down or left them
+standing off the boom.
+
+**The change.** The tenon is 13.7 mm long. Its foot stops 0.3 mm above the
+lid; the frame stands on the boom's top by its foot rails, 230 mm from end to
+end, and the mast bolt pulls it down onto them. The T1 stub's tenon is 7.7 mm
+for the same reason: 0.3 mm less than the boom it stands in. The frame and
+the stub were rebuilt; nothing else changed shape. The assembled lamp's
+script now measures every joint and stops if one is outside its limits
+(`artifacts/sail-lamp/README.md`, "Joints").
+
+**Designer's calls, not yet seen by the owner.**
+
+- *The face a part stands on still touches.* The lid on its posts, the boom
+  on the plinth, the frame's rails on the boom and the hat's foot on the
+  groove's floor are drawn touching. A gap drawn there would close when the
+  bolts are tightened, or under the hat's own weight, so it would change
+  nothing in the printed lamp. The rule is applied as: one such face for each
+  part, and clearance everywhere else. See assumption 53.
+- *0.3 mm under the tenon, not 0.1 mm.* Three printed sizes meet there
+  (plinth, boom, tenon), each of which can be 0.1 mm out.
+- *Faces drawn level are left level.* The lid's top with the hull's rim, and
+  the boom's sides with the plinth's, will show the printer's error as a
+  small step. Neither stops anything going together. A deliberate step or
+  shadow line at either is a matter of looks, left for the owner.
+- *Holes for bought parts are not eased.* The dial's hole stays at the
+  owner's 7.0 mm and the gland's at 12.5 mm. See assumption 55.
+
 ## 6. Tests before the full build
 
 - **T1 — two-tier test piece.** A stub of the frame (a length of mast with
   three arms each side, so two tiers) and a slice of the hat two tiers tall
   to drop over it, printed standing up with its dark bands, plus the boom
   with its groove (the slice is as wide as the sail's foot, so the test
-  uses the whole boom, and the stub's tenon is cut to the boom's 8 mm). One side of the frame has the 2.5 mm
+  uses the whole boom, and the stub's tenon is 7.7 mm, 0.3 mm less than the boom's 8 mm). One side of the frame has the 2.5 mm
   strip step in the 7 mm arm, the other a 4 mm step in an arm 8.5 mm tall;
   both have the wire groove. Try a
   60/m and a 144/m offcut, and slices with a 0.6, 0.8 and 1.0 mm skin and
@@ -862,7 +906,7 @@ now carry the hat's equivalents.
 | 6 | The effects have no hard-coded 60 x 60 sizes that break at 13 x 10 | Partly checked: effects use the grid-size constants in 114 places; literals not audited | Per-effect fixes, or a shorter allow-list |
 | 7 | Enough of the effects still read at 10 rows to be worth it | Untested (T2) | Lamp falls back to simple gradients and ripples; finer rows would need a redesign |
 | 8 | Teensy 4.0 with FastLED drives 92-228 pixels from one pin through a 74AHCT125 | Standard practice, not tested here | Different pin or driver; small firmware change |
-| 9 | The bed takes a 230 x 308 mm frame lying flat, and the printer's height takes a 302 mm hat with colour changes by layer | From research notes, not tested | Shorten the tenon, close up the tier pitch a little, or split the frame at an arm |
+| 9 | The bed takes a 230 x 307.7 mm frame lying flat, and the printer's height takes a 302 mm hat with colour changes by layer | From research notes, not tested | Shorten the tenon, close up the tier pitch a little, or split the frame at an arm |
 | 10 | Strip heat is not a problem in PETG HF | Owner's experience with a 400-LED PETG HF wall lamp; not measured on this design | Lower the brightness |
 | 11 | The lamp is lit on both faces through a one-piece hat | Decided by the owner (2026-12-27): the lamp can be seen from either side, and the sail is one piece put on like a hat | Loose panels in a two-shell frame, as first designed |
 | 12 | A slim supply rated on a 380 mm square aluminium plate stays cool on a base-sized plate at about a third of its rating or less | Designer's judgement; untested (T3) | LRS-100-5 in a squarer base of about 150 x 115 x 45 mm |
@@ -906,3 +950,6 @@ now carry the hat's equivalents.
 | 50 | With no bulwark, the deck's seam showing on top is acceptable | The designer's call; not yet seen by the owner | A lip on the lid that covers the rim, or a rim standing above the deck |
 | 51 | The printer holds the lid and the hull's opening closely enough for a 0.1 mm gap on a leaning edge: within about 0.1 mm a side, the lid seats on its posts; beyond that it stands proud by about ten times the excess | The owner's figure (2027-01-01); untested, nothing printed. The lid's underside is its first layer, where a print spreads most | Ease the edge by hand, or raise `lid_fit` and rebuild the deck |
 | 52 | "The same angle as the hull" on each edge does not include the stern, where the hull's wall leans over the opening | The designer's reading; stated to the owner with the build (2027-01-01), not yet confirmed | A stern edge that follows the transom, and a lid that goes in tilted |
+| 53 | "Nothing should be flush" is met by giving each part one face to stand on, where the two touch, and 0.1 mm or more everywhere else; the owner does not want a gap drawn under a part that a bolt or its own weight would close | The designer's reading of the owner's words (2027-01-01); stated to the owner with the build, not yet confirmed | Draw 0.1 mm at those four faces too: the plinth, the posts or the groove 0.1 mm lower, and the deck, hull or boom rebuilt. The printed lamp would sit the same |
+| 54 | 0.3 mm under the tenon's foot is enough for the plinth, the boom and the tenon each to be 0.1 mm out, and a mast bolt across that gap clamps the frame's rails onto the boom without cracking the tenon | Untested; nothing printed | Lengthen or shorten `tenon_l`; the frame is rebuilt |
+| 55 | The owner's rule is about printed parts that join each other, not the holes for bought parts: the dial's hole stays 7.0 mm (the owner's size) and the gland's 12.5 mm | The designer's reading (2027-01-01); printed holes usually come out under size | Make them 7.2 and 12.7 mm (`dial_hole_d`, `cord_hole_d`) and rebuild the hull, or run a drill through |

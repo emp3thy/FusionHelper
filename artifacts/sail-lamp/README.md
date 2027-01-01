@@ -26,7 +26,7 @@ spec.json -> *_geom.py ---> make_sail_lamp.py -> <name>_author.py -> bundle -> g
 | `spec.json` | Every number of the design. Change it here |
 | `sail_geom.py` | Pure geometry: the outline, the rows of arms, pixel counts, clearances, the colour-change table, closed-form volumes, and `check()`, which says why a spec cannot be built |
 | `hull_geom.py` | The same for the base: the hull's lines, the lid, posts, plinth, holes and board pillars, the supply's clearances, and its own `check()` |
-| `lamp_geom.py` | Where each part sits in the assembled lamp: one rigid move per part, the component each part becomes, the bodies' names and colours, the bolts |
+| `lamp_geom.py` | Where each part sits in the assembled lamp: one rigid move per part, the component each part becomes, the bodies' names and colours, the bolts, and the joints: which faces touch and which stand apart |
 | `make_sail_lamp.py` | Writes `<name>_author.py` for one part, or for the whole lamp. Refuses a spec that `check()` faults |
 | `parts/` | Hand-written build logic. Edit these, never a generated `*_author.py` |
 | `tools/session.py` | Probe Fusion, open a new document, run a bundle, take a render, list the open documents, close a superseded build |
@@ -61,7 +61,7 @@ single values are overridden with `--set key=value`.
 
 ![Frame, as it lies on the bed](out/frame_iso.png)
 
-Mast, 20 arms, two foot rails and the tenon in one piece, 230 x 308 x 13.5 mm,
+Mast, 20 arms, two foot rails and the tenon in one piece, 230 x 307.7 x 13.5 mm,
 148 cm3. Black PETG HF, lying on its back: closed side on the bed, open side up,
 no supports. The arms are 7 mm tall. The wire channel and the strip steps are
 cut 11 mm deep from the open side, so each strip has a seat 11 mm wide with a
@@ -93,14 +93,17 @@ python artifacts/sail-lamp/tools/closeup.py artifacts/sail-lamp/out/frame_groove
 The mast stops 3 mm below the hat's outer top (`top_gap`) and the arms stop
 4 mm (`tip_gap`)
 inside the sail's outline. The tenon is 30 mm wide and has a 2.6 mm pilot hole
-for the M3 mast bolt, 10 mm forward of the mast centreline.
+for the M3 mast bolt, 10 mm forward of the mast centreline. It is 13.7 mm
+long, 0.3 mm less than the plinth and the boom it passes through (6 + 8 mm),
+so its foot stops 0.3 mm above the lid and the frame stands on the boom's top
+by its foot rails alone (see "Joints" under "The whole lamp").
 
 In the Fusion document the origin is the centre of the mast's top end and the
 frame hangs below it along -Y. Arm lengths (`len_01` to `len_11`) come from
 the outline: regenerate, do not edit them.
 
-`t1_frame` is the test stub: the bottom three crossbars, 230 x 70.5 x 13.5 mm,
-an 8 mm tenon and no bolt hole. Side A (-X) has the 2.5 mm step in a 7 mm arm,
+`t1_frame` is the test stub: the bottom three crossbars, 230 x 70.2 x 13.5 mm,
+a 7.7 mm tenon and no bolt hole. Side A (-X) has the 2.5 mm step in a 7 mm arm,
 side B (+X) the 4 mm step in an 8.5 mm arm. Both sides have the wire groove.
 
 ## The hat
@@ -264,8 +267,8 @@ The lid and the plinth in one body, 270.5 x 75.8 x 10 mm, 88 cm3 (about
 is turned 12 degrees about the mast (145 mm from the stern), its forward end
 to starboard of the bow.
 
-- Through the plinth: the tenon slot, 30.4 x 13.9 mm. The tenon stands on
-  the lid.
+- Through the plinth: the tenon slot, 30.4 x 13.9 mm. The tenon's foot stops
+  0.3 mm above the lid.
 - Through the lid under the slot: a 3.4 mm hole for the mast bolt, 10 mm
   forward of the mast along the sail, and an 8 x 11 mm hole for the wires,
   under the mast's wire channel: 1.25 mm towards the frame's open side, which
@@ -364,8 +367,8 @@ after rebuilding a part, copy its `<name>_author.bundled.log` to
 
 The script checks that there are exactly those five components, each holding
 exactly its own bodies; each part's volume against its own build; the height
-each part stands at; and that all seven bolt holes run on from one part into
-the next. A deck or hull with its posts in the old place, or a sail turned the
+each part stands at; the distance across every joint (see "Joints" below);
+and that all seven bolt holes run on from one part into the next. A deck or hull with its posts in the old place, or a sail turned the
 wrong way, stops it. Fusion's interference check then runs over every pair of
 bodies, whichever components they are in. On 2026-12-30, with the parts rebuilt
 for the 11 mm strip seat, it found no overlap in any of the 325 pairs, and
@@ -375,6 +378,41 @@ same check, and it does see bodies inside components: it reported both of two
 overlaps made on purpose in a trial document, one within a component and one
 between two. The bolts, the supply, the wires and the fittings are not
 modelled, so neither check says anything about those.
+
+### Joints
+
+The owner's rule, 2027-01-01: a printed size can be 0.1 mm out, so that much
+is built in wherever two parts meet, and no fit is drawn size for size. Each
+part stands on one face only, where the two must touch because that is what
+holds it up; everywhere else it stands clear. The lamp's script measures
+every joint in the assembled model and stops if one is outside its limits:
+
+| Joint | Drawn | Measured, 2027-01-01 |
+|---|---|---|
+| Lid's edge to the hull, sides and bow | 0.1 mm | 0.090 mm at the nearest point |
+| Lid's stern edge to the transom | 0.1 mm at deck level, about 1.1 mm at the underside | The same measurement |
+| Lid's underside on the four posts | Touching: what the lid stands on; four bolts pull it down | 0.000 mm |
+| Boom's underside on the plinth | Touching: what the boom stands on; two bolts pull it down | 0.000 mm |
+| Frame's foot rails on the boom's top | Touching: what the frame stands on; the mast bolt pulls it down | 0.000 mm |
+| Tenon's foot to the lid | 0.3 mm | 0.300 mm (foot at 46.3 mm, lid at 46.0 mm) |
+| Tenon's sides in the slots through the plinth and the boom | 0.2 mm each side | 0.200 mm (frame to deck) |
+| Hat's foot on the floor of the boom's groove | Touching: what the hat stands on, by its own weight | 0.000 mm |
+| Hat's wall in the groove | 0.3 mm each side | Not measured in the lamp; the groove's width is checked in the boom's own build |
+| Hat round the frame | 1.2 mm or more | Not measured in the lamp; calculated in `sail_geom.py` |
+| Boom's forward end over the hull's rim | 6.0 mm | 6.000 mm |
+| Bolts through the lid, plinth and posts | 3.4 mm holes for M3: 0.2 mm each side | Not modelled |
+
+Until 2027-01-01 the frame was held by two faces at once: its tenon was as
+long as the plinth and the boom together (14 mm), so its foot stood on the
+lid while its foot rails lay on the boom's top. Which of the two took it
+would have hung on three printed sizes. The tenon is now 13.7 mm.
+
+Two pairs of faces are drawn level and will show whatever the printer is out
+by, as a step of a tenth or two: the lid's top with the hull's rim (both at
+46 mm) and the boom's sides with the plinth's (both 22.5 mm wide). Neither
+stops anything going together. The holes for bought parts are the sizes the
+owner or the part gives, with nothing added: 7.0 mm for the dial and 12.5 mm
+for the gland (see "The fittings").
 
 ![The boom's forward end passing over the hull's starboard edge](out/lamp_boom_gap.png)
 
@@ -398,7 +436,7 @@ use a longer bolt only where the table says it fits.
 | Bolts | Size | Goes in from | Working |
 |---|---|---|---|
 | Boom to deck, 2 | M3 x 14 | Under the lid | Through the lid (4 mm) and the plinth (6 mm): 4 mm into a 6 mm pilot. An M3 x 16 would reach the end |
-| Mast, 1 | M3 x 12 | Under the lid | Through the lid (4 mm): 8 mm into an 11 mm pilot. An M3 x 14 also fits (10 mm); an M3 x 16 (12 mm) does not |
+| Mast, 1 | M3 x 12 | Under the lid | Through the lid (4 mm) and the 0.3 mm under the tenon: 7.7 mm into an 11 mm pilot. An M3 x 14 also fits (9.7 mm); an M3 x 16 (11.7 mm) does not |
 | Controller board, 4 | M3 x 8 | Above the board, before the lid goes on | Through a 1.6 mm board: 6.4 mm into an 8 mm pilot |
 | Deck to hull, 4 | M3 x 14 | Under the hull | From the head's seat at 31 mm to the lid's underside at 42 mm (11 mm): 3 mm into a 3.4 mm pilot |
 
@@ -408,7 +446,8 @@ In this order:
 2. Frame, with its strips and wires fitted, down through the boom and into the
    plinth's slot, open side to starboard. Pass its wires down through the wire
    hole as it goes in: they must be through before the lid goes on. Then the
-   mast bolt, from under the lid.
+   mast bolt, from under the lid: it pulls the foot rails down onto the boom,
+   and the tenon's foot does not reach the lid.
 3. In the hull, the gland first and then the potentiometer (see "The
    fittings").
 4. Controller board onto its four pillars. The supply and its plate also go in
@@ -460,7 +499,8 @@ showing above it; judge side B with the 9 mm band.
 
 The stub: side A (the -X side as it lies on the bed) has the 2.5 mm strip
 step in a 7 mm arm; side B has the 4 mm step in an 8.5 mm arm. Its tenon is
-8 mm, so it sits in the boom with the boom flat on the desk. Fit a 60/m
+7.7 mm, 0.3 mm less than the boom is tall, so the stub stands on the boom's
+top with the boom flat on the desk. Fit a 60/m
 offcut and a 144/m offcut of the same LED package, one tier each, and lead
 the wires through the notches into the mast channel.
 
@@ -552,6 +592,15 @@ old log, and its old slot overlaps nothing.
 
 ## Status (2027-01-01)
 
+Last on 2027-01-01 the owner ruled that no two parts may be drawn size for
+size: a printed size can be 0.1 mm out, and that much is built in wherever
+parts join (spec section 5.9). Every joint was gone through (see "Joints"
+under "The whole lamp"). One was at fault: the frame was held by its tenon's
+foot and by its foot rails at once. The tenon was shortened by 0.3 mm, the
+frame and the T1 frame stub were rebuilt, and the whole lamp assembled again
+with every joint measured. The hat, boom, deck and hull did not change:
+their scripts differ only in the copy of the spec they carry.
+
 On 2027-01-01 the owner saw that the top of the hull rose in a slight curve,
 which an FDM printer would turn into shallow steps, and had it made flat (spec
 section 5.8). The hull and the deck were rebuilt and the whole lamp assembled
@@ -578,7 +627,11 @@ after the last build, in the order `session.py docs` lists them:
 | 1 | The whole lamp with the upright-edged deck | Superseded: close it |
 | 2 | Nothing | Close it |
 | 3 | Deck, its edge leaning with the hull | `sail_deck` |
-| 4 | The whole lamp, five components (listed with no bodies) | `sail_lamp` |
+| 4 | The whole lamp with the 14 mm tenon | Superseded: close it |
+| 5 | Frame with the 13.7 mm tenon | `sail_frame` |
+| 6 | T1 frame stub with the 7.7 mm tenon | `sail_t1_frame` |
+| 7 | The whole lamp, as 8 but before the joints were all measured | Close it |
+| 8 | The whole lamp, five components (listed with no bodies) | `sail_lamp` |
 
 Verified in Fusion: all eleven current builds have the verdict `pass_partial`, with
 every check that applies passing (the logs are in `out/`). In the lamp, each
@@ -647,6 +700,13 @@ How it got here, oldest first (figures and names are those of the day):
   with no overlaps. The deck was not rebuilt. The other parts' scripts changed
   only in the shared overhang check they carry, which gained an option that
   they do not use.
+
+- 2027-01-01, last of all: the tenon shortened to 13.7 mm (7.7 mm on the
+  stub) so that the frame stands on the boom alone, after the owner ruled
+  that nothing may be drawn size for size. Frame and stub: verdict
+  `pass_partial` on the first execute each. The lamp was assembled twice,
+  the second time with a measurement across every joint added; both passed
+  on the first execute, with no overlaps.
 
 What comes next:
 

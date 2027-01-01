@@ -30,7 +30,7 @@ SPEC = {
     "notch_w": 4.0,
     "tip_gap": 4.0,
     "top_gap": 3.0,
-    "tenon_l": 14.0,
+    "tenon_l": 13.7,
     "tenon_w": 30.0,
     "first_row": 1,
     "run_h": 2.0,
@@ -153,9 +153,14 @@ COMPONENTS = {
 APART = (
     ("boom", "hull_topsides", 0.5, None),
     ("deck", "hull_topsides", 0.05, 0.15),
+    ("deck", "hull_under", 0.0, 0.02),
+    ("boom", "deck", 0.0, 0.02),
+    ("frame", "boom", 0.0, 0.02),
+    ("band_01", "boom", 0.0, 0.02),
+    ("frame", "deck", 0.15, 0.25),
 )
 HEIGHTS = (
-    ("frame_foot", "frame", "low", 46.0),
+    ("frame_foot", "frame", "low", 46.3),
     ("frame_top", "frame", "high", 354.0),
     ("boom_underside", "boom", "low", 52.0),
     ("plinth_top", "deck", "high", 52.0),
@@ -176,7 +181,7 @@ BOLTS = (
     ("deck", "boom", 203.68885604402834, -12.474701449065561, 52.0),
 )
 EXPECT = {
-    "volume_mm3": {"hull": 90309.9, "deck": 87868.7, "boom": 36494.3, "frame": 148074.8, "hat": 94140.6},
+    "volume_mm3": {"hull": 90309.9, "deck": 87868.7, "boom": 36494.3, "frame": 147979.7, "hat": 94140.6},
     "pieces_mm3": {"hull_topsides": 37715.6, "hull_under": 52593.5},
     "bbox_mm": (283.5486, 80.0, 357.0),
 }

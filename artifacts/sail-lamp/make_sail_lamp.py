@@ -436,7 +436,7 @@ def lamp_tables(spec):
     groove = seat + spec["boom_h"] - spec["groove_d"]
     hat = seat + spec["boom_h"] - spec["skirt"]
     top = hat + g.hat_bbox(spec)[2]
-    # where the tenon stands on the lid, clear of the wire hole and the mast
+    # the lid under the tenon, clear of the wire hole and the mast
     # bolt, and the middle of the hat's skirt at the sail's forward end
     tenon = hull_geom.to_hull(spec, -0.4 * spec["tenon_w"], 0.0)
     skirt = hull_geom.to_hull(spec, g.hat_bbox(spec)[0] / 2 - spec["skin"] / 2, 0.0)
@@ -452,10 +452,11 @@ def lamp_tables(spec):
         ("COMPONENTS", lamp_geom.components(spec)),
         # two bodies that pass close without meeting, and the least distance between them
         # bodies that pass close without meeting: at least this far apart, and at most
+        # then every joint: the one face each part stands on, where the two touch, and the tenon in its slot
         ("APART", (("boom", "hull_topsides", lamp_geom.MIN_BOOM_HULL, None),
-                   ("deck", "hull_topsides") + lamp_geom.DECK_HULL)),
+                   ("deck", "hull_topsides") + lamp_geom.DECK_HULL) + lamp_geom.joints(spec)),
         # what, part, which end of it, height
-        ("HEIGHTS", (("frame_foot", "frame", "low", deck), ("frame_top", "frame", "high", top - spec["top_gap"]),
+        ("HEIGHTS", (("frame_foot", "frame", "low", deck + lamp_geom.tenon_gap(spec)), ("frame_top", "frame", "high", top - spec["top_gap"]),
                      ("boom_underside", "boom", "low", seat), ("plinth_top", "deck", "high", seat),
                      ("hat_foot", "hat", "low", hat), ("hat_top", "hat", "high", top))),
         # what, body, x, y, the open height to look down from, height

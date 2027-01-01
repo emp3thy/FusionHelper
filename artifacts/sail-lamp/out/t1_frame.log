@@ -1,19 +1,19 @@
 SUCCESS=True
 --- message ---
-FH frame_body: 82045.04 (want 82045.03, +0.000%)
-FH frame_cut: 29095.12 (want 29095.12, +0.000%)
+FH frame_body: 81923.54 (want 81923.53, +0.000%)
+FH frame_cut: 29068.72 (want 29068.72, +0.000%)
 FH frame_notch: 558.00 (want 558.00, -0.000%)
-FH frame_run: 3295.31 (want 3295.30, +0.000%)
-FH t1_frame bbox: 230.00 x 70.50 x 13.50 mm
-FH_RESULT {"bbox_mm": [230.0, 70.5, 13.5], "faces": 107, "overhangs": 0, "part": "t1_frame", "volume_mm3": 49096.6}
+FH frame_run: 3295.30 (want 3295.30, -0.000%)
+FH t1_frame bbox: 230.00 x 70.20 x 13.50 mm
+FH_RESULT {"bbox_mm": [230.0, 70.2, 13.5], "faces": 107, "overhangs": 0, "part": "t1_frame", "volume_mm3": 49001.5}
 FH_CHECK1 {"c":"constraints","s":"pass"}
 FH_CHECK1 {"c":"timeline","s":"pass"}
 FH_CHECK1 {"c":"interference","s":"skip","why":"fewer_than_two_bodies"}
 FH_CHECK1 {"c":"clearance","s":"skip","why":"none_declared"}
-FH_GUARD1 {"restore":{"frame_d":"13.5 mm","mast_w":"14 mm","chan_w":"8 mm","step_w":"11 mm","notch_w":"4 mm","arm_h":"7 mm","arm_h_b":"8.5 mm","step_d":"2.5 mm","step_d_b":"4 mm","run_h":"2 mm","run_d":"2.5 mm","run_up":"1.25 mm","run_cross":"5 mm","tier_pitch":"27 mm","tenon_l":"8 mm","tenon_w":"30 mm","len_09":"104.9587 mm","len_10":"107.1990 mm","len_11":"107.9978 mm","head_l":"arm_h_b","frame_l":"head_l + 2 * tier_pitch + tenon_l"}}
+FH_GUARD1 {"restore":{"frame_d":"13.5 mm","mast_w":"14 mm","chan_w":"8 mm","step_w":"11 mm","notch_w":"4 mm","arm_h":"7 mm","arm_h_b":"8.5 mm","step_d":"2.5 mm","step_d_b":"4 mm","run_h":"2 mm","run_d":"2.5 mm","run_up":"1.25 mm","run_cross":"5 mm","tier_pitch":"27 mm","tenon_l":"7.7 mm","tenon_w":"30 mm","len_09":"104.9587 mm","len_10":"107.1990 mm","len_11":"107.9978 mm","head_l":"arm_h_b","frame_l":"head_l + 2 * tier_pitch + tenon_l"}}
 FH_GUARD1 {"restore":"released"}
 FH_CHECK1 {"c":"liveness","s":"pass"}
-FH_VERDICT1 {"v":1,"status":"pass_partial","attempt":1,"units":"mm","checks":{"constraints":"pass","timeline":"pass","interference":"skip","clearance":"skip","liveness":"pass"},"model":{"bodies":1,"volume_mm3":49096.62,"bbox_mm":[229.996,70.5,13.5],"origin_mm":[-114.998,-70.5,0]},"stats":{"timeline":25,"params":21,"sec":19.4},"skipped":{"interference":"fewer_than_two_bodies","clearance":"none_declared"}}
+FH_VERDICT1 {"v":1,"status":"pass_partial","attempt":1,"units":"mm","checks":{"constraints":"pass","timeline":"pass","interference":"skip","clearance":"skip","liveness":"pass"},"model":{"bodies":1,"volume_mm3":49001.52,"bbox_mm":[229.996,70.2,13.5],"origin_mm":[-114.998,-70.2,0]},"stats":{"timeline":25,"params":21,"sec":40.5},"skipped":{"interference":"fewer_than_two_bodies","clearance":"none_declared"}}
 
 --- error ---
 

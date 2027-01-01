@@ -30,7 +30,7 @@ SPEC = {
     "notch_w": 4.0,
     "tip_gap": 4.0,
     "top_gap": 3.0,
-    "tenon_l": 14.0,
+    "tenon_l": 13.7,
     "tenon_w": 30.0,
     "first_row": 1,
     "run_h": 2.0,
@@ -124,7 +124,7 @@ PARAMS = (
     ("tier_pitch", "27 mm", "mm", "arm to arm"),
     ("tip_l", "20 mm", "mm", "hat's outer top above the top arm"),
     ("top_gap", "3 mm", "mm", "mast top below the hat's outer top, clear of the cap"),
-    ("tenon_l", "14 mm", "mm", "tenon length below the sail's foot"),
+    ("tenon_l", "13.7 mm", "mm", "tenon length below the sail's foot"),
     ("tenon_w", "30 mm", "mm", "tenon width"),
     ("bolt_u", "10 mm", "mm", "mast bolt, forward of the mast centreline"),
     ("pilot_d", "2.6 mm", "mm", "pilot hole for an M3 bolt cutting its own thread"),
@@ -279,11 +279,11 @@ PILOT = {
     "depth": "pilot_l",
 }
 EXPECT = {
-    "frame_body_mm3": 229740.712,
-    "frame_cut_mm3": 70954.244,
+    "frame_body_mm3": 229619.212,
+    "frame_cut_mm3": 70927.844,
     "frame_notch_mm3": 1680.0,
     "frame_run_mm3": 8973.272,
-    "bbox_mm": (230.0, 308.0, 13.5),
+    "bbox_mm": (230.0, 307.7, 13.5),
     "pilot_mm3": 58.402,
 }
 

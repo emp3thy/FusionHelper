@@ -37,14 +37,28 @@ def test_hat_stands_in_the_groove_turned_with_the_sail(spec):
         (145 + 100 * math.cos(a), -100 * math.sin(a), 357.0))
 
 
-def test_frame_stands_on_the_deck_with_its_open_side_to_starboard(spec):
+def test_frame_stands_on_the_boom_with_its_open_side_to_starboard(spec):
     a = math.radians(12)
-    assert move(lg.place("frame", spec), (0.0, -308.0, 6.75)) == pytest.approx((145.0, 0.0, 46.0))   # tenon's foot, mid-depth
+    # the foot rails' underside, 294 mm below the mast's top, lies on the boom's top
+    assert move(lg.place("frame", spec), (0.0, -294.0, 6.75)) == pytest.approx((145.0, 0.0, 60.0))
+    # and the tenon's foot, mid-depth, stops 0.3 mm above the lid
+    assert move(lg.place("frame", spec), (0.0, -307.7, 6.75)) == pytest.approx((145.0, 0.0, 46.3))
     assert move(lg.place("frame", spec), (0.0, 0.0, 6.75))[2] == pytest.approx(354.0)                # mast top, 3 below the hat's
     open_side = move(lg.place("frame", spec), (0.0, -100.0, 13.5))
     assert (open_side[0], open_side[1]) == pytest.approx((145 - 6.75 * math.sin(a), -6.75 * math.cos(a)))
-    bolt = move(lg.place("frame", spec), (10.0, -308.0, 6.75))
+    bolt = move(lg.place("frame", spec), (10.0, -307.7, 6.75))
     assert (bolt[0], bolt[1]) == pytest.approx(h.lid_holes(spec)["mast_bolt"])
+
+
+def test_the_tenon_stops_short_of_the_lid(spec):
+    # the owner's rule, 2027-01-01: a printed size can be 0.1 mm out, so no part
+    # may be held by two faces at once. Three printed sizes meet here (plinth,
+    # boom, tenon), so the tenon is 0.3 mm shorter than the two it passes through.
+    assert lg.tenon_gap(spec) == pytest.approx(0.3)
+    assert lg.check(spec) == []
+    assert any("tenon" in said for said in lg.check(dict(spec, tenon_l=14.0)))
+    assert any("tenon" in said for said in lg.check(dict(spec, tenon_l=13.95)))
+    assert lg.check(dict(spec, tenon_l=13.9)) == []
 
 
 def test_boom_sits_on_the_plinth(spec):
@@ -100,10 +114,20 @@ def test_every_bolt_joins_two_parts_where_they_meet(spec):
     assert [(r[0], r[1], r[4]) for r in rows] == (
         [("hull_under", "deck", 42.0)] * 4 + [("deck", "frame", 46.0)] + [("deck", "boom", 52.0)] * 2)
     assert [r[2:4] for r in rows[:4]] == h.posts(spec)
-    assert rows[4][2:4] == pytest.approx(move(lg.place("frame", spec), (10.0, -308.0, 6.75))[:2])
+    assert rows[4][2:4] == pytest.approx(move(lg.place("frame", spec), (10.0, -307.7, 6.75))[:2])
     assert rows[6][2:4] == pytest.approx(move(lg.place("boom", spec), (60.0, 0.0, 0.0))[:2])
 
 
 def test_a_fault_in_the_sail_or_the_base_stops_the_lamp(spec):
     assert lg.check(spec) == []
     assert lg.check(dict(spec, tip_gap=2.0)) and lg.check(dict(spec, plate_t=12.0))
+
+
+def test_each_part_stands_on_one_face_and_clears_the_rest(spec):
+    rows = lg.joints(spec)
+    touching = [r[:2] for r in rows if r[2:] == (0.0, 0.02)]
+    assert touching == [("deck", "hull_under"), ("boom", "deck"), ("frame", "boom"), ("band_01", "boom")]
+    # the frame meets the deck nowhere: 0.2 mm each side of the tenon, 0.3 mm under it
+    assert rows[-1][:2] == ("frame", "deck") and rows[-1][2:] == pytest.approx((0.15, 0.25))
+    # a tenon only 0.1 mm short of the lid is then the nearest the two come
+    assert lg.joints(dict(spec, tenon_l=13.9))[-1][2:] == pytest.approx((0.05, 0.15))

@@ -30,7 +30,7 @@ SPEC = {
     "notch_w": 4.0,
     "tip_gap": 4.0,
     "top_gap": 3.0,
-    "tenon_l": 8.0,
+    "tenon_l": 7.7,
     "tenon_w": 30.0,
     "first_row": 9,
     "run_h": 2.0,
@@ -122,7 +122,7 @@ PARAMS = (
     ("run_up", "1.25 mm", "mm", "arm left under the wire groove"),
     ("run_cross", "5 mm", "mm", "how much of the arm's tip is open between groove and strip seat"),
     ("tier_pitch", "27 mm", "mm", "arm to arm"),
-    ("tenon_l", "8 mm", "mm", "tenon length below the sail's foot"),
+    ("tenon_l", "7.7 mm", "mm", "tenon length below the sail's foot"),
     ("tenon_w", "30 mm", "mm", "tenon width"),
     ("len_09", "104.9587 mm", "mm", "arm 9 length from the mast's side; generated from the outline"),
     ("len_10", "107.1990 mm", "mm", "arm 10 length from the mast's side; generated from the outline"),
@@ -189,11 +189,11 @@ CROSS_B_RECTS = (
 )
 PILOT = None
 EXPECT = {
-    "frame_body_mm3": 82045.032,
-    "frame_cut_mm3": 29095.116,
+    "frame_body_mm3": 81923.532,
+    "frame_cut_mm3": 29068.716,
     "frame_notch_mm3": 558.0,
     "frame_run_mm3": 3295.305,
-    "bbox_mm": (230.0, 70.5, 13.5),
+    "bbox_mm": (230.0, 70.2, 13.5),
 }
 
 import adsk.core
