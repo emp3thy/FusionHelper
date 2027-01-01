@@ -2,10 +2,12 @@
 
 Pure Python, no adsk. Lengths are millimetres, angles degrees.
 
-Hull coordinates: x from the stern (0) to the bow (hull_l), y to port, z up
+Hull coordinates: x from the stern (0) towards the bow, y to port, z up
 from the bed. The lines are the design page's (design/index.html): the deck
-outline's half width `deck_half`, the sheer line `sheer`, a counter and a
-leaning transom aft and a three-segment stem forward. Every side leans in
+outline's half width `deck_half`, which closes at hull_l, a counter and a
+leaning transom aft and a three-segment stem forward. The top is flat at
+hull_h (the page drew a sheer line that rose to the ends), so the stem stops
+short of hull_l and the bow ends in a narrow flat. Every side leans in
 towards the bottom by side_lean, measured from the deck at z = hull_h.
 
 The sail stands on the lid at (mast_x, 0). Its axis u points yaw degrees from
@@ -16,13 +18,13 @@ import math
 from sail_geom import load_spec
 
 # The design page's lines, which the spec does not carry.
-TRANSOM_X = 8.0                  # the transom at the sheer
+TRANSOM_X = 8.0                  # the transom at the top
 COUNTER_X = 15.0                 # the foot of the counter, on the bed
 STEM_K = (0.36, 0.436, 0.551)    # stem x as a share of hull_l - hull_par
 BILGE_Z = 6.0                    # height of the middle stem point; the last is wl
+STEM_RISE = 7.0                  # the page drew the stem up to a point this far above hull_h
 TUMBLE = 18.0                    # how much narrower the deck would be at x = 0
 
-SHEER_STEP = 2.0
 SLICE = 0.25
 MIN_END_DEG = 45.0
 MIN_PSU_SIDE = 0.75              # the lines give 0.79 aft and 0.82 forward
@@ -42,14 +44,6 @@ MAX_HULL_L = 300.0
 
 # ---- the lines -----------------------------------------------------------
 
-def sheer(spec, x):
-    """Height of the top of the side at x."""
-    low = spec["sheer_low"]
-    if x > low:
-        return spec["hull_h"] + spec["sheer_bow"] * ((x - low) / (spec["hull_l"] - low)) ** 2
-    return spec["hull_h"] + spec["sheer_stern"] * ((low - x) / low) ** 2
-
-
 def deck_half(spec, x):
     """Half width of the deck outline at x (the page's d)."""
     b, mid = spec["hull_b"], spec["hull_mid"]
@@ -67,20 +61,22 @@ def _deck_slope(spec, x):
 
 
 def _stem(spec):
-    """The stem's corners as (x, z), from the bed to the sheer at the bow."""
-    fw, length = spec["hull_par"], spec["hull_l"]
+    """The stem's corners as (x, z), from the bed to the top. Its upper part
+    keeps the slope the page drew, towards a point STEM_RISE above the top at
+    hull_l, and the flat top cuts it off short of that: the bow ends in a
+    narrow flat, not a point."""
+    fw, length, top = spec["hull_par"], spec["hull_l"], spec["hull_h"]
     low = [(fw + (length - fw) * k, z) for k, z in zip(STEM_K, (0.0, BILGE_Z, spec["wl"]))]
-    return low + [(length, sheer(spec, length))]
+    x, z = low[-1]
+    return low + [(x + (length - x) * (top - z) / (top + STEM_RISE - z), top)]
 
 
 def profile(spec):
     """The side view as (x, z), closed and counter-clockwise: counter, flat
-    bottom, stem, then the sheer line back to the leaning transom."""
-    length = spec["hull_l"]
-    n = math.ceil((length - TRANSOM_X) / SHEER_STEP)
-    xs = [length - (length - TRANSOM_X) * i / n for i in range(1, n + 1)]
-    return ([(0.0, spec["wl"]), (COUNTER_X, 0.0)] + _stem(spec)
-            + [(x, sheer(spec, x)) for x in xs])
+    bottom, stem, then the flat top back to the leaning transom. The top is
+    one straight edge: a rim that rose towards the ends would print as a run
+    of shallow steps (the owner's decision, 2027-01-01)."""
+    return [(0.0, spec["wl"]), (COUNTER_X, 0.0)] + _stem(spec) + [(TRANSOM_X, spec["hull_h"])]
 
 
 # ---- sections ------------------------------------------------------------
@@ -153,7 +149,7 @@ def lid_outline(spec):
     leans forward, so aft it clears the wall as far as the rim and the lid can
     drop straight in; the stem is tightest at the underside."""
     z = spec["hull_h"] - spec["lid_t"]
-    aft, fwd = _end_walls(spec, sheer(spec, TRANSOM_X), z, spec["hull_wall"])
+    aft, fwd = _end_walls(spec, spec["hull_h"], z, spec["hull_wall"])
     return _half(spec, _inward(spec, z, spec["hull_wall"] + spec["lid_fit"]),
                  aft + spec["lid_fit"], fwd - spec["lid_fit"], 120)
 
@@ -183,7 +179,7 @@ def posts(spec):
 
 def transom(spec):
     """The transom's outer face in the side view: its foot and its rim."""
-    return (0.0, spec["wl"]), (TRANSOM_X, sheer(spec, TRANSOM_X))
+    return (0.0, spec["wl"]), (TRANSOM_X, spec["hull_h"])
 
 
 def transom_lean(spec):
@@ -323,11 +319,11 @@ def _polygon_area(poly):
 
 
 def _hull_width(spec):
-    """The widest point, which is on the sheer."""
+    """The widest point, which is at the top."""
     widest = 0.0
     for i in range(601):
         t = spec["hull_l"] * i / 600
-        widest = max(widest, _offset_point(spec, t, _inward(spec, sheer(spec, t), 0.0))[1])
+        widest = max(widest, _offset_point(spec, t, _inward(spec, spec["hull_h"], 0.0))[1])
     return 2 * widest
 
 

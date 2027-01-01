@@ -69,10 +69,10 @@ def test_lamp_height(spec):
 
 
 def test_the_hull_is_longer_and_wider_than_the_turned_sail(spec):
-    assert lg.bbox(spec)[:2] == pytest.approx((290.0, 80.04), abs=0.05)
+    assert lg.bbox(spec)[:2] == pytest.approx((283.55, 80.0), abs=0.05)
     # turned square across the hull, the 243 mm boom sets the width
     across = lg.bbox(dict(spec, yaw=90.0))
-    assert across[:2] == pytest.approx((290.0, 243.0), abs=0.05)
+    assert across[:2] == pytest.approx((283.55, 243.0), abs=0.05)
 
 
 def test_bodies_are_named_from_the_bed_up_and_coloured(spec):

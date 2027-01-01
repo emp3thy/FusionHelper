@@ -1,7 +1,7 @@
 # Sail Lamp — design
 
 **Date:** 2026-12-25
-**Status:** Approved by the owner on 2026-12-28 ("I'm happy with the design"). Amended 2026-12-30 (section 5.7, approved by the owner that day): an 11 mm strip seat and a wire groove in each arm. All five printed parts and the assembled lamp are drawn in Fusion to the amended figures (2026-12-30, `artifacts/sail-lamp/README.md`); nothing is printed. Revised 2026-12-27 and 28: the sail is one piece, a "hat" that lowers over the wired frame, in place of two shells and loose panels. Section 8 lists the designer's calls, including two proposals the owner did not answer separately, which stand as written.
+**Status:** Approved by the owner on 2026-12-28 ("I'm happy with the design"). Amended 2026-12-30 (section 5.7, approved by the owner that day): an 11 mm strip seat and a wire groove in each arm. Amended 2027-01-01 (section 5.8, at the owner's instruction): the top of the hull is flat. All five printed parts and the assembled lamp are drawn in Fusion to the amended figures (2027-01-01, `artifacts/sail-lamp/README.md`); nothing is printed. Revised 2026-12-27 and 28: the sail is one piece, a "hat" that lowers over the wired frame, in place of two shells and loose panels. Section 8 lists the designer's calls, including two proposals the owner did not answer separately, which stand as written.
 **Scope:** CAD (this repo), electronics, firmware mapping (`pixelatedleds` repo)
 
 ## 1. Intent
@@ -163,7 +163,8 @@ lies on this curve; the arm tips stop 4 mm inside it.
 The design page (`artifacts/sail-lamp/design/index.html` in this repo) draws
 all of this to scale; where they differ, this document rules. The page has
 not been redrawn for section 5.7, so it still shows the 6 mm arms and the
-12 mm frame. The page's parameter table `P` and its
+12 mm frame, nor for section 5.8, so it still shows the hull's top rising
+to the ends. The page's parameter table `P` and its
 `hullSec()` and `sheer()` functions hold the hull's lines, which this
 document gives only as proportions. Those lines are illustrative: the
 builder may refine them, provided the supply fits, the ends rise no
@@ -200,7 +201,7 @@ shallower than 45 degrees and the proportions in 5.2 hold.
 | Batten bands | 11 each side of the mast line, 7 mm tall | Dark layers of the hat in front of each arm and foot rail, running round the edge. Test T1 tries a taller band |
 | Headboard | The top 20 mm of the hat, printed dark | Owner's decision (option D of four drawn on the design page): the sail's outline is one curve from foot to peak, as a yacht's mainsail reaches its masthead. It is now part of the hat, hollow, with the mast tip inside it; not lit |
 | Boom | 243 x 22.5 mm, 8 mm tall | Dark. A groove about 1.4 mm wide and 5 mm deep runs round its top for the hat's skirt. Designer's proposal |
-| Plinth | 176 x 22.5 mm, 6 mm tall | Under the boom, from 98 mm aft of the mast to 78 mm forward of it; printed onto the deck lid. It lifts the boom clear of the bulwark |
+| Plinth | 176 x 22.5 mm, 6 mm tall | Under the boom, from 98 mm aft of the mast to 78 mm forward of it; printed onto the deck lid. It was sized to lift the boom clear of a bulwark that the flat top (section 5.8) has removed; it is kept at 6 mm |
 | Sail angle on the hull | 12 degrees about the mast | Owner asked for the sail to be rotated slightly. The designer has read that as a turn about the mast, off the hull's centreline, and picked the amount; see assumption 14 |
 | Hat mass | About 120 g | From the volume Fusion measured, 94,141 cubic mm, with PETG at 1.27 g per cubic cm |
 
@@ -269,7 +270,7 @@ what the change means for the light is in section 5.3.
    hat all the way round its rim and stops it shifting sideways; the frame
    inside keeps it upright. Nothing holds the hat down but its weight
    (agreed by the owner). The plinth under the boom is printed onto the
-   deck lid and lifts the boom clear of the bulwark. A slot through both takes the
+   deck lid and lifts the boom 6 mm above the deck and the hull's rim. A slot through both takes the
    mast's tenon, and the mast wires pass down through it into the hull. The
    boom is printed the way it stands, so the groove needs no supports. The
    boom is held to the plinth by M3 bolts that also come up through the deck
@@ -284,8 +285,9 @@ what the change means for the light is in section 5.3.
 4. **Base** — a slightly stylised hull (owner's decision), curved and sleek
    and not blocky (owner's request), based on the shapes of real sailing
    yachts (owner's request) and sized round the supply (designer's call):
-   about 290 mm long and 80 mm across at its widest, 46 mm high at its
-   lowest and 53 mm at the bow.
+   about 284 mm long and 80 mm across at its widest, and 46 mm high all
+   the way round (section 5.8; until 2027-01-01 it was 290 mm long, 46 mm
+   high at its lowest and 53 mm at the bow).
 
    What the yachts showed (sailboatdata.com figures and line drawings, read
    2026-12-27):
@@ -321,8 +323,9 @@ what the change means for the light is in section 5.3.
      transom 63% of the full beam.
    - A raked stem and a short counter under a transom that leans forward,
      as on the Swan 36.
-   - A sheer line lowest a third of the way from the stern, rising 7 mm to
-     the bow and 3.5 mm to the stern.
+   - No sheer line: the top is flat (owner's decision, 2027-01-01, section
+     5.8). Until then it was lowest a third of the way from the stern and
+     rose 7 mm to the bow and 3.5 mm to the stern.
    - A painted waterline 15 mm up: dark below, light above. A real yacht
      shows about a tenth of its length as side above the water; the supply
      makes this hull 46 mm tall, 16% of its length, and the dark lower band
@@ -336,21 +339,22 @@ what the change means for the light is in section 5.3.
      ends are fuller than a yacht's. The drawn lines leave about 1 mm each
      side at the supply's two ends, 3 mm above the bottom.
    - There is no keel or rudder; the bottom is flat and the hull sits on it.
-   - The deck is flat, set inside the hull, with the sides standing up to
-     7 mm above it as a low bulwark. It is a separate lid that lifts off to
+   - The deck is flat, set inside the hull, level with the hull's rim all
+     the way round (section 5.8; before that the sides stood up to 7 mm above
+     it as a low bulwark). It is a separate lid that lifts off to
      reach the electronics and is bolted to the hull with M3 bolts that do
      not show (owner's decisions, 2026-12-27 and 28). The designer's reading
      of "under the deck so are invisible": the bolts come up from the
      underside of the hull, through posts inside it, into threaded inserts
      in the underside of the lid, which is about 4 mm thick to take them.
      The lamp is turned over, with the hat off, to undo them. The seam is
-     hidden behind the bulwark. The boom stands on a plinth 6 mm tall so
-     that it clears the bulwark: where the turned sail's forward end crosses
-     the side of the bow, the bulwark stands 5.2 mm above the deck. With the
+     a 0.3 mm line on top, 2 mm in from the hull's outside, now that no
+     bulwark hides it. The boom stands on a plinth 6 mm tall, which was sized
+     to clear the bulwark and now carries it 6 mm above the rim. With the
      8 mm boom this puts the sail's foot 14 mm above the deck and the top of
      the lamp 311 mm above it.
 
-   The hull fits the bed (290 mm on the 305 mm axis). Because the sides
+   The hull fits the bed (284 mm on the 305 mm axis). Because the sides
    round in, the aluminium plate sits inside the walls. Vented. Along its
    length: 42 mm in the stern for the mains lead, its fuse and the pattern
    knob, then the 167 mm supply on an aluminium plate that forms the floor,
@@ -395,7 +399,7 @@ what the change means for the light is in section 5.3.
    | Sides | One lean of 5.6 degrees, inward towards the bottom, in place of the design page's four-point section; a 45 degree chamfer 2.5 mm tall along the bottom edge of the two sides |
    | Wall and floor | 2.0 mm. By calculation the supply's lower corners clear the walls by 0.79 mm aft and 0.82 mm forward, straight across the hull |
    | Waterline | The hull is cut into two bodies 15 mm up, `hull_under` and `hull_topsides`, both white for now; the slicer can give the lower one another filament |
-   | Deck lid | 4 mm thick, its top at 46 mm, 0.3 mm inside the hull on each side; it rests on four posts, with no ledge. The gap to the transom is about 1.0 mm at deck level, because the transom leans forward and the lid drops straight in |
+   | Deck lid | 4 mm thick, its top at 46 mm, 0.3 mm inside the hull on each side; it rests on four posts, with no ledge. The gap to the transom is 0.3 mm at deck level and about 1.3 mm at the lid's underside, because the transom leans forward and the lid drops straight in |
    | Deck posts | Four, 9 mm across: 28 mm from the stern, 14 mm either side of the centreline, and 216 mm from the stern, 21 mm either side |
    | Deck bolts | M3 x 14 from under the hull, tapping 2.6 mm pilots 3.4 mm deep in the lid, in place of threaded inserts. The head's bore is 6.5 mm across and 30.5 mm high, then a 45 degree cone. By calculation a 5.5 mm head seats on the cone at 31 mm and the bolt's tip stops at 45 mm: 3 mm into the pilot, 0.4 mm short of its end and 1.0 mm below the deck |
    | Mast and sail | The mast stands 145 mm from the stern. The end of the frame with the mast bolt is the sail's forward end and points to starboard of the bow, so the frame's open side faces starboard |
@@ -409,11 +413,11 @@ what the change means for the light is in section 5.3.
    The owner gave the dial's hole as 7 mm on 2026-12-30. The sizes of the
    gland, the potentiometer's body and the board are defaults the owner has
    not yet confirmed. The five parts were then put together in one Fusion
-   document (owner's request): 290 x 80 x 357 mm, with no two bodies
+   document (owner's request): 283.5 x 80 x 357 mm, with no two bodies
    overlapping. Each part is a component of its own there (owner's request):
    `hull`, `deck`, `boom`, `frame` and `hat`. The boom's forward end passes
-   0.77 mm above the hull's side at the starboard bow, measured in that
-   document. Details are in `artifacts/sail-lamp/README.md`.
+   6.0 mm above the hull's rim at the starboard bow, measured in that
+   document (0.77 mm over the bulwark before the top was made flat). Details are in `artifacts/sail-lamp/README.md`.
 
 ### 5.3 Light path
 
@@ -628,6 +632,46 @@ printed before this are superseded.
 **Left to the builder:** the groove's exact size once the real wire is in
 hand; the shape of the crossing at the tip.
 
+### 5.8 Amendment, 2027-01-01: the top of the hull is flat
+
+**Why.** Looking at the drawn hull and deck, the owner saw that the deck does
+not reach the bow and that the top of the hull had a slight curve, and said:
+on an FDM printer that is not a shallow curve but a shallow set of steps, so
+flatten the top of the hull. The rim rose 7 mm to the bow over 190 mm: at a
+0.2 mm layer that is 35 steps, one about every 3 mm of length near the bow
+and much longer ones near the low point.
+
+**What changed (built 2027-01-01).**
+
+| | Was | Is |
+|---|---|---|
+| Top of the hull | A sheer line, 46 mm at its lowest, 53 mm at the bow, 49 mm at the stern | Flat, 46 mm all round: one plane |
+| Deck and rim | The sides stood up to 7 mm above the deck | The deck's top is level with the rim all round |
+| Bow | The stem rose to a point 290 mm from the stern | The stem keeps its drawn slope and is cut off at 46 mm: the hull is 283.5 mm long and the bow ends in a flat 8.7 mm wide |
+| Stern | The transom leant forward 8 mm in 34 mm of height | 8 mm in 31 mm, so the lid's stern end moves 0.01 mm and stands 0.3 mm from the transom at deck level |
+| Boom over the rim, starboard bow | 0.77 mm | 6.0 mm |
+| Gland's nut and pot's body to the sides | 0.85 and 0.51 mm | 0.92 and 0.60 mm |
+| Hull | 290 x 80 x 53 mm, 92.8 cm3 | 283.5 x 80 x 46 mm, 90.3 cm3 |
+| Below the deck | | Unchanged: the supply's bay, the posts, the pillars and the board |
+
+Three spec keys went with it (`sheer_low`, `sheer_bow`, `sheer_stern`).
+
+**Designer's calls, not yet seen by the owner.**
+
+- *Slice the top off; do not redraw the bow.* Keeping a point at the bow with
+  a flat top means moving the stem's slope forward by at least 4 mm, because
+  from the waterline to a point 7 mm lower it would rise at only 41.5
+  degrees, under the 45 the hull needs to print without supports. That was
+  tried first: it lowers the floor under the two forward board pillars to
+  where the leaning sides are closer, the pillars met the side, and the hull
+  built that way failed its parameter-edit check. Slicing leaves everything
+  below the deck as it was.
+- *The plinth stays 6 mm tall.* Nothing now needs clearing, so it could be
+  lower; changing it would lower the boom, the frame and the hat by the same
+  amount and means rebuilding the deck and the lamp. Left for the owner.
+- *The seam round the deck shows on top.* It is a 0.3 mm gap, 2 mm in from
+  the outside, where the bulwark used to hide it from the side.
+
 ## 6. Tests before the full build
 
 - **T1 — two-tier test piece.** A stub of the frame (a length of mast with
@@ -764,8 +808,8 @@ three faults were corrected then. Two still apply:
 - The series resistor was placed both at the first pixel and on the
   controller board. It is on the board.
 
-The third was a mast step too low to clear the bulwark; the plinth now does
-that job. This version, with the hat and the boom, has not been read by a
+The third was a mast step too low to clear the bulwark; the plinth did
+that job until the flat top removed the bulwark (section 5.8). This version, with the hat and the boom, has not been read by a
 reviewer.
 
 ## 9. Assumptions
@@ -822,3 +866,6 @@ now carry the hat's equivalents.
 | 45 | The wires that run back along an arm fit a groove 2.0 x 2.5 mm: one or two wires up to about 1.2 mm across their insulation | Not checked; no wire chosen | Change the groove's size; a taller groove needs a taller arm and band |
 | 46 | A 7 mm black band on the hat hides the groove and its wire from the open side | Untested (T1) | Black wire, or a wider band |
 | 47 | The owner's strip lies flat in an 11 mm seat | The owner's figure (2026-12-30); the strip itself is not measured here | Change `step_w`; the frame, hat, boom and deck follow |
+| 48 | "Flatten the top of the hull" means the whole rim at one height, level with the deck, with no bulwark; not a flat rim standing above the deck | The designer's reading of the owner's words (2027-01-01); not yet confirmed | A rim a few millimetres above the deck needs a new figure for its height and the hull rebuilt; the boom must still clear it |
+| 49 | A bow that ends in a flat 8.7 mm wide at deck level, 6.5 mm short of the old point, is acceptable | The designer's call; the owner has seen only the pictures sent on 2027-01-01 | Redraw the stem about 4.5 mm further forward to keep a point: the forward board pillars then need moving inward, and the hull and deck are rebuilt |
+| 50 | With no bulwark, the deck's seam showing on top is acceptable | The designer's call; not yet seen by the owner | A lip on the lid that covers the rim, or a rim standing above the deck |

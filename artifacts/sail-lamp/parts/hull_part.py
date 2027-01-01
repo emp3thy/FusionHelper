@@ -28,13 +28,16 @@ def bottom_sketch(ctx):
 
 
 def profile_sketch(ctx):
-    """The side view: straight lines round the ends and the bottom, and the
-    sheer as one spline, so the hull's top is one face."""
+    """The side view, all straight lines: the top is one edge from the bow to
+    the transom, so the hull's top is one flat face."""
     sk = ctx.root.sketches.add(ctx.root.xZConstructionPlane)
     sk.name = "hull_profile"
     bow = PROFILE.index(max(PROFILE))
-    sheer = art_spline(sk, [(x, 0.0, z) for x, z in PROFILE[bow:]])
     lines = sk.sketchCurves.sketchLines
+    ends = [sk.modelToSketchSpace(adsk.core.Point3D.create(x * 0.1, 0, z * 0.1)) for x, z in PROFILE[bow:]]
+    if len(ends) != 2:
+        raise RuntimeError("the hull's top has %d corners, want 2" % len(ends))
+    sheer = lines.addByTwoPoints(ends[0], ends[1])
     at = sheer.endSketchPoint
     for x, z in PROFILE[:bow]:
         adsk.doEvents()

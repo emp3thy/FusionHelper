@@ -64,9 +64,6 @@ SPEC = {
     "hull_mid": 130.0,
     "hull_aft": 42.0,
     "hull_par": 212.0,
-    "sheer_low": 100.0,
-    "sheer_bow": 7.0,
-    "sheer_stern": 3.5,
     "wl": 15.0,
     "side_lean": 5.6,
     "bilge_c": 2.5,
@@ -178,9 +175,9 @@ BOLTS = (
     ("deck", "boom", 203.68885604402834, -12.474701449065561, 52.0),
 )
 EXPECT = {
-    "volume_mm3": {"hull": 92846.5, "deck": 86884.8, "boom": 36494.3, "frame": 148074.8, "hat": 94140.6},
-    "pieces_mm3": {"hull_topsides": 40252.3, "hull_under": 52593.6},
-    "bbox_mm": (290.0, 80.0417, 357.0),
+    "volume_mm3": {"hull": 90287.8, "deck": 86883.7, "boom": 36494.3, "frame": 148074.8, "hat": 94140.6},
+    "pieces_mm3": {"hull_topsides": 37693.6, "hull_under": 52593.5},
+    "bbox_mm": (283.5486, 80.0, 357.0),
 }
 
 import adsk.core

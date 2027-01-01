@@ -9,7 +9,7 @@
   "boom_bolt_off": 60.0, "boom_pilot_l": 6.0,
   "bed": [305.0, 320.0, 325.0],
   "hull_l": 290.0, "hull_h": 46.0, "hull_b": 40.0, "hull_mid": 130.0, "hull_aft": 42.0, "hull_par": 212.0,
-  "sheer_low": 100.0, "sheer_bow": 7.0, "sheer_stern": 3.5, "wl": 15.0, "side_lean": 5.6, "bilge_c": 2.5,
+  "wl": 15.0, "side_lean": 5.6, "bilge_c": 2.5,
   "hull_wall": 2.0, "lid_t": 4.0, "lid_fit": 0.3, "post_d": 9.0, "post_x": [28.0, 216.0], "post_y": [14.0, 21.0],
   "deck_bore_d": 6.5, "deck_bore_h": 30.5, "deck_bolt_l": 14.0, "deck_head_d": 5.5, "deck_clear_d": 3.4, "deck_pilot_d": 2.6, "deck_pilot_l": 3.4,
   "mast_x": 145.0, "yaw": 12.0, "plinth_l": 176.0, "plinth_aft": 98.0, "plinth_w": 22.5, "plinth_h": 6.0,

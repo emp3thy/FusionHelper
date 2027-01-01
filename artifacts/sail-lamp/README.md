@@ -171,9 +171,13 @@ instead (`FH bolt_off live` in the log).
 
 ![Hull, as it prints](out/hull_iso.png)
 
-A small yacht hull, 290 x 80 x 53 mm, 93 cm3 (about 118 g), white PETG HF,
+A small yacht hull, 283.5 x 80 x 46 mm, 90 cm3 (about 115 g), white PETG HF,
 printed upright with no supports: no downward face leans past 45 degrees. The
-side is 46 mm high at its lowest and 53 mm at the bow. Wall and floor are
+top is flat, 46 mm high all the way round, so the deck lies level with the
+rim (the owner's decision, 2027-01-01: a rim that rose to the ends would print
+as a run of shallow steps; spec section 5.8). The bow's slope is cut off at
+that height, so the bow ends in a flat 8.7 mm wide, 6.5 mm short of the point
+it used to rise to. Wall and floor are
 2.0 mm. The sides lean in 5.6 degrees towards the bottom, with a 45 degree
 chamfer 2.5 mm tall along the bottom edge of the two sides.
 
@@ -220,8 +224,8 @@ gland, the potentiometer's body and the board; each is one number in
   the dial's washer cover the point.
 - Fit the gland before the potentiometer: once the pot is in, the gland's nut
   cannot be turned. Hold the nut and turn the gland's body.
-- By calculation the nut clears the starboard side by 0.85 mm, the pot's body
-  clears the port side by 0.51 mm, and the two are 1.25 mm apart. The 0.51 mm
+- By calculation the nut clears the starboard side by 0.92 mm, the pot's body
+  clears the port side by 0.60 mm, and the two are 1.25 mm apart. The 0.60 mm
   is the tightest clearance in the base: try the real pot before a full
   print. An M16 gland's nut does not fit beside the dial.
 - A printed hole usually comes out slightly under size: if the pot's bush is
@@ -275,7 +279,9 @@ to starboard of the bow.
 The lid sits 0.29 to 0.30 mm inside the hull on each side, measured on both
 parts at the lid's underside. Its ends stop 0.3 mm inside the end walls. The
 transom leans forward and the lid drops straight in, so the gap to the
-transom is about 1.0 mm at deck level and 1.9 mm at the lid's underside.
+transom is 0.3 mm at deck level and about 1.3 mm at the lid's underside.
+The lid's top is level with the hull's rim, so the 0.3 mm seam round it shows
+from above.
 
 ## The whole lamp
 
@@ -284,7 +290,7 @@ transom is about 1.0 mm at deck level and 1.9 mm at the lid's underside.
 ![From above: the sail turned 12 degrees to starboard](out/lamp_top.png)
 
 All five parts in one Fusion document, placed, named and coloured,
-290 x 80 x 357 mm. Each part is a component of its own (the owner's request),
+283.5 x 80 x 357 mm. Each part is a component of its own (the owner's request),
 so it can be hidden, isolated or moved as one:
 
 | Component | Bodies |
@@ -332,7 +338,8 @@ each part stands at; and that all seven bolt holes run on from one part into
 the next. A deck or hull with its posts in the old place, or a sail turned the
 wrong way, stops it. Fusion's interference check then runs over every pair of
 bodies, whichever components they are in. On 2026-12-30, with the parts rebuilt
-for the 11 mm strip seat, it found no overlap in any of the 325 pairs. The
+for the 11 mm strip seat, it found no overlap in any of the 325 pairs, and
+none again on 2027-01-01 with the flat-topped hull. The
 verification block at the end of the script makes the
 same check, and it does see bodies inside components: it reported both of two
 overlaps made on purpose in a trial document, one within a component and one
@@ -342,11 +349,11 @@ modelled, so neither check says anything about those.
 ![The boom's forward end passing over the hull's starboard edge](out/lamp_boom_gap.png)
 
 The boom's forward end hangs over the hull's starboard edge near the bow. The
-design intends it: the plinth stands higher than the bulwark there. The gap
-between them, measured in the assembled model, is 0.77 mm (0.80 mm before the
-boom was widened to 22.5 mm), and the script stops if it is under 0.5 mm. A
-lid that sits low or a warped rim could close it, which would do no harm. To take the picture again, with the lamp's document
-active:
+design intends it: the plinth carries the boom above the rim. The gap between
+them, measured in the assembled model, is 6.0 mm now that the rim is level
+with the deck (it was 0.77 mm over the bulwark the hull had until 2027-01-01),
+and the script stops if it is under 0.5 mm. To take the picture again, with
+the lamp's document active:
 
 ```
 python artifacts/sail-lamp/tools/closeup.py artifacts/sail-lamp/out/lamp_boom_gap.png 264 -16 52 0.5 -1 0 24
@@ -513,7 +520,14 @@ Copy each rebuilt part's new log, `<name>_author.bundled.log`, to
 lamp cannot tell that a deck was left out: an old deck still matches its own
 old log, and its old slot overlaps nothing.
 
-## Status (2026-12-30)
+## Status (2027-01-01)
+
+On 2027-01-01 the owner saw that the top of the hull rose in a slight curve,
+which an FDM printer would turn into shallow steps, and had it made flat (spec
+section 5.8). The hull and the deck were rebuilt and the whole lamp assembled
+again. Nothing below the deck changed, and the frame, hat, boom and test
+pieces were not rebuilt: their scripts changed only in the copy of the spec
+they carry, which lost its three sheer figures.
 
 On 2026-12-30 the frame, hat, boom, deck and test pieces were rebuilt because
 the owner asked for a strip seat 11 mm wide and a groove along each arm for
@@ -524,7 +538,7 @@ been closed, and every figure agrees with the build before. The whole lamp was
 then assembled again from the five parts.
 
 Each is open in Fusion in its own document, none of them saved yet (the owner
-saves them). All eleven are current. In the order `session.py docs` lists them:
+saves them). In the order `session.py docs` lists them:
 
 | Document | Holds | Save as |
 |---|---|---|
@@ -537,11 +551,15 @@ saves them). All eleven are current. In the order `session.py docs` lists them:
 | 7 | T1 slice, 1.0 mm skin | `sail_t1_hat_10` |
 | 8 | T1 slice, 0.8 mm skin, 9 mm bands | `sail_t1_hat_08_band9` |
 | 9 | Boom | `sail_boom` |
-| 10 | Deck | `sail_deck` |
-| 11 | Hull, two bodies | `sail_hull` |
-| 12 | The whole lamp, five components (listed with no bodies) | `sail_lamp` |
+| 10 | Deck of 2026-12-30 | Superseded: close it |
+| 11 | Hull of 2026-12-30, with the rising rim | Superseded: close it |
+| 12 | The whole lamp of 2026-12-30 | Superseded: close it |
+| 13 | A trial hull with the bow redrawn, which failed its parameter-edit check | Close it |
+| 14 | Hull, flat top, two bodies | `sail_hull` |
+| 15 | Deck | `sail_deck` |
+| 16 | The whole lamp, five components (listed with no bodies) | `sail_lamp` |
 
-Verified in Fusion: all eleven builds have the verdict `pass_partial`, with
+Verified in Fusion: all eleven current builds have the verdict `pass_partial`, with
 every check that applies passing (the logs are in `out/`). In the lamp, each
 part's volume agrees with its own build's within 0.001 %, all seven bolt holes
 line up, and no two bodies overlap.
@@ -587,7 +605,15 @@ How it got here, oldest first (figures and names are those of the day):
   owner's size. The deck did not change. The lamp was then assembled again
   with each part as its own component, at the owner's request. Each was right
   on the first execute, verdict `pass_partial`.
-- 2026-12-30: rebuilt for the 11 mm strip seat and the wire grooves, as above.
+- 2026-12-30: rebuilt for the 11 mm strip seat and the wire grooves: the
+  frame 1.5 mm deeper, the arms and bands 1 mm taller, and the hat, boom,
+  plinth and tenon slot to match.
+- 2027-01-01: the hull's top made flat, as above. The first try kept a point
+  at the bow by moving the stem 4.5 mm forward; the forward board pillars then
+  stood lower, where the sides are closer, and the hull built that way failed
+  its parameter-edit check (moving those pillars broke one of them). The top
+  was sliced flat instead, with the stem as drawn: verdict `pass_partial` on
+  that build, and on the deck and the lamp on their first executes.
 
 What comes next:
 

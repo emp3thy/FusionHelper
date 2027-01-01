@@ -324,8 +324,8 @@ def hull_tables(spec):
         ("BOSSES", tuple((x, y, "ctrl_%s_x" % end, "ctrl_y")
                          for (x, y), end in zip(bosses, ("aft", "aft", "fwd", "fwd")))),
         ("CAVITY_X", cavity_x),
-        # past the sheer's highest point, and past both sides: the profile cuts it
-        ("TALL", "hull_h + %s" % mm(spec["sheer_bow"] + 1)),
+        # past the top, and past both sides: the profile cuts it
+        ("TALL", "hull_h + 1 mm"),
         ("ACROSS", mm(3 * spec["hull_b"])),
     ]
     # these move a pair of posts, or the pillars, apart symmetrically, which

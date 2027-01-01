@@ -130,8 +130,8 @@ def test_hull_tables_follow_the_spec():
         assert want in names
     assert len(ns["BOTTOM"]) > 100                                  # the whole outline at z = 0, both sides
     assert set((x, -y) for x, y in ns["BOTTOM"]) == set(ns["BOTTOM"])
-    assert (290.0, 53.0) in [tuple(p) for p in ns["PROFILE"]]
-    assert len(ns["POSTS"]) == 4 and ns["EXPECT"]["bbox_mm"] == pytest.approx((290.0, 80.1, 53.0), abs=0.1)
+    assert [tuple(p) for p in ns["PROFILE"]][-2:] == [(283.5486, 46.0), (8.0, 46.0)]      # a flat top, one edge
+    assert len(ns["POSTS"]) == 4 and ns["EXPECT"]["bbox_mm"] == pytest.approx((283.55, 80.0, 46.0), abs=0.1)
     # the supply's two ends and the mast, against the cavity 2 mm inside the outline
     assert ns["CAVITY_X"] == (42.0, 145.0, 209.0)
     cavity = hg.outline_at(spec, 42.0, inset=2.0, n=2000)

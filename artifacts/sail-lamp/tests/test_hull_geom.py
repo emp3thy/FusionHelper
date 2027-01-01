@@ -24,16 +24,32 @@ def test_lines_are_the_design_pages(spec):
     assert h.deck_half(spec, 8) == pytest.approx(25.12, abs=0.01)      # transom half width
     assert h.deck_half(spec, 130) == pytest.approx(40.0)               # widest, 55 % aft of the bow
     assert h.deck_half(spec, 290) == pytest.approx(0.0, abs=1e-9)
-    assert h.sheer(spec, 100) == pytest.approx(46.0)
-    assert h.sheer(spec, 290) == pytest.approx(53.0)
-    assert h.sheer(spec, 8) == pytest.approx(48.96, abs=0.01)
+
+
+def test_top_of_the_hull_is_flat(spec):
+    # a rim that rose towards the ends would print as a run of shallow steps
+    side = h.profile(spec)
+    assert max(z for _, z in side) == 46.0
+    top = [(x, z) for x, z in side if z > spec["wl"]]
+    # one straight edge from the bow to the transom, so Fusion makes it a plane
+    assert top == [(pytest.approx(283.55, abs=0.01), 46.0), (8.0, 46.0)]
+    assert not any(k.startswith("sheer") for k in spec)
+
+
+def test_stem_keeps_its_drawn_slope_and_is_cut_off_at_the_top(spec):
+    # the page drew it to a point at (290, 53); the flat top meets it 7 mm lower
+    (x0, z0), (x1, z1) = h.profile(spec)[4:6]
+    assert (x0, z0) == (pytest.approx(254.98, abs=0.01), 15.0)
+    assert (z1 - z0) / (x1 - x0) == pytest.approx((53.0 - 15.0) / (290.0 - 254.978))
+    # so the bow ends in a flat as wide as the deck outline is there
+    assert 2 * h.y_on(h.outline_at(spec, 46.0, n=2000), x1) == pytest.approx(8.7, abs=0.1)
 
 
 def test_profile_is_the_drawn_side_view(spec):
     p = h.profile(spec)
-    for corner in ((0.0, 15.0), (15.0, 0.0), (240.08, 0.0), (246.01, 6.0), (254.98, 15.0), (290.0, 53.0)):
+    for corner in ((0.0, 15.0), (15.0, 0.0), (240.08, 0.0), (246.01, 6.0), (254.98, 15.0), (283.55, 46.0)):
         assert any(abs(x - corner[0]) < 0.01 and abs(z - corner[1]) < 0.01 for x, z in p)
-    assert min(x for x, _ in p) == 0.0 and max(x for x, _ in p) == 290.0
+    assert min(x for x, _ in p) == 0.0 and max(x for x, _ in p) == pytest.approx(283.55, abs=0.01)
 
 
 def test_ends_rise_at_45_degrees_or_steeper(spec):
@@ -48,7 +64,7 @@ def test_sides_lean_in_towards_the_bottom(spec):
 
 
 def test_outline_runs_from_the_stern_to_the_centreline(spec):
-    for z, inset in ((0.0, 0.0), (42.0, 2.0), (53.0, 0.0)):
+    for z, inset in ((0.0, 0.0), (42.0, 2.0), (46.0, 0.0)):
         o = h.outline_at(spec, z, inset)
         assert o[0][0] == pytest.approx(0.0, abs=1e-6) and o[-1][1] == pytest.approx(0.0, abs=1e-6)
         assert all(a[0] < b[0] for a, b in zip(o, o[1:]))
@@ -72,7 +88,7 @@ def test_wire_hole_lies_under_the_mast_channel(spec):
 def test_lid_ends_clear_the_transom_and_stem_walls(spec):
     xs = [x for x, _ in h.lid_outline(spec)]
     # aft: the 2 mm transom wall where it reaches furthest forward, at the rim
-    assert min(xs) == pytest.approx(8 + 2.055 + 0.3, abs=0.01)
+    assert min(xs) == pytest.approx(8 + 2.066 + 0.3, abs=0.01)
     # forward: the 2 mm stem wall at the lid's underside, where the bow is shortest
     assert max(xs) == pytest.approx(279.86 - 2.72 - 0.3, abs=0.01)
 
@@ -98,7 +114,7 @@ def test_holes_follow_the_turned_sail(spec):
 
 
 def test_fits_the_bed(spec):
-    assert h.expect(spec)["hull_bbox_mm"] == pytest.approx((290.0, 80.1, 53.0), abs=0.1)
+    assert h.expect(spec)["hull_bbox_mm"] == pytest.approx((283.55, 80.0, 46.0), abs=0.1)
     assert any("bed" in m for m in h.check(dict(spec, hull_l=310.0)))
 
 
@@ -124,8 +140,8 @@ def test_gland_nut_clears_the_side_where_it_leans_in_below(spec):
     # further down, is in the side
     assert any("gland" in m and "side" in m for m in h.check(dict(spec, cord_y=-9.5)))
     c = h.transom_clearance(spec)
-    assert c["gland's nut"] == pytest.approx(0.85, abs=0.03)
-    assert c["dial's body"] == pytest.approx(0.51, abs=0.02)
+    assert c["gland's nut"] == pytest.approx(0.92, abs=0.03)
+    assert c["dial's body"] == pytest.approx(0.60, abs=0.02)
     assert c["apart"] == pytest.approx(1.25)
     assert any("dial" in m and "side" in m for m in h.check(dict(spec, dial_y=11.0)))
 

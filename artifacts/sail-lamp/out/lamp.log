@@ -1,14 +1,14 @@
 SUCCESS=True
 --- message ---
 FH components: {"hull": 2, "deck": 1, "boom": 1, "frame": 1, "hat": 21}; bodies at the top level: 0
-FH hull: 92845.91 (want 92846.50, -0.001%)
-FH deck: 86884.77 (want 86884.80, -0.000%)
+FH hull: 90287.12 (want 90287.80, -0.001%)
+FH deck: 86883.67 (want 86883.70, -0.000%)
 FH boom: 36494.33 (want 36494.30, +0.000%)
 FH frame: 148074.79 (want 148074.80, -0.000%)
 FH hat: 94139.98 (want 94140.60, -0.001%)
-FH hull_topsides: 40252.28 (want 40252.30, -0.000%)
-FH hull_under: 52593.63 (want 52593.60, +0.000%)
-FH lamp bbox: [290.0, 80.042, 357.009] (want [290.0, 80.042, 357.0])
+FH hull_topsides: 37693.58 (want 37693.60, -0.000%)
+FH hull_under: 52593.54 (want 52593.50, +0.000%)
+FH lamp bbox: [283.549, 80.0, 357.009] (want [283.549, 80.0, 357.0])
 FH lamp stands on the bed, stern at nought: [0.0, 0.0] (want [0.0, 0.0])
 FH frame_foot: [46.0] (want [46.0])
 FH frame_top: [354.0] (want [354.0])
@@ -25,15 +25,15 @@ FH bolt (216.00, -21.00): the hole runs on from hull_under into deck at 42 mm
 FH bolt (154.78, -2.08): the hole runs on from deck into frame at 46 mm
 FH bolt (86.31, 12.47): the hole runs on from deck into boom at 52 mm
 FH bolt (203.69, -12.47): the hole runs on from deck into boom at 52 mm
-FH boom to hull_topsides: 0.772 mm, from [264.18, -16.14, 52.0] to [264.21, -16.12, 51.23] (at least 0.5)
+FH boom to hull_topsides: 6.000 mm, from [26.94, 28.95, 52.0] to [26.94, 28.95, 46.0] (at least 0.5)
 FH overlaps: 0 of 325 pairs
-FH_RESULT {"bbox_mm": [290.0, 80.04, 357.01], "bodies": 26, "bolts_in_line": 7, "components": {"boom": 1, "deck": 1, "frame": 1, "hat": 21, "hull": 2}, "gaps_mm": {"boom_to_hull_topsides": 0.772}, "heights_mm": {"boom_underside": 52.0, "frame_foot": 46.0, "frame_top": 354.0, "groove_floor": 55.0, "hat_foot": 55.0, "hat_top": 357.009, "lid_under_tenon": 46.0, "plinth_top": 52.0}, "overlaps": 0, "pairs_tested": 325, "part": "lamp", "volume_mm3": {"boom": 36494.3, "deck": 86884.8, "frame": 148074.8, "hat": 94140.0, "hull": 92845.9}}
+FH_RESULT {"bbox_mm": [283.55, 80.0, 357.01], "bodies": 26, "bolts_in_line": 7, "components": {"boom": 1, "deck": 1, "frame": 1, "hat": 21, "hull": 2}, "gaps_mm": {"boom_to_hull_topsides": 6.0}, "heights_mm": {"boom_underside": 52.0, "frame_foot": 46.0, "frame_top": 354.0, "groove_floor": 55.0, "hat_foot": 55.0, "hat_top": 357.009, "lid_under_tenon": 46.0, "plinth_top": 52.0}, "overlaps": 0, "pairs_tested": 325, "part": "lamp", "volume_mm3": {"boom": 36494.3, "deck": 86883.7, "frame": 148074.8, "hat": 94140.0, "hull": 90287.1}}
 FH_CHECK1 {"c":"constraints","s":"pass"}
 FH_CHECK1 {"c":"timeline","s":"pass"}
 FH_CHECK1 {"c":"interference","s":"pass"}
 FH_CHECK1 {"c":"clearance","s":"skip","why":"none_declared"}
 FH_CHECK1 {"c":"liveness","s":"skip","why":"disabled"}
-FH_VERDICT1 {"v":1,"status":"pass_partial","attempt":1,"units":"mm","checks":{"constraints":"pass","timeline":"pass","interference":"pass","clearance":"skip","liveness":"skip"},"model":{"bodies":26,"volume_mm3":458443.41,"bbox_mm":[290,80.042,357.009],"origin_mm":[0,-40.021,0]},"stats":{"timeline":10,"params":0,"sec":5.7},"skipped":{"clearance":"none_declared","liveness":"disabled"}}
+FH_VERDICT1 {"v":1,"status":"pass_partial","attempt":1,"units":"mm","checks":{"constraints":"pass","timeline":"pass","interference":"pass","clearance":"skip","liveness":"skip"},"model":{"bodies":26,"volume_mm3":455881.04,"bbox_mm":[283.549,80,357.009],"origin_mm":[0,-40,0]},"stats":{"timeline":10,"params":0,"sec":7.5},"skipped":{"clearance":"none_declared","liveness":"disabled"}}
 
 --- error ---
 
